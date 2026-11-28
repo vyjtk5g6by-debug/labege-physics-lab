@@ -167,3 +167,7 @@ footer{width:min(100%,1080px);margin:0 auto;display:flex;justify-content:space-b
 .area .area-bottom{color:#66716b}
 .area .area-top{color:#69736d}
 .area .area-bottom b,.area .area-top i{color:var(--ink)}
+
+/* Keep section-card labels neutral despite generic link coloring */
+.area .area-top small{color:#69736d}
+.area .area-bottom span{color:#66716b}
