@@ -161,3 +161,9 @@ footer{width:min(100%,1080px);margin:0 auto;display:flex;justify-content:space-b
   .area-top small,.area-bottom{font-size:9px}
   footer{flex-direction:column;gap:5px}
 }
+
+/* Ensure LABEGE section titles and helper labels retain their intended ink tones */
+.area .area-title{color:var(--ink)}
+.area .area-bottom{color:#66716b}
+.area .area-top{color:#69736d}
+.area .area-bottom b,.area .area-top i{color:var(--ink)}
