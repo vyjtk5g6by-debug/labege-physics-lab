@@ -171,3 +171,74 @@ footer{width:min(100%,1080px);margin:0 auto;display:flex;justify-content:space-b
 /* Keep section-card labels neutral despite generic link coloring */
 .area .area-top small{color:#69736d}
 .area .area-bottom span{color:#66716b}
+
+
+/* Unified visual language for model cards and experiment windows */
+:root{--blue:#58634d;--cyan:#ef795d;--line:#e3e2dc;--bg:#f8f7f2;--card:#fffdf8}
+.kicker,.eyebrow{color:#68716a}
+.back{display:inline-flex;align-items:center;min-height:40px;padding:9px 14px;border:1px solid #e2e2d9;border-radius:14px;background:#f0f3e6;color:#435142;font-weight:700}
+.models-head{padding:10px 0 18px}
+.models-head h2{letter-spacing:-.035em}
+.model-grid,.subsection-grid{gap:14px}
+.model-card,.subsection-card{
+  border:1px solid #e7e6df;border-radius:22px;background:#fffdf8;
+  box-shadow:0 8px 24px #3036490b;transition:transform .18s,box-shadow .18s,border-color .18s
+}
+.model-card:hover,.subsection-card:hover{border-color:#d7dfb1;box-shadow:0 13px 28px #30364912}
+.model-card .mini,.subsection-icon{
+  display:inline-grid;place-items:center;min-width:40px;min-height:40px;padding:7px;
+  border-radius:14px;background:#edf3dc;color:#435142;font-size:20px
+}
+.model-card h3,.subsection-card h3{letter-spacing:-.02em}
+.model-card p,.subsection-card p{color:#68716a;line-height:1.55}
+.model-card button{
+  border:0;border-radius:13px;background:#e9efd9;color:#435142;
+  padding:11px 14px;font-weight:700;transition:background .15s,transform .15s
+}
+.model-card button:hover{background:#d9f078;transform:translateY(-1px)}
+.modal{background:#18201eb8;backdrop-filter:blur(5px);padding:18px}
+.modal-shell{
+  background:#f8f7f2;border:1px solid #e3e2dc;border-radius:26px;
+  box-shadow:0 24px 70px #10171442
+}
+.modal-shell h2{color:#20242b;letter-spacing:-.03em}
+.modal-shell>p{color:#606a64;line-height:1.55}
+.modal-shell .kicker{color:#68716a;font:11px Consolas,monospace;letter-spacing:.12em}
+.close{width:40px;height:40px;border:1px solid #e2e2d9;border-radius:13px;background:#fffdf8;color:#39413b}
+.work{gap:14px}
+.sim{border:1px solid #deded5;border-radius:22px;background:#fbfaf6}
+.sim-head{
+  padding:14px 16px;background:#202824;border:0;border-radius:21px 21px 0 0;
+  color:#eff2e8;font:10px Consolas,monospace;letter-spacing:.08em
+}
+.sim-head span{color:#d9f078}
+#labCanvas{background:#fbfaf6}
+.sim-tools{background:#eeeee7;border-top:1px solid #e3e2dc;color:#68716a}
+.sim-tools b,.time-scrub span{color:#435142}
+.time-scrub input,.param input{accent-color:#899c45}
+.tool-toggle{border-color:#d8dcc9;background:#f8f7f2;color:#435142}
+.tool-toggle.active{background:#e7efd4;border-color:#cad49f;color:#435142}
+.buttons button{border-color:#d8dcc9;background:#fffdf8;color:#39413b;border-radius:13px}
+.buttons button:hover{background:#edf3dc}
+.controls{border:1px solid #e3e2dc;border-radius:22px;background:#fffdf8;padding:18px}
+.controls h3{color:#20242b}
+.param label{color:#39413b}
+.param input{cursor:pointer}
+.formula{background:#edf3dc;border-radius:16px;padding:16px}
+.formula small{color:#68716a;font:10px Consolas,monospace;letter-spacing:.08em}
+.formula strong{color:#20242b}
+.formula #result{color:#576253}
+.controls #explain{color:#68716a}
+.graph-canvas{background:#fbfaf6;border-top:1px solid #e3e2dc}
+@media(max-width:800px){
+  .modal{padding:10px}
+  .modal-shell{border-radius:22px}
+  .work{gap:12px}
+}
+@media(max-width:560px){
+  .modal{padding:7px}
+  .modal-shell{background:#f8f7f2;border-radius:18px}
+  .sim{border-radius:17px}
+  .sim-head{border-radius:16px 16px 0 0}
+  .controls{border-radius:17px}
+}
