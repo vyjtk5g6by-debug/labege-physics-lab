@@ -260,23 +260,95 @@ function drawElectric(w,h){
   return;
  }if(active==='indTransformer'){const U1=values.Utr,N1=values.N1tr,N2=values.N2tr,U2=U1*N2/N1,loops1=Math.max(3,Math.min(15,Math.round(N1/35))),loops2=Math.max(3,Math.min(15,Math.round(N2/35))),phase=Math.sin(elapsed*2.5+Math.PI/2),flux=Math.abs(phase)*Math.min(1,(U1/N1)/.24);ctx.strokeStyle='#92978e';ctx.lineWidth=8;ctx.strokeRect(cx-42,cy-len*.3,84,len*.6);ctx.strokeStyle='#d8a345';ctx.lineWidth=3+flux*2;for(let i=0;i<loops1;i++){ctx.beginPath();ctx.ellipse(cx-58,cy,16,8+i*2,0,0,Math.PI*2);ctx.stroke();}for(let i=0;i<loops2;i++){ctx.beginPath();ctx.ellipse(cx+58,cy,16,8+i*2,0,0,Math.PI*2);ctx.stroke();}const bLen=Math.min(90,flux*90);if(bLen>2)drawArrow(cx,cy-len*.25,bLen,0,'#ef795d',0,phase>=0?-1:1);text('B',cx+10,cy-len*.25-8,12,'#ef795d',true);text('U₁='+U1+' В · U₂='+U2.toFixed(2)+' В',w*.07,30,14,'#899c45',true);text('N₁='+N1+' · N₂='+N2, w*.07,55,13);text('Витки меняются с N · поток пульсирует',w*.07,h*.91,12);return;}
 }function drawOhm(w,h){
- grid(w,h);const U=values.U,R=values.R,I=U/R,cx=w*.5,cy=h*.5;
- // Closed, coherent series loop with source, switch, ammeter and resistor; voltmeter parallel across resistor.
- const left=w*.18,right=w*.82,top=h*.24,bottom=h*.76;
- ctx.strokeStyle='#68716a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,top);ctx.lineTo(right,bottom);ctx.lineTo(left,bottom);ctx.closePath();ctx.stroke();
- // Battery symbol on left branch
- ctx.strokeStyle='#39413b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(left,cy-22);ctx.lineTo(left,cy+22);ctx.moveTo(left-12,cy-12);ctx.lineTo(left+12,cy-12);ctx.moveTo(left-7,cy+12);ctx.lineTo(left+7,cy+12);ctx.stroke();
- // Switch on top wire
- ctx.fillStyle='#fff';ctx.fillRect(cx-62,top-12,86,25);ctx.strokeStyle='#68716a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx-48,top,4,0,Math.PI*2);ctx.arc(cx+10,top,4,0,Math.PI*2);ctx.moveTo(cx-48,top);ctx.lineTo(cx+10,top);ctx.stroke();text('Ключ замкнут',cx-51,top-22,11);
- // Resistor on bottom branch
- const rx=cx+45,ry=bottom;ctx.fillStyle='#f3d47b';ctx.strokeStyle='#9d6c23';ctx.lineWidth=2;ctx.fillRect(rx-36,ry-12,72,24);ctx.strokeRect(rx-36,ry-12,72,24);text('R',rx-5,ry+5,14,'#714c18',true);
- // Ammeter series on right branch
- const ax=right,ay=cy;ctx.fillStyle='#fff';ctx.strokeStyle='#899c45';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ax,ay,19,0,Math.PI*2);ctx.fill();ctx.stroke();text('A',ax-5,ay+5,15,'#899c45',true);text('Амперметр',ax+26,ay+4,11);
- // Voltmeter parallel with resistor: vertical branch from top-right to bottom-right around resistor segment
- const vx=rx,vy=cy;ctx.strokeStyle='#68716a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(rx-36,bottom);ctx.lineTo(rx-36,vy);ctx.lineTo(vx-19,vy);ctx.moveTo(rx+36,bottom);ctx.lineTo(rx+36,vy);ctx.lineTo(vx+19,vy);ctx.stroke();ctx.fillStyle='#fff';ctx.strokeStyle='#ef795d';ctx.beginPath();ctx.arc(vx,vy,19,0,Math.PI*2);ctx.fill();ctx.stroke();text('V',vx-5,vy+5,15,'#ef795d',true);text('Вольтметр · параллельно R',vx+25,vy+4,11);
- // Current markers circulate on the loop (visual indicator; speed responds to I)
- if(I>0){for(let i=0;i<9;i++){const phase=(elapsed*Math.min(1.2,I*.35)+i/9)%1;let x,y;if(phase<.25){x=left+(right-left)*(phase/.25);y=top;}else if(phase<.5){x=right;y=top+(bottom-top)*((phase-.25)/.25);}else if(phase<.75){x=right-(right-left)*((phase-.5)/.25);y=bottom;}else{x=left;y=bottom-(bottom-top)*((phase-.75)/.25);}ctx.fillStyle='#ef795d';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();}}
- text(`U = ${U} В`,w*.07,h*.1,15,'#899c45',true);text(`R = ${R} Ом`,w*.07,h*.145,13);text(`I = ${I.toFixed(2)} А`,w*.07,h*.19,15,'#ef795d',true);text('Амперметр — последовательно · вольтметр — параллельно R',w*.07,h*.92,11);
+ const U=values.U,R=values.R,I=U/R;
+ const sx=w/1000,sy=h/560,S=Math.min(sx,sy);
+ const X=v=>v*sx,Y=v=>v*sy;
+ const rounded=(x,y,ww,hh,r,fill,stroke,line=1)=>{
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+ww-r,y);ctx.quadraticCurveTo(x+ww,y,x+ww,y+r);ctx.lineTo(x+ww,y+hh-r);ctx.quadraticCurveTo(x+ww,y+hh,x+ww-r,y+hh);ctx.lineTo(x+r,y+hh);ctx.quadraticCurveTo(x,y+hh,x,y+hh-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}
+ };
+ const label=(t,x,y,size=13,color='#4c554d',bold=false)=>text(t,X(x),Y(y),Math.max(9,size*S),color,bold);
+ const wire=(points)=>{
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='#4b4d4a';ctx.lineWidth=7*S;ctx.beginPath();ctx.moveTo(X(points[0][0]),Y(points[0][1]));for(let i=1;i<points.length;i++)ctx.lineTo(X(points[i][0]),Y(points[i][1]));ctx.stroke();
+  ctx.strokeStyle='#bd7550';ctx.lineWidth=2.1*S;ctx.beginPath();ctx.moveTo(X(points[0][0]),Y(points[0][1]));for(let i=1;i<points.length;i++)ctx.lineTo(X(points[i][0]),Y(points[i][1]));ctx.stroke();ctx.restore();
+ };
+ const terminal=(x,y)=>{
+  ctx.save();ctx.shadowColor='rgba(25,28,24,.25)';ctx.shadowBlur=5*S;ctx.fillStyle='#b9c0bd';ctx.beginPath();ctx.arc(X(x),Y(y),7*S,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#66716d';ctx.lineWidth=1.2*S;ctx.stroke();ctx.fillStyle='#eef1ed';ctx.beginPath();ctx.arc(X(x-2),Y(y-2),2.2*S,0,Math.PI*2);ctx.fill();ctx.restore();
+ };
+ const meter=(x,y,r,kind,value,maxValue,accent)=>{
+  ctx.save();ctx.shadowColor='rgba(20,25,22,.22)';ctx.shadowBlur=12*S;ctx.shadowOffsetY=5*S;
+  const g=ctx.createRadialGradient(X(x-r*.35),Y(y-r*.42),2*S,X(x),Y(y),r*S);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#dfe4df');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(X(x),Y(y),r*S,0,Math.PI*2);ctx.fill();ctx.shadowColor='transparent';ctx.lineWidth=3*S;ctx.strokeStyle='#69736e';ctx.stroke();
+  ctx.fillStyle='#f9faf7';ctx.beginPath();ctx.arc(X(x),Y(y),r*.82*S,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#758079';ctx.lineWidth=1.3*S;
+  for(let i=0;i<=10;i++){const a=Math.PI*.78+Math.PI*1.44*i/10,inner=r*.59,outer=r*.7;ctx.beginPath();ctx.moveTo(X(x+Math.cos(a)*inner),Y(y+Math.sin(a)*inner));ctx.lineTo(X(x+Math.cos(a)*outer),Y(y+Math.sin(a)*outer));ctx.stroke();}
+  const ratio=Math.max(0,Math.min(1,value/Math.max(maxValue,.001))),a=Math.PI*.78+Math.PI*1.44*ratio;
+  ctx.strokeStyle=accent;ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(x),Y(y+5));ctx.lineTo(X(x+Math.cos(a)*r*.58),Y(y+Math.sin(a)*r*.58));ctx.stroke();
+  ctx.fillStyle='#59635d';ctx.beginPath();ctx.arc(X(x),Y(y+5),4*S,0,Math.PI*2);ctx.fill();
+  ctx.textAlign='center';label(kind,X(x),Y(y-r*.24)/sy,Math.max(10,12*S),'#354139',true);
+  label(value.toFixed(2),x,y+r*.39,Math.max(9,12*S),accent,true);
+  ctx.textAlign='start';ctx.restore();
+ };
+ // Workbench and instrument panel
+ const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#f5f4ee');bg.addColorStop(1,'#e7e5dc');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle='#c9c8bd';ctx.lineWidth=1*S;for(let x=24;x<1000;x+=32){ctx.beginPath();ctx.moveTo(X(x),Y(18));ctx.lineTo(X(x),Y(542));ctx.stroke();}for(let y=20;y<560;y+=32){ctx.beginPath();ctx.moveTo(X(18),Y(y));ctx.lineTo(X(982),Y(y));ctx.stroke();}ctx.restore();
+ ctx.save();ctx.shadowColor='rgba(35,42,36,.15)';ctx.shadowBlur=18*S;ctx.shadowOffsetY=8*S;rounded(X(38),Y(78),X(924),Y(402),16*S,'#e1e3dc','#b5bcb4',2*S);ctx.restore();
+ rounded(X(52),Y(92),X(896),Y(374),12*S,'#f4f5ef','#c6ccc3',1*S);
+ label('УЧЕБНЫЙ ЭЛЕКТРИЧЕСКИЙ СТЕНД',75,119,13,'#6a756d',true);
+ // Main circuit geometry: source -> switch -> ammeter -> resistor -> source.
+ const left=165,right=835,top=205,bottom=405,rx=600,half=52,volY=300,ammX=835,ammY=305;
+ // Draw circuit wires behind instruments.
+ wire([[left,top],[left,150],[420,150],[420,top]]);
+ wire([[420,top],[ammX,top],[ammX,ammY-36]]);
+ wire([[ammX,ammY+36],[ammX,bottom],[rx+half,bottom]]);
+ wire([[rx-half,bottom],[left,bottom],[left,top]]);
+ // Source: compact battery module with terminals.
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.2)';ctx.shadowBlur=8*S;ctx.shadowOffsetY=4*S;
+ rounded(X(112),Y(250),X(106),Y(105),10*S,'#394d4a','#263632',2*S);ctx.restore();
+ rounded(X(122),Y(260),X(86),Y(85),7*S,'#e9eee8','#8e9b91',1.5*S);
+ const bat=ctx.createLinearGradient(X(122),0,X(208),0);bat.addColorStop(0,'#a8b5aa');bat.addColorStop(.5,'#f3f5ef');bat.addColorStop(1,'#9aa99e');rounded(X(133),Y(272),X(64),Y(58),6*S,bat,'#7b8980',1*S);
+ label('DC',165,293,15,'#354139',true);label(U.toFixed(1)+' V',165,315,12,'#58665c',true);
+ label('+',165,242,16,'#bd5b43',true);label('−',165,369,16,'#536c8a',true);
+ terminal(left,top);terminal(left,bottom);
+ // Closed switch with metal contacts and lever.
+ terminal(420,top);terminal(420,150);
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.14)';ctx.shadowBlur=5*S;rounded(X(365),Y(125),X(110),Y(50),8*S,'#dce2dc','#9da89f',1.5*S);ctx.restore();
+ ctx.fillStyle='#b7c1bc';for(const x of [397,443]){ctx.beginPath();ctx.arc(X(x),Y(150),6*S,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#68756e';ctx.lineWidth=1.5*S;ctx.stroke();}
+ ctx.strokeStyle='#59665f';ctx.lineWidth=5*S;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X(397),Y(150));ctx.lineTo(X(440),Y(137));ctx.stroke();ctx.lineCap='butt';
+ label('КЛЮЧ',420,112,12,'#56645b',true);label('замкнут',420,190,10,'#78837a');
+ // Ammeter in series on right side.
+ meter(ammX,ammY,38,'A',I,Math.max(1,U),'#b85c43');
+ label('АМПЕРМЕТР',ammX,ammY-54,11,'#536159',true);
+ // Resistor with ceramic body, leads and colour bands.
+ terminal(rx-half,bottom);terminal(rx+half,bottom);
+ wire([[rx-half,bottom],[rx-35,bottom]]);wire([[rx+35,bottom],[rx+half,bottom]]);
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.2)';ctx.shadowBlur=7*S;ctx.shadowOffsetY=4*S;
+ const rg=ctx.createLinearGradient(0,Y(bottom-20),0,Y(bottom+20));rg.addColorStop(0,'#f5e5c4');rg.addColorStop(.48,'#d9bd8c');rg.addColorStop(1,'#a98a5e');
+ rounded(X(rx-36),Y(bottom-18),X(72),Y(36),17*S,rg,'#8e7757',1.6*S);ctx.restore();
+ for(const [offset,color] of [[-19,'#9b4e31'],[-7,'#d3a13d'],[7,'#4e5967'],[20,'#b98c46']]){ctx.fillStyle=color;ctx.fillRect(X(rx+offset-3),Y(bottom-17),X(6),Y(34));}
+ label('R = '+R+' Ом',rx,bottom+42,13,'#7b572e',true);
+ // Voltmeter branch connected in parallel to the resistor terminals.
+ wire([[rx-half,bottom],[rx-half,volY],[rx-38,volY]]);
+ wire([[rx+half,bottom],[rx+half,volY],[rx+38,volY]]);
+ meter(rx,volY,34,'V',U,Math.max(1,U),'#899c45');
+ label('ВОЛЬТМЕТР',rx,volY-48,11,'#536159',true);
+ // Current carriers follow the actual closed main loop, including the resistor.
+ if(I>0){
+  const path=[[left,top],[left,150],[420,150],[420,top],[ammX,top],[ammX,bottom],[rx+half,bottom],[rx-half,bottom],[left,bottom],[left,top]];
+  const lengths=[];let total=0;for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);lengths.push(d);total+=d;}
+  for(let i=0;i<18;i++){
+   let d=((elapsed*Math.min(1.7,.18+I*.09)+i/18)%1)*total,px=path[0][0],py=path[0][1];
+   for(let j=0;j<lengths.length;j++){if(d<=lengths[j]){const q=d/lengths[j];px=path[j][0]+(path[j+1][0]-path[j][0])*q;py=path[j][1]+(path[j+1][1]-path[j][1])*q;break;}d-=lengths[j];}
+   ctx.save();ctx.shadowColor='#f08a4d';ctx.shadowBlur=7*S;ctx.fillStyle='#e77843';ctx.beginPath();ctx.arc(X(px),Y(py),3.2*S,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+ }
+ // Measurement strip and Ohm's law result.
+ rounded(X(70),Y(430),X(860),Y(28),8*S,'#e6ebe3','#c8d0c7',1*S);
+ label('U = '+U.toFixed(2)+' В',95,449,12,'#536b50',true);
+ label('R = '+R.toFixed(2)+' Ом',340,449,12,'#536b50',true);
+ label('I = U / R = '+I.toFixed(3)+' А',640,449,13,'#b85c43',true);
+ label('Ток одинаков во всех элементах последовательной цепи',500,520,12,'#647066',false);
+ label('СХЕМА: ИСТОЧНИК → КЛЮЧ → АМПЕРМЕТР → РЕЗИСТОР',500,542,10,'#8a938b',false);
 }
 function drawOptics(w,h){
  grid(w,h);const cx=w*.5,cy=h*.48,len=Math.min(w,h)*.38;
