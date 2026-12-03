@@ -227,55 +227,93 @@ function drawMotion(w,h){
 function drawCircular(w,h){grid(w,h);const R=values.r,v=values.vc,omega=v/R,T=2*Math.PI/omega,an=v*v/R,cx=w*.51,cy=h*.5,minOrbit=Math.min(w,h)*.23,maxOrbit=Math.min(w,h)*.36,orbit=minOrbit+(R-1)/9*(maxOrbit-minOrbit),phase=elapsed*omega%(2*Math.PI),x=cx+orbit*Math.cos(phase),y=cy+orbit*Math.sin(phase),earthR=Math.min(w,h)*.105;ctx.strokeStyle='#9bb4b5';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(cx,cy,orbit,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);kinEarth(cx,cy,earthR);ctx.strokeStyle='rgba(239,121,93,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();kinSatellite(x,y,.72,phase+Math.PI/2);const tx=-Math.sin(phase),ty=Math.cos(phase);drawArrow(x,y,Math.min(75,18+v*3),0,'#ef795d',tx,ty);drawArrow(x,y,Math.min(70,16+an*2),0,'#e08a32',cx-x,cy-y);text('v',x+tx*42+5,y+ty*42,12,'#ef795d',true);text('aₙ',x+(cx-x)*.24+5,y+(cy-y)*.24,12,'#e08a32',true);text('Спутник движется по круговой орбите',w*.06,28,13);text('v = '+v.toFixed(2)+' м/с',w*.06,54,14,'#899c45',true);text('R = '+R.toFixed(1)+' м',w*.06,78,13);text('ω = '+omega.toFixed(2)+' рад/с · aₙ = '+an.toFixed(2)+' м/с²',w*.06,h*.9,12,'#899c45',true);text('T = '+T.toFixed(2)+' с',w*.06,h*.95,12);addTrailPoint(x,y);}
 function drawProjectile(w,h){
  grid(w,h);
- const v=values.vp,theta=values.angle*Math.PI/180,h0=values.h0,g=10;
+ const v=values.vp,theta=values.angle*Math.PI/180,g=10;
  const vx=v*Math.cos(theta),vy=v*Math.sin(theta);
- const flight=(vy+Math.sqrt(vy*vy+2*g*h0))/g,range=vx*flight,maxY=h0+vy*vy/(2*g);
- const scale=Math.min(w*.69/Math.max(range,1),h*.46/Math.max(maxY,1));
  const ground=h*.79,left=w*.06,right=w*.94;
- // The muzzle is the physical launch point. The whole trajectory is computed
- // from this exact coordinate, not from the cannon pivot or the ground.
- const muzzleX=w*.16,muzzleY=ground-h0*scale;
+ const barrelLen=Math.min(62,Math.max(46,w*.155));
+ // The carriage and trunnion form one rigid assembly. The trunnion is fixed;
+ // only the barrel rotates around it.
+ const pivotX=w*.145;
+ let scale=Math.min(w*.62/Math.max(v*v/10,1),h*.42/Math.max(values.h0+v*v/20,1));
+ let pivotY=ground-27-values.h0*scale;
+ let muzzleX=0,muzzleY=0,launchHeight=0,flight=0,range=0,maxY=0;
+ // Re-evaluate the scale and launch point together so the trajectory fits
+ // the canvas while preserving a stationary pivot for every barrel angle.
+ for(let k=0;k<3;k++){
+  pivotY=ground-27-values.h0*scale;
+  muzzleX=pivotX+barrelLen*Math.cos(theta);
+  muzzleY=pivotY-barrelLen*Math.sin(theta);
+  launchHeight=Math.max(.05,(ground-muzzleY)/scale);
+  flight=(vy+Math.sqrt(vy*vy+2*g*launchHeight))/g;
+  range=vx*flight;
+  maxY=launchHeight+vy*vy/(2*g);
+  scale=Math.min(w*.69/Math.max(range,1),h*.46/Math.max(maxY,1));
+ }
+ pivotY=ground-27-values.h0*scale;
+ muzzleX=pivotX+barrelLen*Math.cos(theta);
+ muzzleY=pivotY-barrelLen*Math.sin(theta);
+ launchHeight=Math.max(.05,(ground-muzzleY)/scale);
+ flight=(vy+Math.sqrt(vy*vy+2*g*launchHeight))/g;
+ range=vx*flight;
+ maxY=launchHeight+vy*vy/(2*g);
  const p=elapsed%(flight+1),t=Math.min(p,flight);
- const px=vx*t,py=Math.max(0,h0+vy*t-.5*g*t*t);
- const drawX=muzzleX+px*scale,drawY=muzzleY-vy*t*scale+.5*g*t*t*scale;
- // Ground plane and measurement baseline.
+ const drawX=muzzleX+vx*t*scale;
+ const drawY=muzzleY-vy*t*scale+.5*g*t*t*scale;
+ // Ground plane and scale marks.
  ctx.fillStyle='#dfe5dd';ctx.fillRect(left,ground,right-left,h*.09);
  ctx.fillStyle='#7e8981';ctx.fillRect(left,ground,right-left,5);
- ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.setLineDash([12,10]);ctx.beginPath();ctx.moveTo(left,ground+25);ctx.lineTo(right,ground+25);ctx.stroke();ctx.setLineDash([]);
- // Cannon carriage and pivot mounted below the muzzle, with matching angle.
- const pivotX=muzzleX-29*Math.cos(theta),pivotY=muzzleY+29*Math.sin(theta);
- ctx.fillStyle='#4c5d5a';ctx.beginPath();ctx.moveTo(muzzleX-45,ground-4);ctx.lineTo(muzzleX+22,ground-4);ctx.lineTo(muzzleX+13,ground-17);ctx.lineTo(muzzleX-34,ground-17);ctx.closePath();ctx.fill();
- ctx.fillStyle='#273a39';ctx.fillRect(muzzleX-39,ground-7,59,5);
- ctx.fillStyle='#89958f';ctx.beginPath();ctx.arc(pivotX,pivotY,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#394b48';ctx.lineWidth=2;ctx.stroke();
- // Barrel extends backwards from the muzzle along the exact launch axis.
- ctx.save();ctx.translate(muzzleX,muzzleY);ctx.rotate(-theta);
- const barrel=ctx.createLinearGradient(0,-10,0,10);barrel.addColorStop(0,'#d5ddd7');barrel.addColorStop(.28,'#87958f');barrel.addColorStop(.7,'#4e625d');barrel.addColorStop(1,'#263b38');
- ctx.fillStyle=barrel;ctx.strokeStyle='#293d39';ctx.lineWidth=1.8;ctx.beginPath();ctx.roundRect(-58,-9,58,18,4);ctx.fill();ctx.stroke();
- ctx.fillStyle='#263a37';ctx.fillRect(-60,-11,8,22);
- ctx.fillStyle='#9daaa3';ctx.beginPath();ctx.roundRect(-5,-12,7,24,2);ctx.fill();ctx.strokeStyle='#435650';ctx.stroke();
- // Dark bore opening is centered exactly on the launch coordinate.
- ctx.fillStyle='#172522';ctx.beginPath();ctx.ellipse(0,0,2.4,7.2,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.setLineDash([12,10]);
+ ctx.beginPath();ctx.moveTo(left,ground+25);ctx.lineTo(right,ground+25);ctx.stroke();ctx.setLineDash([]);
+ // Fixed carriage: its wheels, platform and pivot do not follow the barrel.
+ const baseY=ground-7;
+ ctx.fillStyle='#293b38';ctx.beginPath();ctx.roundRect(pivotX-35,baseY-8,72,10,3);ctx.fill();
+ for(const wx of [pivotX-23,pivotX+24]){
+  ctx.fillStyle='#263432';ctx.beginPath();ctx.arc(wx,baseY+5,9,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#87958f';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#aeb8b1';ctx.beginPath();ctx.arc(wx,baseY+5,3,0,Math.PI*2);ctx.fill();
+ }
+ ctx.fillStyle='#586963';ctx.beginPath();ctx.moveTo(pivotX-15,baseY-8);ctx.lineTo(pivotX-10,pivotY+3);ctx.lineTo(pivotX+11,pivotY+3);ctx.lineTo(pivotX+17,baseY-8);ctx.closePath();ctx.fill();
+ // Barrel is drawn from the fixed pivot towards the muzzle.
+ ctx.save();ctx.translate(pivotX,pivotY);ctx.rotate(-theta);
+ const barrel=ctx.createLinearGradient(0,-11,0,11);
+ barrel.addColorStop(0,'#d9e0db');barrel.addColorStop(.24,'#9aa8a1');barrel.addColorStop(.68,'#52645e');barrel.addColorStop(1,'#263b37');
+ ctx.fillStyle=barrel;ctx.strokeStyle='#293d39';ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.roundRect(0,-9,barrelLen,18,4);ctx.fill();ctx.stroke();
+ // Reinforced breech and muzzle collar.
+ ctx.fillStyle='#344943';ctx.beginPath();ctx.roundRect(5,-12,13,24,3);ctx.fill();
+ ctx.fillStyle='#aab6af';ctx.beginPath();ctx.roundRect(barrelLen-7,-12,8,24,2);ctx.fill();
+ ctx.strokeStyle='#42564f';ctx.lineWidth=1.3;ctx.stroke();
+ ctx.fillStyle='#172522';ctx.beginPath();ctx.ellipse(barrelLen,0,2.4,7.2,0,0,Math.PI*2);ctx.fill();
  ctx.restore();
- // Trajectory starts at the center of the muzzle and uses the same initial
- // height and angle as the moving ball.
+ // The trunnion is painted over the barrel mount and stays at the same point.
+ ctx.fillStyle='#89958f';ctx.beginPath();ctx.arc(pivotX,pivotY,10,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#394b48';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#d6ddd7';ctx.beginPath();ctx.arc(pivotX,pivotY,3,0,Math.PI*2);ctx.fill();
+ // The path and projectile use the exact muzzle coordinate as t = 0.
  ctx.strokeStyle='#899c45';ctx.lineWidth=2.4;ctx.beginPath();
- for(let i=0;i<=120;i++){const ti=flight*i/120,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}
+ for(let i=0;i<=120;i++){
+  const ti=flight*i/120,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;
+  if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
+ }
  ctx.stroke();
  ctx.fillStyle='#899c45';ctx.globalAlpha=.42;
- for(let i=0;i<=10;i++){const ti=flight*i/10,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;ctx.beginPath();ctx.arc(xx,yy,2.5,0,Math.PI*2);ctx.fill();}
+ for(let i=0;i<=10;i++){
+  const ti=flight*i/10,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;
+  ctx.beginPath();ctx.arc(xx,yy,2.5,0,Math.PI*2);ctx.fill();
+ }
  ctx.globalAlpha=1;
- // Render the projectile just outside the muzzle so it visibly emerges from it.
  const ballR=10;kinBall(drawX,drawY,ballR,'#aebbc0');
  const vNow=Math.hypot(vx,vy-g*t),dir=Math.atan2(vy-g*t,vx);
  drawArrow(drawX,drawY,Math.min(85,16+vNow*2.7),2,'#ef795d',Math.cos(dir),-Math.sin(dir));
- // Angle arc is centered on the cannon pivot and shares its barrel direction.
- ctx.strokeStyle='#899c45';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pivotX,pivotY,23,-theta,0);ctx.stroke();
- text('θ',pivotX+25,pivotY-8,11,'#899c45',true);
+ // Angle indicator is centered on the immovable trunnion.
+ ctx.strokeStyle='#899c45';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pivotX,pivotY,25,-theta,0);ctx.stroke();
+ text('θ',pivotX+27,pivotY-9,11,'#899c45',true);
  text('v₀ = '+v.toFixed(1)+' м/с · θ = '+values.angle+'°',w*.06,26,14,'#899c45',true);
  text('Текущая скорость: '+vNow.toFixed(2)+' м/с',w*.06,48,13,'#ef795d',true);
- text('Время полёта: '+flight.toFixed(2)+' с',w*.06,72,13);
- text('Дальность: '+range.toFixed(2)+' м',w*.06,96,13);
- text('Максимальная высота: '+maxY.toFixed(2)+' м',w*.06,120,13);
+ text('Высота вылета: '+launchHeight.toFixed(2)+' м',w*.06,72,13);
+ text('Время полёта: '+flight.toFixed(2)+' с',w*.06,96,13);
+ text('Дальность: '+range.toFixed(2)+' м',w*.06,120,13);
+ text('Максимальная высота: '+maxY.toFixed(2)+' м',w*.06,144,13);
  text('Без сопротивления воздуха · g = 10 м/с²',w*.06,h*.94,11);
  addTrailPoint(drawX,drawY);
 }
