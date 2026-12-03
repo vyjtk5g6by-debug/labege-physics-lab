@@ -130,7 +130,7 @@ function drawParallelRealistic(w,h){
  t("U = const",840,62,14,"#d7e3c9",true);
  // Main circuit geometry: vertical supply rails and two independent resistor branches
  const lx=205,rx=795,y1=205,y2=365,ym=285;
- line([[lx,142],[lx,454]]);line([[rx,142],[rx,454]]);
+ line([[lx,142],[lx,240]]);line([[lx,332],[lx,454]]);line([[rx,142],[rx,454]]);
  // branch wires with realistic insulated leads
  for(const yy of [y1,y2]){
   line([[lx,yy],[370,yy]]);line([[630,yy],[rx,yy]]);
@@ -148,25 +148,24 @@ function drawParallelRealistic(w,h){
   for(let n=0;n<8;n++){const q=(phase+n/8)%1;let px,py;if(q<.28){px=lx+(365-lx)*(q/.28);py=yy;}else if(q<.72){px=365+270*((q-.28)/.44);py=yy;}else{px=635+(rx-635)*((q-.72)/.28);py=yy;}dot(px,py);}
  }
  // Supply path joins the rails below the two branches; battery and switch are in series with source
- line([[lx,454],[lx,476],[rx,476],[rx,454]]);
+ line([[lx,454],[lx,476],[450,476]]);line([[500,476],[rx,476],[rx,454]]);
  // Battery symbol on lower supply lead, with visible plates and polarity
  ctx.strokeStyle="#59645b";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(465),Y(454));ctx.lineTo(X(465),Y(498));ctx.moveTo(X(485),Y(462));ctx.lineTo(X(485),Y(490));ctx.stroke();
  t("+",448,451,16,"#a44b42",true);t("−",490,451,16,"#536b9a",true);
- rr(520,455,126,42,7,"#dce0d5","#89948a",1.2);rr(530,463,106,26,4,"#4c5a51","#26332c",1);
- t("ИСТОЧНИК",542,481,11,"#f3f1e8",true);
+ rr(420,445,112,62,8,"#dce0d5","#89948a",1.2);
  // Ammeter on the common supply rail, indicating total current
- ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(76,240,94,92,12,"#303a35","#1f2924",2);ctx.restore();
- rr(84,248,78,58,8,"#f2f0e5","#9da59b",1);
- ctx.beginPath();ctx.arc(X(123),Y(277),X(21),Math.PI,Math.PI*2);ctx.strokeStyle="#6e786f";ctx.lineWidth=2*S;ctx.stroke();
- for(let k=0;k<=6;k++){const a=Math.PI+(Math.PI*k/6);ctx.beginPath();ctx.moveTo(X(123+17*Math.cos(a)),Y(277+17*Math.sin(a)));ctx.lineTo(X(123+21*Math.cos(a)),Y(277+21*Math.sin(a)));ctx.stroke();}
- ctx.beginPath();ctx.moveTo(X(123),Y(277));ctx.lineTo(X(123+14*Math.cos(Math.PI*1.5)),Y(277+14*Math.sin(Math.PI*1.5)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
- t("A",116,285,14,"#34413b",true);t("АМПЕРМЕТР",88,323,10,"#f4f2e8",true);
- t("I = "+It.toFixed(2)+" А",73,350,13,"#3d4c40",true);
+ ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(158,240,94,92,12,"#303a35","#1f2924",2);ctx.restore();
+ rr(166,248,78,58,8,"#f2f0e5","#9da59b",1);
+ ctx.beginPath();ctx.arc(X(205),Y(277),X(21),Math.PI,Math.PI*2);ctx.strokeStyle="#6e786f";ctx.lineWidth=2*S;ctx.stroke();
+ for(let k=0;k<=6;k++){const a=Math.PI+(Math.PI*k/6);ctx.beginPath();ctx.moveTo(X(205+17*Math.cos(a)),Y(277+17*Math.sin(a)));ctx.lineTo(X(205+21*Math.cos(a)),Y(277+21*Math.sin(a)));ctx.stroke();}
+ ctx.beginPath();ctx.moveTo(X(205),Y(277));ctx.lineTo(X(205+14*Math.cos(Math.PI*1.5)),Y(277+14*Math.sin(Math.PI*1.5)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
+ t("A",198,285,14,"#34413b",true);t("АМПЕРМЕТР",167,323,10,"#f4f2e8",true);
+ t("I = "+It.toFixed(2)+" А",167,350,13,"#3d4c40",true);
  // Junction markers and branch labels
  for(const yy of [y1,y2])for(const xx of [lx,rx]){ctx.beginPath();ctx.arc(X(xx),Y(yy),5*S,0,Math.PI*2);ctx.fillStyle="#d8a34b";ctx.fill();ctx.strokeStyle="#fff1ce";ctx.lineWidth=1*S;ctx.stroke();}
  t("I₁ = "+I1.toFixed(2)+" А",370,158,14,"#9b6330",true);
  t("I₂ = "+I2.toFixed(2)+" А",370,414,14,"#9b6330",true);
- t("ОБЩИЙ ТОК",76,215,11,"#5b675d",true);
+ t("ОБЩИЙ ТОК",158,215,11,"#5b675d",true);
  // Formula strip
  rr(55,505,890,23,6,"#e3e7dc","#b8c0b5",1);
  t("I = I₁ + I₂     ·     I₁ = U/R₁     ·     I₂ = U/R₂",78,522,14,"#405044",true);
