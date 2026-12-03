@@ -910,16 +910,16 @@ if(type==='spring'){const k=values.k,x=values.dx,F=-k*x,wall=w*.15,end=w*.57+x*w
 function drawStatics(w,h){grid(w,h);const g=10;
  if(active==='staticsForces'){
   const m=values.mS,alpha=values.aS*Math.PI/180,beta=values.bS*Math.PI/180,den=Math.sin(alpha+beta),T1=m*g*Math.cos(beta)/den,T2=m*g*Math.cos(alpha)/den;
-  const cotA=1/Math.tan(alpha),cotB=1/Math.tan(beta),rise=Math.min(h*.3,w*.34/(cotA+cotB)),runL=rise*cotA,runR=rise*cotB,nodeX=w*.5+(runL-runR)/2,nodeY=h*.62,leftX=nodeX-runL,rightX=nodeX+runR,topY=nodeY-rise,forceScale=1;
+  const cotA=1/Math.tan(alpha),cotB=1/Math.tan(beta),rise=Math.min(h*.3,w*.34/(cotA+cotB)),runL=rise*cotA,runR=rise*cotB,nodeX=w*.5+(runL-runR)/2,nodeY=h*.62,leftX=nodeX-runL,rightX=nodeX+runR,topY=nodeY-rise;
   ctx.strokeStyle='#879087';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(leftX,topY);ctx.lineTo(nodeX,nodeY);ctx.lineTo(rightX,topY);ctx.stroke();ctx.fillStyle='#899c45';ctx.beginPath();ctx.arc(nodeX,nodeY,12,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#92978e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(leftX-24,topY);ctx.lineTo(leftX+24,topY);ctx.moveTo(rightX-24,topY);ctx.lineTo(rightX+24,topY);ctx.stroke();
   const vectorScale=90/Math.max(T1,T2,m*g);drawArrow(nodeX,nodeY,T1*vectorScale,0,'#ef795d',-Math.cos(alpha),-Math.sin(alpha));drawArrow(nodeX,nodeY,T2*vectorScale,0,'#899c45',Math.cos(beta),-Math.sin(beta));drawArrow(nodeX,nodeY,m*g*vectorScale,0,'#e08a32',0,1);
-  text('T₁',nodeX-runL*.58-20,nodeY-rise*.58,13,'#ef795d',true);text('T₂',nodeX+runR*.58+5,nodeY-rise*.58,13,'#899c45',true);text('mg',nodeX+8,nodeY+Math.min(100,m*g*forceScale)+16,13,'#b77a28',true);text('α = '+values.aS+'° · β = '+values.bS+'°',w*.07,30,14,'#899c45',true);text('Узел неподвижен: сумма сил равна нулю',w*.07,h*.92,12);return;
+  text('T₁',nodeX-runL*.58-20,nodeY-rise*.58,13,'#ef795d',true);text('T₂',nodeX+runR*.58+5,nodeY-rise*.58,13,'#899c45',true);text('mg',nodeX+8,nodeY+m*g*vectorScale+16,13,'#b77a28',true);text('α = '+values.aS+'° · β = '+values.bS+'°',w*.07,30,14,'#899c45',true);text('Узел неподвижен: сумма сил равна нулю',w*.07,h*.92,12);return;
  }
  if(active==='staticsLever'){
-  const m=values.mL,l1=values.aL,l2=values.bL,P=m*g,F=P*l1/l2,pivot=w*.5,y=h*.62,armScale=w*.2,loadX=pivot-l1*armScale,effortX=pivot+l2*armScale,forceScale=1;
+  const m=values.mL,l1=values.aL,l2=values.bL,P=m*g,F=P*l1/l2,pivot=w*.5,y=h*.62,armScale=w*.2,loadX=pivot-l1*armScale,effortX=pivot+l2*armScale,leverScale=90/Math.max(P,F);
   ctx.strokeStyle='#92978e';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(w*.16,y);ctx.lineTo(w*.84,y);ctx.stroke();ctx.fillStyle='#e0a12c';ctx.beginPath();ctx.moveTo(pivot,y+4);ctx.lineTo(pivot-26,y+47);ctx.lineTo(pivot+26,y+47);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#899c45';ctx.fillRect(loadX-21,y-43,42,43);drawArrow(loadX,y-110,Math.min(100,P*forceScale),0,'#e08a32',0,1);drawArrow(effortX,y+105,Math.min(100,F*forceScale),0,'#ef795d',0,-1);
+  ctx.fillStyle='#899c45';ctx.fillRect(loadX-21,y-43,42,43);drawArrow(loadX,y-110,P*leverScale,0,'#e08a32',0,1);drawArrow(effortX,y+105,F*leverScale,0,'#ef795d',0,-1);
   text('P = mg',loadX-26,y-117,12,'#b77a28',true);text('F',effortX+8,y+105-Math.min(100,F*forceScale)-8,13,'#ef795d',true);text('l₁ = '+l1.toFixed(2)+' м',loadX+8,y+30,12);text('l₂ = '+l2.toFixed(2)+' м',pivot+8,y+30,12);text('Опора',pivot-20,y+64,11);text('ΣM = 0 · нагрузка удерживается усилием F',w*.07,30,14,'#899c45',true);text('Моменты сил вокруг опоры равны',w*.07,h*.92,12);return;
  }
  const mB=values.mB,mP=values.mP,pos=values.xP,L=4,RA=g*(mB/2+mP*(1-pos)),RB=g*(mB/2+mP*pos),x0=w*.15,x1=w*.85,y=h*.58,beamW=x1-x0,loadX=x0+pos*beamW,maxF=Math.max(RA,RB,(mB+mP)*g),scale=78/maxF;
