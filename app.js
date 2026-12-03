@@ -501,7 +501,7 @@ function drawMagneticBench(w,h){
  }else{
   const N=values.Ncoil,I=values.Icoil,Lcm=values.Lcoil,L=Lcm/100,n=N/L,B=4*Math.PI*1e-7*n*I,sign=I>=0?1:-1;
   t("ЛАБОРАТОРНЫЙ СТЕНД · КАТУШКА С ТОКОМ",62,62,18,"#f4f2e8",true);
-  const x1=250,x2=740,cy=285,rx=24,ry=82*(Lcm/50),turns=Math.max(5,Math.min(42,Math.round(N/5)));
+  const coilSpan=260+Lcm/50*220,x1=500-coilSpan/2,x2=500+coilSpan/2,cy=285,rx=24,ry=82,turns=Math.max(5,Math.min(42,Math.round(N/5)));
   // Ceramic former and dark iron core.
   ctx.save();ctx.shadowColor="rgba(30,35,30,.22)";ctx.shadowBlur=10*S;rr(x1,cy-ry*.55,x2-x1,ry*1.1,18,"#65716b","#3e4b45",1.5);ctx.restore();
   const core=ctx.createLinearGradient(0,Y(cy-ry*.5),0,Y(cy+ry*.5));core.addColorStop(0,"#aeb7b1");core.addColorStop(.5,"#5b6861");core.addColorStop(1,"#9ca8a1");rr(x1+15,cy-ry*.35,x2-x1-30,ry*.7,10,core,"#48554e",1);
