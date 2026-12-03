@@ -284,7 +284,22 @@ function drawPowerHeatRealistic(w,h){
  }else{
   const heatNorm=Math.min(1,Math.log1p(Q)/Math.log1p(5*5*20*60)),glow=.12+.7*heatNorm;
   // Closed circuit with an immersed heating element.
-  wire([[145,190],[300,190],[520,190]]);wire([[720,190],[850,190],[850,410],[145,410],[145,365]]);wire([[145,265],[145,190]]);
+  wire([[145,190],[310,190]]);wire([[400,190],[520,190]]);wire([[720,190],[850,190],[850,410],[145,410],[145,365]]);wire([[145,265],[145,190]]);
+  // Series ammeter on the upper lead.
+  ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(310,145,90,90,12,"#303a35","#1f2924",2);ctx.restore();
+  rr(318,153,74,57,8,"#f2f0e5","#9da59b",1);
+  ctx.beginPath();ctx.arc(X(355),Y(184),X(20),Math.PI,Math.PI*2);ctx.strokeStyle="#6e786f";ctx.lineWidth=2*S;ctx.stroke();
+  for(let k=0;k<=6;k++){const a=Math.PI+Math.PI*k/6;ctx.beginPath();ctx.moveTo(X(355+16*Math.cos(a)),Y(184+16*Math.sin(a)));ctx.lineTo(X(355+19*Math.cos(a)),Y(184+19*Math.sin(a)));ctx.stroke();}
+  const an=Math.PI+Math.min(1,I/5)*Math.PI;ctx.beginPath();ctx.moveTo(X(355),Y(184));ctx.lineTo(X(355+14*Math.cos(an)),Y(184+14*Math.sin(an)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
+  t("A",349,192,13,"#34413b",true);t("АМПЕРМЕТР",316,229,10,"#f4f2e8",true);t(I.toFixed(2)+" А",330,246,11,"#3d4c40",true);
+  // Voltmeter connected in parallel across the heating element.
+  wire([[520,190],[520,125],[565,125]],"#68766e",3);wire([[720,190],[720,125],[675,125]],"#68766e",3);
+  ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(565,91,110,70,11,"#303a35","#1f2924",2);ctx.restore();
+  rr(573,99,94,53,7,"#f2f0e5","#9da59b",1);
+  ctx.beginPath();ctx.arc(X(620),Y(125),X(23),0,Math.PI*2);ctx.fillStyle="#fffdf3";ctx.fill();ctx.strokeStyle="#8d988d";ctx.lineWidth=1.5*S;ctx.stroke();
+  for(let k=0;k<=6;k++){const a=Math.PI*.8+Math.PI*1.4*k/6;ctx.beginPath();ctx.moveTo(X(620+18*Math.cos(a)),Y(125+18*Math.sin(a)));ctx.lineTo(X(620+21*Math.cos(a)),Y(125+21*Math.sin(a)));ctx.strokeStyle="#6c786d";ctx.stroke();}
+  const vn=Math.PI*1.15+Math.min(1,U/100)*Math.PI*.7;ctx.beginPath();ctx.moveTo(X(620),Y(125));ctx.lineTo(X(620+16*Math.cos(vn)),Y(125+16*Math.sin(vn)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
+  t("V",615,132,12,"#34413b",true);t("ВОЛЬТМЕТР",580,176,10,"#f4f2e8",true);t(U.toFixed(1)+" В",600,191,11,"#3d4c40",true);
   // Immersion vessel: glass outline, water level and a coil whose glow follows Q.
   ctx.save();ctx.shadowColor="rgba(40,55,50,.18)";ctx.shadowBlur=10*S;rr(500,205,245,245,18,"rgba(255,255,255,.28)","#81958e",2);ctx.restore();
   const water=ctx.createLinearGradient(0,Y(270),0,Y(435));water.addColorStop(0,"rgba(120,190,205,.38)");water.addColorStop(1,"rgba(52,119,145,.56)");rr(510,278,225,162,12,water,"rgba(77,139,157,.55)",1);
@@ -297,13 +312,13 @@ function drawPowerHeatRealistic(w,h){
   rr(770,235,125,155,12,"#303a35","#1f2924",2);rr(780,245,105,48,7,"#e5e9d8","#8d9a8b",1);
   t("НАГРЕВ",795,263,11,"#526052",true);t((20+heatNorm*80).toFixed(0)+" °C",793,283,18,"#9a4f30",true);
   t("Q = "+Q.toFixed(1)+" Дж",785,325,13,"#f4f2e8",true);t("t = "+values.th+" с",785,348,12,"#d4dfd1",true);
-  // Source and series ammeter on the lower return leg.
+  // Source on the lower return leg; the ammeter is in series on the upper lead.
   ctx.strokeStyle="#59645b";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(125),Y(265));ctx.lineTo(X(165),Y(265));ctx.moveTo(X(133),Y(350));ctx.lineTo(X(157),Y(350));ctx.stroke();wire([[145,350],[145,365]]);
   t("+",105,272,15,"#a44b42",true);t("−",166,356,15,"#536b9a",true);t("ИСТОЧНИК",90,390,10,"#5a655b",true);
   // Leads from the circuit to the immersed heater terminals.
   wire([[520,190],[520,323],[545,323]],"#303b38",6);wire([[721,323],[720,190]],"#303b38",6);
   // Current particles move through the full loop.
-  const pts=[[145,190],[300,190],[520,190],[520,323],[545,323],[721,323],[720,190],[850,190],[850,410],[145,410],[145,365],[145,265],[145,190]],segments=[];let total=0;
+  const pts=[[145,190],[310,190],[400,190],[520,190],[520,323],[545,323],[721,323],[720,190],[850,190],[850,410],[145,410],[145,365],[145,265],[145,190]],segments=[];let total=0;
   for(let k=1;k<pts.length;k++){const d=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);segments.push({a:total,b:total+d,p:pts[k-1],q:pts[k]});total+=d;}
   for(let n=0;n<16;n++){let d=((elapsed*Math.min(1.2,.15+I*.28)+n/16)%1)*total;const z=segments.find(v=>d<=v.b)||segments[segments.length-1],f=(d-z.a)/(z.b-z.a||1);dot(z.p[0]+(z.q[0]-z.p[0])*f,z.p[1]+(z.q[1]-z.p[1])*f);}
   rr(55,455,890,66,7,"#e3e7dc","#b8c0b5",1);
@@ -789,7 +804,7 @@ function drawElectricConcept(w,h){
  wire([[left,top],[left,150],[420,150],[420,top]]);
  wire([[420,top],[ammX,top],[ammX,ammY-36]]);
  wire([[ammX,ammY+36],[ammX,bottom],[rx+half,bottom]]);
- wire([[rx-half,bottom],[left,bottom],[left,top]]);
+ wire([[rx-half,bottom],[left,bottom],[left,369]]);wire([[left,242],[left,top]]);wire([[left,242],[left,250]]);wire([[left,355],[left,369]]);
  // Source: compact battery module with terminals.
  ctx.save();ctx.shadowColor='rgba(0,0,0,.2)';ctx.shadowBlur=8*S;ctx.shadowOffsetY=4*S;
  rounded(X(112),Y(250),X(106),Y(105),10*S,'#394d4a','#263632',2*S);ctx.restore();
@@ -797,7 +812,7 @@ function drawElectricConcept(w,h){
  const bat=ctx.createLinearGradient(X(122),0,X(208),0);bat.addColorStop(0,'#a8b5aa');bat.addColorStop(.5,'#f3f5ef');bat.addColorStop(1,'#9aa99e');rounded(X(133),Y(272),X(64),Y(58),6*S,bat,'#7b8980',1*S);
  label('DC',165,293,15,'#354139',true);label(U.toFixed(1)+' V',165,315,12,'#58665c',true);
  label('+',165,242,16,'#bd5b43',true);label('−',165,369,16,'#536c8a',true);
- terminal(left,top);terminal(left,bottom);
+ terminal(left,242);terminal(left,369);
  // Closed switch with metal contacts and lever.
  terminal(420,top);terminal(420,150);
  ctx.save();ctx.shadowColor='rgba(0,0,0,.14)';ctx.shadowBlur=5*S;rounded(X(365),Y(125),X(110),Y(50),8*S,'#dce2dc','#9da89f',1.5*S);ctx.restore();
@@ -822,7 +837,7 @@ function drawElectricConcept(w,h){
  label('ВОЛЬТМЕТР',rx,volY-48,11,'#536159',true);
  // Current carriers follow the actual closed main loop, including the resistor.
  if(I>0){
-  const path=[[left,top],[left,150],[420,150],[420,top],[ammX,top],[ammX,bottom],[rx+half,bottom],[rx-half,bottom],[left,bottom],[left,top]];
+  const path=[[left,top],[left,150],[420,150],[420,top],[ammX,top],[ammX,bottom],[rx+half,bottom],[rx-half,bottom],[left,bottom],[left,369],[left,242],[left,top]];
   const lengths=[];let total=0;for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);lengths.push(d);total+=d;}
   for(let i=0;i<18;i++){
    let d=((elapsed*Math.min(1.7,.18+I*.09)+i/18)%1)*total,px=path[0][0],py=path[0][1];
