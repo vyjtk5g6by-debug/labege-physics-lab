@@ -148,7 +148,7 @@ function drawParallelRealistic(w,h){
   for(let n=0;n<8;n++){const q=(phase+n/8)%1;let px,py;if(q<.28){px=lx+(365-lx)*(q/.28);py=yy;}else if(q<.72){px=365+270*((q-.28)/.44);py=yy;}else{px=635+(rx-635)*((q-.72)/.28);py=yy;}dot(px,py);}
  }
  // Supply path joins the rails below the two branches; battery and switch are in series with source
- line([[lx,454],[lx,476],[450,476]]);line([[500,476],[rx,476],[rx,454]]);
+ line([[lx,454],[lx,476],[465,476]]);line([[485,476],[rx,476],[rx,454]]);
  // Battery symbol on lower supply lead, with visible plates and polarity
  ctx.strokeStyle="#59645b";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(465),Y(454));ctx.lineTo(X(465),Y(498));ctx.moveTo(X(485),Y(462));ctx.lineTo(X(485),Y(490));ctx.stroke();
  t("+",448,451,16,"#a44b42",true);t("−",490,451,16,"#536b9a",true);
