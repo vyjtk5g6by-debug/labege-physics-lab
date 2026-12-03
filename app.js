@@ -512,7 +512,7 @@ function drawMagneticBench(w,h){
   currentMark(x1,true);currentMark(x2,same);
   for(const [x,amp] of [[x1,I1],[x2,I2]]){for(let k=1;k<=3;k++){ctx.beginPath();ctx.ellipse(X(x),Y(cy),X(18+k*15),Y(35+k*15),0,0,Math.PI*2);ctx.strokeStyle="rgba(75,138,160,"+(.25+k*.12)+")";ctx.lineWidth=1.5*S;ctx.stroke();}t("I = "+amp.toFixed(1)+" А",x-40,435,13,"#405044",true);}
   // Magnetic force directions: same current directions attract, opposite repel.
-  const force=same?-1:1,flen=Math.min(75,12+Math.abs(FperL)*1e5);
+  const force=same?1:-1,flen=Math.min(75,12+Math.abs(FperL)*1e5);
   ctx.strokeStyle="#d49a35";ctx.lineWidth=4*S;
   for(const [x,dir] of [[x1,force],[x2,-force]]){ctx.beginPath();ctx.moveTo(X(x),Y(330));ctx.lineTo(X(x+dir*flen),Y(330));ctx.stroke();ctx.beginPath();ctx.moveTo(X(x+dir*flen-8*dir),Y(323));ctx.lineTo(X(x+dir*flen),Y(330));ctx.lineTo(X(x+dir*flen-8*dir),Y(337));ctx.stroke();}
   t("d = "+d.toFixed(1)+" см",435,170,14,"#687366",true);
