@@ -285,7 +285,7 @@ function drawElectric(w,h){
   const ratio=Math.max(0,Math.min(1,value/Math.max(maxValue,.001))),a=Math.PI*.78+Math.PI*1.44*ratio;
   ctx.strokeStyle=accent;ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(x),Y(y+5));ctx.lineTo(X(x+Math.cos(a)*r*.58),Y(y+Math.sin(a)*r*.58));ctx.stroke();
   ctx.fillStyle='#59635d';ctx.beginPath();ctx.arc(X(x),Y(y+5),4*S,0,Math.PI*2);ctx.fill();
-  ctx.textAlign='center';label(kind,X(x),Y(y-r*.24)/sy,Math.max(10,12*S),'#354139',true);
+  ctx.textAlign='center';label(kind,x,y-r*.24,12,'#354139',true);
   label(value.toFixed(2),x,y+r*.39,Math.max(9,12*S),accent,true);
   ctx.textAlign='start';ctx.restore();
  };
@@ -317,7 +317,7 @@ function drawElectric(w,h){
  ctx.strokeStyle='#59665f';ctx.lineWidth=5*S;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X(397),Y(150));ctx.lineTo(X(440),Y(137));ctx.stroke();ctx.lineCap='butt';
  label('КЛЮЧ',420,112,12,'#56645b',true);label('замкнут',420,190,10,'#78837a');
  // Ammeter in series on right side.
- meter(ammX,ammY,38,'A',I,Math.max(1,U),'#b85c43');
+ meter(ammX,ammY,38,'A',I,Math.max(1,Math.ceil(I*1.5)),'#b85c43');
  label('АМПЕРМЕТР',ammX,ammY-54,11,'#536159',true);
  // Resistor with ceramic body, leads and colour bands.
  terminal(rx-half,bottom);terminal(rx+half,bottom);
