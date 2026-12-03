@@ -241,7 +241,77 @@ function drawSeriesRealistic(w,h){
  t("Rобщ = R₁ + R₂ = "+Rt+" Ом",78,480,14,"#405044",true);
  t("I = U/Rобщ = "+I.toFixed(2)+" А     ·     U = U₁ + U₂ = "+U.toFixed(2)+" В",78,505,13,"#687366",true);
 }
+function drawPowerHeatRealistic(w,h){
+ const heating=active==="heating",U=heating?values.Ih*values.Rh:values.Uw,R=heating?values.Rh:values.Rw,I=heating?values.Ih:U/R,P=U*I,Q=heating?I*I*R*values.th:0;
+ const sx=w/1000,sy=h/560,S=Math.min(sx,sy),X=v=>v*sx,Y=v=>v*sy;
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),X(ww),Y(hh),r*S);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
+ const t=(v,x,y,z=13,c="#465047",b=false)=>text(v,X(x),Y(y),Math.max(9,z*S),c,b);
+ const wire=(pts,color="#303b38",width=7)=>{ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1]));for(let k=1;k<pts.length;k++)ctx.lineTo(X(pts[k][0]),Y(pts[k][1]));ctx.strokeStyle=color;ctx.lineWidth=width*S;ctx.stroke();ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1])-1*S);for(let k=1;k<pts.length;k++)ctx.lineTo(X(pts[k][0]),Y(pts[k][1])-1*S);ctx.strokeStyle="#bd805b";ctx.lineWidth=1.5*S;ctx.stroke();ctx.restore();};
+ const dot=(x,y)=>{ctx.beginPath();ctx.arc(X(x),Y(y),3.2*S,0,Math.PI*2);ctx.fillStyle="#f1ad42";ctx.fill();ctx.strokeStyle="#fff0c8";ctx.lineWidth=1*S;ctx.stroke();};
+ const bg=ctx.createLinearGradient(0,Y(0),0,Y(560));bg.addColorStop(0,"#f8f7ef");bg.addColorStop(1,"#e4e6dc");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#87928a";ctx.lineWidth=1*S;for(let x=28;x<1000;x+=24){ctx.beginPath();ctx.moveTo(X(x),Y(82));ctx.lineTo(X(x),Y(510));ctx.stroke();}for(let y=90;y<510;y+=24){ctx.beginPath();ctx.moveTo(X(20),Y(y));ctx.lineTo(X(980),Y(y));ctx.stroke();}ctx.restore();
+ ctx.save();ctx.shadowColor="rgba(35,45,38,.22)";ctx.shadowBlur=18*S;ctx.shadowOffsetY=7*S;rr(24,18,952,520,18,"#f3f1e7","#aab0a5",1.5);ctx.restore();
+ rr(42,34,916,46,8,"#34413b","#25312c",1);
+ t(heating?"ЛАБОРАТОРНЫЙ СТЕНД · ТЕПЛОВОЕ ДЕЙСТВИЕ ТОКА":"ЛАБОРАТОРНЫЙ СТЕНД · МОЩНОСТЬ ЭЛЕКТРИЧЕСКОГО ТОКА",62,62,18,"#f4f2e8",true);
+ if(!heating){
+  // Closed series circuit with ammeter in series and voltmeter across the load.
+  wire([[145,190],[220,190]]);wire([[300,190],[535,190]]);wire([[705,190],[855,190],[855,410],[145,410],[145,365]]);wire([[145,265],[145,190]]);
+  ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(215,145,90,90,12,"#303a35","#1f2924",2);ctx.restore();rr(223,153,74,57,8,"#f2f0e5","#9da59b",1);
+  ctx.beginPath();ctx.arc(X(260),Y(184),X(20),Math.PI,Math.PI*2);ctx.strokeStyle="#6e786f";ctx.lineWidth=2*S;ctx.stroke();
+  for(let k=0;k<=6;k++){const a=Math.PI+Math.PI*k/6;ctx.beginPath();ctx.moveTo(X(260+16*Math.cos(a)),Y(184+16*Math.sin(a)));ctx.lineTo(X(260+19*Math.cos(a)),Y(184+19*Math.sin(a)));ctx.stroke();}
+  const an=Math.PI+Math.min(1,I/5)*Math.PI;ctx.beginPath();ctx.moveTo(X(260),Y(184));ctx.lineTo(X(260+14*Math.cos(an)),Y(184+14*Math.sin(an)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
+  t("A",254,192,13,"#34413b",true);t("АМПЕРМЕТР",225,229,10,"#f4f2e8",true);t(I.toFixed(2)+" А",237,247,11,"#3d4c40",true);
+  // Load resistor with ceramic body and metallic terminals.
+  ctx.save();ctx.shadowColor="rgba(30,35,30,.25)";ctx.shadowBlur=8*S;rr(535,166,170,48,12,"#d7c6a2","#826e4d",1.8);ctx.restore();
+  const rg=ctx.createLinearGradient(0,Y(166),0,Y(214));rg.addColorStop(0,"#f5e7c9");rg.addColorStop(.5,"#d6bd91");rg.addColorStop(1,"#aa936d");rr(542,171,156,38,9,rg,"#9b815b",1);
+  for(const x of [560,578,650,668]){ctx.fillStyle=x<600?"#79513c":"#b77a35";ctx.fillRect(X(x),Y(171),X(7),Y(38));}
+  t("R",608,195,17,"#37423a",true);t(R+" Ом",590,239,13,"#49544a",true);
+  // Voltmeter parallel to the load terminals.
+  wire([[535,190],[535,125],[565,125]],"#68766e",3);wire([[705,190],[705,125],[675,125]],"#68766e",3);
+  ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(565,91,110,70,11,"#303a35","#1f2924",2);ctx.restore();rr(573,99,94,53,7,"#f2f0e5","#9da59b",1);
+  ctx.beginPath();ctx.arc(X(620),Y(125),X(23),0,Math.PI*2);ctx.fillStyle="#fffdf3";ctx.fill();ctx.strokeStyle="#8d988d";ctx.lineWidth=1.5*S;ctx.stroke();
+  for(let k=0;k<=6;k++){const a=Math.PI*.8+Math.PI*1.4*k/6;ctx.beginPath();ctx.moveTo(X(620+18*Math.cos(a)),Y(125+18*Math.sin(a)));ctx.lineTo(X(620+21*Math.cos(a)),Y(125+21*Math.sin(a)));ctx.strokeStyle="#6c786d";ctx.stroke();}
+  const vn=Math.PI*1.15+Math.min(1,U/30)*Math.PI*.7;ctx.beginPath();ctx.moveTo(X(620),Y(125));ctx.lineTo(X(620+16*Math.cos(vn)),Y(125+16*Math.sin(vn)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
+  t("V",615,132,12,"#34413b",true);t("ВОЛЬТМЕТР",580,176,10,"#f4f2e8",true);t(U.toFixed(1)+" В",600,191,11,"#3d4c40",true);
+  // Battery in the return leg.
+  ctx.strokeStyle="#59645b";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(125),Y(265));ctx.lineTo(X(165),Y(265));ctx.moveTo(X(133),Y(350));ctx.lineTo(X(157),Y(350));ctx.stroke();wire([[145,350],[145,365]]);
+  t("+",105,272,15,"#a44b42",true);t("−",166,356,15,"#536b9a",true);t("ИСТОЧНИК",90,390,10,"#5a655b",true);
+  const pts=[[145,190],[220,190],[300,190],[535,190],[705,190],[855,190],[855,410],[145,410],[145,365],[145,265],[145,190]],segments=[];let total=0;
+  for(let k=1;k<pts.length;k++){const d=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);segments.push({a:total,b:total+d,p:pts[k-1],q:pts[k]});total+=d;}
+  for(let n=0;n<16;n++){let d=((elapsed*Math.min(1.2,.15+I*.28)+n/16)%1)*total;const z=segments.find(v=>d<=v.b)||segments[segments.length-1],f=(d-z.a)/(z.b-z.a||1);dot(z.p[0]+(z.q[0]-z.p[0])*f,z.p[1]+(z.q[1]-z.p[1])*f);}
+  rr(55,455,890,66,7,"#e3e7dc","#b8c0b5",1);
+  t("P = UI = U²/R = "+P.toFixed(2)+" Вт",78,481,15,"#405044",true);t("I = "+I.toFixed(2)+" А     ·     U = "+U+" В     ·     R = "+R+" Ом",78,506,13,"#687366",true);
+ }else{
+  const heatNorm=Math.min(1,Math.log1p(Q)/Math.log1p(5*5*20*60)),glow=.12+.7*heatNorm;
+  // Closed circuit with an immersed heating element.
+  wire([[145,190],[300,190],[520,190]]);wire([[720,190],[850,190],[850,410],[145,410],[145,365]]);wire([[145,265],[145,190]]);
+  // Immersion vessel: glass outline, water level and a coil whose glow follows Q.
+  ctx.save();ctx.shadowColor="rgba(40,55,50,.18)";ctx.shadowBlur=10*S;rr(500,205,245,245,18,"rgba(255,255,255,.28)","#81958e",2);ctx.restore();
+  const water=ctx.createLinearGradient(0,Y(270),0,Y(435));water.addColorStop(0,"rgba(120,190,205,.38)");water.addColorStop(1,"rgba(52,119,145,.56)");rr(510,278,225,162,12,water,"rgba(77,139,157,.55)",1);
+  // Heating coil, with a warm halo and multiple visible turns.
+  ctx.save();ctx.shadowColor="rgba(240,95,35,"+glow+")";ctx.shadowBlur=(8+28*heatNorm)*S;ctx.strokeStyle="#b84d2d";ctx.lineWidth=6*S;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(X(545),Y(345));for(let k=0;k<=8;k++){const xx=545+k*22,yy=345+(k%2===0?-22:22);ctx.lineTo(X(xx),Y(yy));}ctx.stroke();ctx.restore();
+  ctx.strokeStyle="#e9a15c";ctx.lineWidth=2*S;ctx.beginPath();ctx.moveTo(X(545),Y(345));for(let k=0;k<=8;k++){const xx=545+k*22,yy=345+(k%2===0?-22:22);ctx.lineTo(X(xx),Y(yy));}ctx.stroke();
+  // Bubbles rise more actively as the thermal energy increases.
+  for(let k=0;k<Math.round(3+heatNorm*12);k++){const bx=535+(k*37%185),by=420-((elapsed*(12+heatNorm*30)+k*29)%135);ctx.beginPath();ctx.arc(X(bx),Y(by),X(2+(k%3)),0,Math.PI*2);ctx.strokeStyle="rgba(255,255,255,"+(.35+.5*heatNorm)+")";ctx.lineWidth=1.5*S;ctx.stroke();}
+  // Temperature indicator and digital timer readout.
+  rr(770,235,125,155,12,"#303a35","#1f2924",2);rr(780,245,105,48,7,"#e5e9d8","#8d9a8b",1);
+  t("НАГРЕВ",795,263,11,"#526052",true);t((20+heatNorm*80).toFixed(0)+" °C",793,283,18,"#9a4f30",true);
+  t("Q = "+Q.toFixed(1)+" Дж",785,325,13,"#f4f2e8",true);t("t = "+values.th+" с",785,348,12,"#d4dfd1",true);
+  // Source and series ammeter on the lower return leg.
+  ctx.strokeStyle="#59645b";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(125),Y(265));ctx.lineTo(X(165),Y(265));ctx.moveTo(X(133),Y(350));ctx.lineTo(X(157),Y(350));ctx.stroke();wire([[145,350],[145,365]]);
+  t("+",105,272,15,"#a44b42",true);t("−",166,356,15,"#536b9a",true);t("ИСТОЧНИК",90,390,10,"#5a655b",true);
+  // Leads from the circuit to the immersed heater terminals.
+  wire([[520,190],[520,323],[545,323]],"#303b38",6);wire([[721,323],[720,190]],"#303b38",6);
+  // Current particles move through the full loop.
+  const pts=[[145,190],[300,190],[520,190],[520,323],[545,323],[721,323],[720,190],[850,190],[850,410],[145,410],[145,365],[145,265],[145,190]],segments=[];let total=0;
+  for(let k=1;k<pts.length;k++){const d=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);segments.push({a:total,b:total+d,p:pts[k-1],q:pts[k]});total+=d;}
+  for(let n=0;n<16;n++){let d=((elapsed*Math.min(1.2,.15+I*.28)+n/16)%1)*total;const z=segments.find(v=>d<=v.b)||segments[segments.length-1],f=(d-z.a)/(z.b-z.a||1);dot(z.p[0]+(z.q[0]-z.p[0])*f,z.p[1]+(z.q[1]-z.p[1])*f);}
+  rr(55,455,890,66,7,"#e3e7dc","#b8c0b5",1);
+  t("Q = I²Rt = "+Q.toFixed(1)+" Дж",78,481,15,"#405044",true);t("I = "+I+" А     ·     R = "+R+" Ом     ·     t = "+values.th+" с",78,506,13,"#687366",true);
+ }
+}
 function drawElectric(w,h){
+ if(active==='power'||active==='heating'){drawPowerHeatRealistic(w,h);return;}
  if(active==='series'){drawSeriesRealistic(w,h);return;}
  if(active==='parallel'){drawParallelRealistic(w,h);return;}
  grid(w,h);const cx=w*.5,cy=h*.52,left=w*.18,right=w*.82,top=h*.25,bottom=h*.75;
