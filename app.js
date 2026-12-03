@@ -498,6 +498,27 @@ function drawMagneticBench(w,h){
   t("B = "+field.toExponential(3)+" Тл",80,216,14,"#9b6330",true);
   t("Линии магнитного поля охватывают проводник концентрическими окружностями",170,465,13,"#405044",true);
   rr(55,488,890,30,7,"#e3e7dc","#b8c0b5",1);t("Направление B определяется правилом правой руки",78,509,13,"#405044",true);
+ }else if(active==="magCurrents"){
+  const I1=values.Ic1,I2=values.Ic2,same=values.dirC===0,d=values.dc,sep=100+d*12,cy=280,x1=500-sep/2,x2=500+sep/2,FperL=2e-7*I1*I2/(d/100);
+  t("ЛАБОРАТОРНЫЙ СТЕНД · ВЗАИМОДЕЙСТВИЕ ТОКОВ",62,62,18,"#f4f2e8",true);
+  // Two parallel copper conductors rise through the observation plane.
+  for(const x of [x1,x2]){
+   const g=ctx.createLinearGradient(X(x-18),0,X(x+18),0);g.addColorStop(0,"#713d2d");g.addColorStop(.3,"#e7a16d");g.addColorStop(.6,"#b86a42");g.addColorStop(1,"#713d2d");
+   rr(x-17,145,34,270,9,g,"#74432f",1.5);
+   ctx.beginPath();ctx.ellipse(X(x),Y(145),X(17),Y(7),0,0,Math.PI*2);ctx.fillStyle="#e9b181";ctx.fill();ctx.strokeStyle="#74432f";ctx.stroke();
+  }
+  // Current direction markers and magnetic field rings.
+  const currentMark=(x,up)=>{ctx.beginPath();ctx.arc(X(x),Y(245),X(18),0,Math.PI*2);ctx.fillStyle="#f5f2e6";ctx.fill();ctx.strokeStyle="#59675d";ctx.lineWidth=1.5*S;ctx.stroke();if(up){ctx.beginPath();ctx.arc(X(x),Y(245),X(5),0,Math.PI*2);ctx.fillStyle="#c64f43";ctx.fill();}else{ctx.strokeStyle="#c64f43";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(x-7),Y(238));ctx.lineTo(X(x+7),Y(252));ctx.moveTo(X(x-7),Y(252));ctx.lineTo(X(x+7),Y(238));ctx.stroke();}};
+  currentMark(x1,true);currentMark(x2,same);
+  for(const [x,amp] of [[x1,I1],[x2,I2]]){for(let k=1;k<=3;k++){ctx.beginPath();ctx.ellipse(X(x),Y(cy),X(18+k*15),Y(35+k*15),0,0,Math.PI*2);ctx.strokeStyle="rgba(75,138,160,"+(.25+k*.12)+")";ctx.lineWidth=1.5*S;ctx.stroke();}t("I = "+amp.toFixed(1)+" А",x-40,435,13,"#405044",true);}
+  // Magnetic force directions: same current directions attract, opposite repel.
+  const force=same?-1:1,flen=Math.min(75,12+Math.abs(FperL)*1e5);
+  ctx.strokeStyle="#d49a35";ctx.lineWidth=4*S;
+  for(const [x,dir] of [[x1,force],[x2,-force]]){ctx.beginPath();ctx.moveTo(X(x),Y(330));ctx.lineTo(X(x+dir*flen),Y(330));ctx.stroke();ctx.beginPath();ctx.moveTo(X(x+dir*flen-8*dir),Y(323));ctx.lineTo(X(x+dir*flen),Y(330));ctx.lineTo(X(x+dir*flen-8*dir),Y(337));ctx.stroke();}
+  t("d = "+d.toFixed(1)+" см",435,170,14,"#687366",true);
+  t("F/L = "+Math.abs(FperL).toExponential(3)+" Н/м",390,465,14,"#9b6330",true);
+  t(same?"Токи одного направления — проводники притягиваются":"Токи противоположных направлений — проводники отталкиваются",210,490,12,"#405044",true);
+  rr(55,510,890,15,5,"#e3e7dc","#b8c0b5",1);t("F/L = μ₀I₁I₂/(2πd)",78,522,12,"#405044",true);
  }else{
   const N=values.Ncoil,I=values.Icoil,Lcm=values.Lcoil,L=Lcm/100,n=N/L,B=4*Math.PI*1e-7*n*I,sign=I>=0?1:-1;
   t("ЛАБОРАТОРНЫЙ СТЕНД · КАТУШКА С ТОКОМ",62,62,18,"#f4f2e8",true);
@@ -634,7 +655,7 @@ function drawInductionBench(w,h){
 function drawElectricConcept(w,h){
  if(active==='indFlux'||active==='indFaraday'||active==='indLenz'||active==='indTransformer'){drawInductionBench(w,h);return;}
  if(active==='magAmpere'||active==='magLorentz'){drawMagneticForceBench(w,h);return;}
- if(active==='magWire'||active==='magCoil'){drawMagneticBench(w,h);return;}
+ if(active==='magWire'||active==='magCoil'||active==='magCurrents'){drawMagneticBench(w,h);return;}
  if(active==='electroVoltage'||active==='capacitor'){drawPlateBench(w,h);return;}
  if(active==='electroCharges'||active==='electroField'){drawElectroBench(w,h);return;}
  grid(w,h);const cx=w*.5,cy=h*.52,len=Math.min(w,h)*.34;
