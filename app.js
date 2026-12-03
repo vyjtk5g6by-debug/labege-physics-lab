@@ -602,9 +602,9 @@ function drawInductionBench(w,h){
   rr(760,205,130,135,13,"#303a35","#1f2924",2);rr(770,215,110,92,8,"#f2f0e5","#9da59b",1);
   ctx.beginPath();ctx.arc(X(825),Y(263),X(39),Math.PI,Math.PI*2);ctx.strokeStyle="#65716a";ctx.lineWidth=2*S;ctx.stroke();
   for(let k=0;k<=8;k++){const ang=Math.PI+Math.PI*k/8;ctx.beginPath();ctx.moveTo(X(825+32*Math.cos(ang)),Y(263+32*Math.sin(ang)));ctx.lineTo(X(825+37*Math.cos(ang)),Y(263+37*Math.sin(ang)));ctx.stroke();}
-  const needle=Math.PI*1.5+Math.max(-.85,Math.min(.85,current*2));ctx.beginPath();ctx.moveTo(X(825),Y(263));ctx.lineTo(X(825+29*Math.cos(needle)),Y(263+29*Math.sin(needle)));ctx.strokeStyle="#bd5748";ctx.lineWidth=3*S;ctx.stroke();
+  const meterNorm=Math.min(1,Math.abs(current)/.08),needle=Math.PI*1.5+(current>=0?1:-1)*meterNorm*.85;ctx.beginPath();ctx.moveTo(X(825),Y(263));ctx.lineTo(X(825+29*Math.cos(needle)),Y(263+29*Math.sin(needle)));ctx.strokeStyle="#bd5748";ctx.lineWidth=3*S;ctx.stroke();
   t("ГАЛЬВАНОМЕТР",774,329,10,"#f4f2e8",true);
-  const norm=Math.min(1,Math.abs(current)/50);if(Math.abs(current)>1e-10){for(let k=-1;k<=1;k++){const dir=current>0?1:-1;wire([[cx-coilRx-18,cy+k*22],[cx-coilRx-18+dir*(18+42*norm),cy+k*22]],"#d49a35",3);}}
+  const norm=meterNorm;if(Math.abs(current)>1e-10){for(let k=-1;k<=1;k++){const dir=current>0?1:-1;wire([[cx-coilRx-18,cy+k*22],[cx-coilRx-18+dir*(18+42*norm),cy+k*22]],"#d49a35",3);}}
   t("x = "+(z*100).toFixed(1)+" см · v = "+v.toFixed(2)+" м/с",75,155,13,"#405044",true);
   t("N = "+N+" · R = "+R+" Ом",75,182,13,"#687366");
   t("Φ = "+phi.toExponential(3)+" Вб",75,209,13,"#687366");
