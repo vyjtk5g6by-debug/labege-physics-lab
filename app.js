@@ -105,17 +105,36 @@ function labSphere(x,y,r,color='#ef795d'){
 
 
 function kinBall(x,y,r,color='#e45f49'){
- ctx.save();const g=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.05,x,y,r*1.12);g.addColorStop(0,'#fff');g.addColorStop(.18,color);g.addColorStop(.72,'#b83e35');g.addColorStop(1,'#542e2b');ctx.fillStyle=g;ctx.strokeStyle='#553e38';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+ ctx.save();const g=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.04,x,y,r*1.1);g.addColorStop(0,'#ffffff');g.addColorStop(.12,color);g.addColorStop(.58,color);g.addColorStop(.84,'#6e5149');g.addColorStop(1,'#252b2a');ctx.fillStyle=g;ctx.strokeStyle='rgba(43,48,45,.8)';ctx.lineWidth=Math.max(1,r*.09);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(x-r*.34,y-r*.4,r*.2,r*.1,-.55,0,Math.PI*2);ctx.fill();
+ ctx.restore();
 }
 function kinCar(x,y,scale=1){
  ctx.save();
- // shadow and tires
- ctx.fillStyle='rgba(35,45,40,.16)';ctx.beginPath();ctx.ellipse(x,y+3*scale,47*scale,7*scale,0,0,Math.PI*2);ctx.fill();
- for(const dx of [-28,27]){ctx.fillStyle='#202825';ctx.beginPath();ctx.ellipse(x+dx*scale,y-2*scale,8*scale,13*scale,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#aeb8b0';ctx.lineWidth=2*scale;ctx.beginPath();ctx.arc(x+dx*scale,y-2*scale,4*scale,0,Math.PI*2);ctx.stroke();}
- const body=ctx.createLinearGradient(x,y-31*scale,x,y+1*scale);body.addColorStop(0,'#f1a08b');body.addColorStop(.3,'#d75b45');body.addColorStop(1,'#873e37');
- ctx.fillStyle=body;ctx.strokeStyle='#633c36';ctx.lineWidth=1.5*scale;ctx.beginPath();ctx.moveTo(x-48*scale,y-9*scale);ctx.lineTo(x-39*scale,y-22*scale);ctx.quadraticCurveTo(x-32*scale,y-27*scale,x-17*scale,y-28*scale);ctx.lineTo(x+17*scale,y-28*scale);ctx.quadraticCurveTo(x+31*scale,y-26*scale,x+39*scale,y-12*scale);ctx.lineTo(x+48*scale,y-8*scale);ctx.lineTo(x+45*scale,y+1*scale);ctx.lineTo(x-45*scale,y+1*scale);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#b9d1d2';ctx.strokeStyle='#596c70';ctx.lineWidth=1*scale;ctx.beginPath();ctx.moveTo(x-25*scale,y-24*scale);ctx.lineTo(x-13*scale,y-24*scale);ctx.lineTo(x-13*scale,y-12*scale);ctx.lineTo(x-35*scale,y-12*scale);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-8*scale,y-24*scale);ctx.lineTo(x+14*scale,y-24*scale);ctx.lineTo(x+27*scale,y-12*scale);ctx.lineTo(x-8*scale,y-12*scale);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#fff0c4';ctx.beginPath();ctx.ellipse(x+43*scale,y-9*scale,3*scale,2*scale,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Soft contact shadow, detailed tyres and machined alloy rims.
+ ctx.fillStyle='rgba(25,34,31,.22)';ctx.beginPath();ctx.ellipse(x,y+5*scale,51*scale,8*scale,0,0,Math.PI*2);ctx.fill();
+ for(const dx of [-29,28]){
+  ctx.fillStyle='#18201f';ctx.beginPath();ctx.ellipse(x+dx*scale,y-2*scale,9*scale,14*scale,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#65716e';ctx.lineWidth=2.2*scale;ctx.beginPath();ctx.arc(x+dx*scale,y-2*scale,6*scale,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='#c4cbc6';ctx.lineWidth=1.2*scale;for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(x+dx*scale+Math.cos(a)*2*scale,y-2*scale+Math.sin(a)*2*scale);ctx.lineTo(x+dx*scale+Math.cos(a)*5*scale,y-2*scale+Math.sin(a)*5*scale);ctx.stroke();}
+  ctx.fillStyle='#aeb8b3';ctx.beginPath();ctx.arc(x+dx*scale,y-2*scale,2.1*scale,0,Math.PI*2);ctx.fill();
+ }
+ // Lower body and front/rear bumpers.
+ const body=ctx.createLinearGradient(x,y-33*scale,x,y+3*scale);body.addColorStop(0,'#f6b19b');body.addColorStop(.2,'#df684f');body.addColorStop(.62,'#bd493b');body.addColorStop(1,'#74342f');
+ ctx.fillStyle=body;ctx.strokeStyle='#673b35';ctx.lineWidth=1.35*scale;ctx.beginPath();ctx.moveTo(x-49*scale,y-9*scale);ctx.lineTo(x-44*scale,y-19*scale);ctx.quadraticCurveTo(x-39*scale,y-25*scale,x-27*scale,y-26*scale);ctx.lineTo(x-16*scale,y-27*scale);ctx.quadraticCurveTo(x-9*scale,y-34*scale,x+8*scale,y-34*scale);ctx.quadraticCurveTo(x+25*scale,y-33*scale,x+34*scale,y-23*scale);ctx.lineTo(x+43*scale,y-17*scale);ctx.lineTo(x+49*scale,y-8*scale);ctx.lineTo(x+47*scale,y+1*scale);ctx.lineTo(x-47*scale,y+1*scale);ctx.closePath();ctx.fill();ctx.stroke();
+ // Roof glass and pillars.
+ ctx.fillStyle='#a9c5ca';ctx.strokeStyle='#53696c';ctx.lineWidth=1.1*scale;ctx.beginPath();ctx.moveTo(x-25*scale,y-25*scale);ctx.lineTo(x-14*scale,y-32*scale);ctx.quadraticCurveTo(x-9*scale,y-34*scale,x+7*scale,y-32*scale);ctx.lineTo(x+13*scale,y-24*scale);ctx.lineTo(x+2*scale,y-13*scale);ctx.lineTo(x-34*scale,y-13*scale);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+16*scale,y-31*scale);ctx.quadraticCurveTo(x+24*scale,y-28*scale,x+31*scale,y-20*scale);ctx.lineTo(x+37*scale,y-13*scale);ctx.lineTo(x+6*scale,y-13*scale);ctx.lineTo(x+13*scale,y-24*scale);ctx.closePath();ctx.fill();ctx.stroke();
+ // Door seam, handle, mirror and sill.
+ ctx.strokeStyle='rgba(78,43,39,.7)';ctx.lineWidth=.9*scale;ctx.beginPath();ctx.moveTo(x+4*scale,y-12*scale);ctx.lineTo(x+4*scale,y-1*scale);ctx.moveTo(x-19*scale,y-12*scale);ctx.lineTo(x-19*scale,y-2*scale);ctx.stroke();
+ ctx.fillStyle='#f2b8a5';ctx.fillRect(x-9*scale,y-10*scale,7*scale,1.4*scale);
+ ctx.fillStyle='#29383a';ctx.beginPath();ctx.ellipse(x-30*scale,y-27*scale,4*scale,2*scale,-.25,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f8e6bd';ctx.beginPath();ctx.ellipse(x+45*scale,y-10*scale,3.2*scale,2.2*scale,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#b84b42';ctx.fillRect(x-48*scale,y-8*scale,3*scale,5*scale);
+ ctx.fillStyle='#343d3a';ctx.fillRect(x-37*scale,y+1*scale,72*scale,2*scale);
+ // Reflections make the body read as painted metal rather than a flat icon.
+ ctx.strokeStyle='rgba(255,230,218,.48)';ctx.lineWidth=1.1*scale;ctx.beginPath();ctx.moveTo(x-40*scale,y-17*scale);ctx.quadraticCurveTo(x-8*scale,y-23*scale,x+27*scale,y-18*scale);ctx.stroke();
+ ctx.restore();
 }
 function kinBoat(x,y,scale=1){
  ctx.save();ctx.fillStyle='rgba(30,55,65,.14)';ctx.beginPath();ctx.ellipse(x,y+9*scale,47*scale,6*scale,0,0,Math.PI*2);ctx.fill();
@@ -123,23 +142,94 @@ function kinBoat(x,y,scale=1){
  ctx.fillStyle='#e7e8d9';ctx.beginPath();ctx.moveTo(x-4*scale,y-2*scale);ctx.lineTo(x-4*scale,y-43*scale);ctx.lineTo(x+24*scale,y-2*scale);ctx.closePath();ctx.fill();ctx.strokeStyle='#8c9990';ctx.stroke();
  ctx.strokeStyle='#e6ece8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-4*scale,y-45*scale);ctx.lineTo(x-4*scale,y+1*scale);ctx.stroke();ctx.restore();
 }
-function kinSatellite(x,y,scale=1){
- ctx.save();labMetal(x-10*scale,y-8*scale,20*scale,16*scale,3*scale);
- for(const side of [-1,1]){const px=x+side*22*scale;ctx.fillStyle='#557d91';ctx.strokeStyle='#344e60';ctx.lineWidth=1;ctx.fillRect(side<0?x-47*scale:x+27*scale,y-10*scale,20*scale,20*scale);ctx.strokeRect(side<0?x-47*scale:x+27*scale,y-10*scale,20*scale,20*scale);ctx.strokeStyle='rgba(255,255,255,.55)';for(let j=1;j<4;j++){ctx.beginPath();ctx.moveTo((side<0?x-47:x+27)*scale+j*5*scale,y-10*scale);ctx.lineTo((side<0?x-47:x+27)*scale+j*5*scale,y+10*scale);ctx.stroke();}}
- ctx.fillStyle='#d5b36c';ctx.beginPath();ctx.arc(x,y,4*scale,0,Math.PI*2);ctx.fill();ctx.restore();
+function kinSatellite(x,y,scale=1,rotation=0){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rotation);
+ // Solar arrays with individual photovoltaic cells and metal frames.
+ for(const side of [-1,1]){
+  const bx=side<0?-53:25,by=-13,bw=28,bh=26;
+  ctx.fillStyle='#173e60';ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle='#9bb4c2';ctx.lineWidth=1.2;ctx.strokeRect(bx,by,bw,bh);
+  ctx.strokeStyle='rgba(177,218,235,.75)';ctx.lineWidth=.7;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(bx+i*bw/4,by+1);ctx.lineTo(bx+i*bw/4,by+bh-1);ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(bx+1,by+bh/2);ctx.lineTo(bx+bw-1,by+bh/2);ctx.stroke();
+  ctx.fillStyle='rgba(108,167,196,.28)';ctx.fillRect(bx+2,by+2,bw-4,4);
+  ctx.strokeStyle='#a7b3b0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(side<0?-25:25,0);ctx.lineTo(side<0?-53:25,0);ctx.stroke();
+ }
+ // Main bus, thermal blanket and instrument housing.
+ const casing=ctx.createLinearGradient(-12,-13,13,14);casing.addColorStop(0,'#f3d89a');casing.addColorStop(.42,'#b68c50');casing.addColorStop(1,'#66513b');
+ ctx.fillStyle=casing;ctx.strokeStyle='#544b3d';ctx.lineWidth=1.4;ctx.beginPath();ctx.roundRect(-13,-12,26,24,4);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#303c43';ctx.fillRect(-7,-8,14,9);ctx.strokeStyle='#d5c18e';ctx.strokeRect(-7,-8,14,9);
+ ctx.fillStyle='#d8c18c';ctx.beginPath();ctx.arc(0,4,4,0,Math.PI*2);ctx.fill();
+ // High-gain dish and antenna.
+ ctx.strokeStyle='#aeb8b2';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(0,-22);ctx.stroke();
+ ctx.fillStyle='#d8dfe0';ctx.beginPath();ctx.ellipse(0,-23,7,3,-.15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#75868a';ctx.stroke();
+ ctx.strokeStyle='#aeb8b2';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(12,5);ctx.lineTo(21,12);ctx.lineTo(26,12);ctx.stroke();
+ ctx.restore();
 }
 function kinEarth(x,y,r){
- ctx.save();const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.05,x,y,r);g.addColorStop(0,'#a8d7e1');g.addColorStop(.55,'#397e9d');g.addColorStop(1,'#173b5b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();ctx.fillStyle='#779d70';ctx.beginPath();ctx.moveTo(x-r*.7,y-r*.25);ctx.quadraticCurveTo(x-r*.1,y-r*.7,x+r*.05,y-r*.18);ctx.quadraticCurveTo(x+r*.35,y-r*.05,x+r*.12,y+r*.25);ctx.lineTo(x-r*.25,y+r*.48);ctx.closePath();ctx.fill();ctx.restore();ctx.strokeStyle='#8fc1d1';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r+2,0,Math.PI*2);ctx.stroke();ctx.restore();
+ ctx.save();
+ const ocean=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.04,x,y,r*1.08);ocean.addColorStop(0,'#b9e4e9');ocean.addColorStop(.38,'#4e9db5');ocean.addColorStop(.78,'#246383');ocean.addColorStop(1,'#102e50');
+ ctx.fillStyle=ocean;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();
+ // Continents, coast shading and polar ice.
+ ctx.fillStyle='#789b70';ctx.strokeStyle='#547d65';ctx.lineWidth=Math.max(1,r*.025);
+ ctx.beginPath();ctx.moveTo(x-r*.72,y-r*.18);ctx.quadraticCurveTo(x-r*.55,y-r*.56,x-r*.18,y-r*.48);ctx.quadraticCurveTo(x-r*.04,y-r*.36,x-r*.18,y-r*.18);ctx.quadraticCurveTo(x-r*.28,y-r*.02,x-r*.38,y+r*.08);ctx.quadraticCurveTo(x-r*.52,y+r*.02,x-r*.72,y-r*.18);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x-r*.19,y-r*.04);ctx.quadraticCurveTo(x+r*.02,y-r*.13,x+r*.13,y+r*.04);ctx.quadraticCurveTo(x+r*.12,y+r*.28,x-r*.02,y+r*.54);ctx.quadraticCurveTo(x-r*.15,y+r*.43,x-r*.22,y+r*.19);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+r*.16,y-r*.43);ctx.quadraticCurveTo(x+r*.48,y-r*.55,x+r*.67,y-r*.25);ctx.quadraticCurveTo(x+r*.53,y-r*.06,x+r*.35,y-r*.1);ctx.quadraticCurveTo(x+r*.22,y-r*.22,x+r*.16,y-r*.43);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+r*.28,y+r*.12);ctx.quadraticCurveTo(x+r*.58,y+r*.04,x+r*.69,y+r*.28);ctx.quadraticCurveTo(x+r*.48,y+r*.48,x+r*.29,y+r*.34);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(238,247,239,.72)';ctx.beginPath();ctx.ellipse(x-r*.12,y-r*.82,r*.36,r*.12,-.08,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x+r*.15,y+r*.83,r*.28,r*.09,.05,0,Math.PI*2);ctx.fill();
+ // Thin cloud bands.
+ ctx.strokeStyle='rgba(245,250,247,.35)';ctx.lineWidth=Math.max(1,r*.055);for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(x-r*.08+i*r*.16,y-r*.12+i*r*.22,r*.76,r*.12,-.35+i*.2,.2,2.6);ctx.stroke();}
+ ctx.restore();
+ ctx.strokeStyle='rgba(159,222,235,.8)';ctx.lineWidth=Math.max(1.5,r*.045);ctx.beginPath();ctx.arc(x,y,r+1,0,Math.PI*2);ctx.stroke();
+ ctx.strokeStyle='rgba(222,245,249,.32)';ctx.lineWidth=Math.max(1,r*.09);ctx.beginPath();ctx.arc(x,y,r*.94,Math.PI*1.08,Math.PI*1.72);ctx.stroke();ctx.restore();
 }
 
-function drawUniform(w,h){grid(w,h);const v=values.vu,trackX=w*.12,trackW=w*.76,waterY=h*.69,cycle=75/Math.max(v,.01),dist=Math.min(75,v*(elapsed%Math.max(1,cycle))),x=trackX+dist/75*trackW;ctx.fillStyle='#dce9e7';ctx.fillRect(0,waterY-18,w,h-waterY+18);ctx.strokeStyle='#83aeb0';ctx.lineWidth=1.5;for(let row=0;row<4;row++){ctx.beginPath();for(let px=0;px<=w;px+=5){const py=waterY+row*13+Math.sin(px*.035+elapsed*1.4+row)*3;if(px===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.stroke();}ctx.strokeStyle='#8a948b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(trackX,waterY-34);ctx.lineTo(trackX+trackW,waterY-34);ctx.stroke();for(let i=0;i<=10;i++){const xx=trackX+trackW*i/10;ctx.strokeStyle='#aeb7ad';ctx.beginPath();ctx.moveTo(xx,waterY-40);ctx.lineTo(xx,waterY-27);ctx.stroke();text((i*7.5).toFixed(1)+' м',xx-12,waterY-48,9);}kinBoat(x,waterY-14,.78);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-55,waterY+9);ctx.quadraticCurveTo(x-70,waterY+14,x-83,waterY+8);ctx.stroke();if(v>.001)drawArrow(x,waterY-70,Math.min(90,18+v*4),0,'#ef795d',1,0);text('v = '+v.toFixed(2)+' м/с',trackX,30,16,'#435142',true);text('s = '+dist.toFixed(2)+' м',trackX,54,13);text('Катер движется с постоянной скоростью',trackX,h*.18,12);addTrailPoint(x,waterY-14);}
+function kinRoad(w,h,left,right,roadY,withScale=false){
+ ctx.fillStyle='#dce4dc';ctx.fillRect(0,roadY-43,w,h-roadY+43);
+ // distant verge and road shoulders
+ ctx.fillStyle='#9ca99b';ctx.fillRect(left,roadY-23,right-left,46);
+ ctx.fillStyle='#777f7b';ctx.fillRect(left,roadY-19,right-left,38);
+ ctx.fillStyle='#c6c8bd';ctx.fillRect(left,roadY-19,right-left,3);ctx.fillRect(left,roadY+16,right-left,3);
+ ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.2;ctx.setLineDash([17,14]);ctx.beginPath();ctx.moveTo(left,roadY);ctx.lineTo(right,roadY);ctx.stroke();ctx.setLineDash([]);
+ for(let i=0;i<=10;i++){const xx=left+(right-left)*i/10;ctx.fillStyle='#e7e5d8';ctx.fillRect(xx-1,roadY+24,2,5);if(withScale)text((i*5)+' м',xx-9,roadY+43,9);}
+ // small roadside reflectors
+ for(let i=0;i<=8;i++){const xx=left+(right-left)*i/8;ctx.fillStyle='#f0eee3';ctx.beginPath();ctx.arc(xx,roadY-28,2.2,0,Math.PI*2);ctx.fill();}
+}
+function drawUniform(w,h){
+ grid(w,h);const v=values.vu,limit=75,cycle=limit/Math.max(v,.01),t=elapsed%Math.max(1,cycle),dist=Math.min(limit,v*t),left=w*.1,right=w*.9,roadY=h*.68,x=left+48+dist/limit*(right-left-96);
+ kinRoad(w,h,left,right,roadY,true);
+ // Distance ruler aligned with the road.
+ ctx.strokeStyle='#65736b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(left,roadY-48);ctx.lineTo(right,roadY-48);ctx.stroke();
+ for(let i=0;i<=10;i++){const xx=left+(right-left)*i/10;ctx.strokeStyle='#87948b';ctx.beginPath();ctx.moveTo(xx,roadY-53);ctx.lineTo(xx,roadY-43);ctx.stroke();text((i*7.5).toFixed(1)+' м',xx-12,roadY-60,9);}
+ kinCar(x,roadY-1,.88);
+ if(v>.001)drawArrow(x,roadY-66,Math.min(90,18+v*4),2,'#ef795d',1,0);
+ text('v = '+v.toFixed(2)+' м/с',w*.07,30,16,'#435142',true);text('s = '+dist.toFixed(2)+' м',w*.07,54,13);
+ text('Автомобиль движется с постоянной скоростью',w*.07,h*.18,12);addTrailPoint(x,roadY-17);
+}
 function drawFreefall(w,h){grid(w,h);const h0=values.hf,g=10,tEnd=Math.sqrt(2*h0/g),cycle=tEnd+1.2,t=elapsed%cycle,simT=Math.min(t,tEnd),s=.5*g*simT*simT,v=g*simT,yTop=h*.18,yGround=h*.79,scale=(yGround-yTop)/h0,y=yTop+s*scale,x=w*.55,r=13;labMetal(x-34,yTop-22,68,9,3);labMetal(x-19,yTop-13,38,7,2);ctx.strokeStyle='#a2aaa1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-42,yTop-10);ctx.lineTo(x-42,yGround);ctx.stroke();for(let i=0;i<=10;i++){const yy=yTop+i*(yGround-yTop)/10;ctx.strokeStyle='#87948b';ctx.beginPath();ctx.moveTo(x-42,yy);ctx.lineTo(x-34-(i%5===0?0:4),yy);ctx.stroke();if(i%2===0)text((h0-i*h0/10).toFixed(0)+' м',x-82,yy+4,9);}labMetal(w*.25,yGround,w*.5,12,3);ctx.fillStyle='#8b9690';ctx.fillRect(x-19,yTop-24,38,4);ctx.strokeStyle='#8b9690';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,yTop-20);ctx.lineTo(x,yTop-13);ctx.stroke();kinBall(x,y,r,'#b8c2c6');if(v>.001){const vLen=Math.min(95,18+v*3.5);drawArrow(x+24,y,vLen,0,'#ef795d',0,1);text('v',x+31,y+vLen+13,12,'#ef795d',true);}text('h₀ = '+h0.toFixed(1)+' м',w*.07,30,14,'#899c45',true);text('v = '+v.toFixed(2)+' м/с',w*.07,54,14,'#ef795d',true);text('t падения = '+tEnd.toFixed(2)+' с',w*.07,78,13);text('g = 10 м/с² (принято)',w*.07,h*.92,12);addTrailPoint(x,y);}
 function addTrailPoint(x,y){if(!trailOn)return;if(lastTrailTime<0||elapsed-lastTrailTime>.055){trailPoints.push({x:x,y:y,t:elapsed});lastTrailTime=elapsed;}if(trailPoints.length>180)trailPoints.shift();}
 function drawTrail(){if(!trailOn||trailPoints.length<2)return;ctx.save();for(let i=0;i<trailPoints.length;i++){const q=trailPoints[i],fade=i/trailPoints.length;ctx.globalAlpha=.08+.42*fade;ctx.fillStyle='#ef795d';ctx.beginPath();ctx.arc(q.x,q.y,2+2*fade,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.restore();}
 function drawGraph(){const dpr=Math.min(devicePixelRatio||1,2),r=graphCanvas.getBoundingClientRect();if(!r.width||!r.height)return;graphCanvas.width=Math.round(r.width*dpr);graphCanvas.height=Math.round(r.height*dpr);graphCtx.setTransform(dpr,0,0,dpr,0,0);const gc=graphCtx,gw=r.width,gh=r.height;gc.clearRect(0,0,gw,gh);gc.fillStyle='#fff';gc.fillRect(0,0,gw,gh);gc.strokeStyle='#e8e6df';gc.lineWidth=1;for(let i=0;i<=5;i++){const xx=42+(gw-54)*i/5,yy=18+(gh-35)*i/5;gc.beginPath();gc.moveTo(xx,18);gc.lineTo(xx,gh-17);gc.moveTo(42,yy);gc.lineTo(gw-12,yy);gc.stroke();}gc.strokeStyle='#92978e';gc.lineWidth=1.5;gc.beginPath();gc.moveTo(42,gh-17);gc.lineTo(gw-12,gh-17);gc.moveTo(42,gh-17);gc.lineTo(42,18);gc.stroke();let tMax=8,yMax=50;if(active==='freefall'){tMax=Math.sqrt(2*values.hf/10);yMax=values.hf;}else if(active==='projectile'){tMax=Math.max(1,(values.vp*Math.sin(values.angle*Math.PI/180)+Math.sqrt((values.vp*Math.sin(values.angle*Math.PI/180))**2+2*10*values.h0))/10);yMax=Math.max(10,values.vp*Math.cos(values.angle*Math.PI/180)*tMax);}else if(active==='motion'){tMax=Math.max(1,(-values.v0+Math.sqrt(values.v0*values.v0+2*values.a*50))/Math.max(values.a,.001));yMax=50;}else if(active==='uniform'){tMax=Math.max(1,75/Math.max(values.vu,.01));yMax=75;}else if(active==='circular'){tMax=2*Math.PI*values.r/values.vc;yMax=2*Math.PI*values.r;}gc.strokeStyle='#899c45';gc.lineWidth=2.5;gc.beginPath();for(let i=0;i<=100;i++){const t=tMax*i/100;let val=0;if(active==='uniform')val=values.vu*t;else if(active==='motion')val=values.v0*t+.5*values.a*t*t;else if(active==='freefall')val=.5*10*t*t;else if(active==='projectile')val=values.vp*Math.cos(values.angle*Math.PI/180)*t;else if(active==='circular')val=values.vc*t;const x=42+(gw-54)*t/tMax,y=gh-17-(gh-35)*Math.min(1,val/yMax);if(i===0)gc.moveTo(x,y);else gc.lineTo(x,y);}gc.stroke();gc.fillStyle='#68716a';gc.font='11px Arial Narrow,Arial,sans-serif';gc.fillText('s(t), м',7,14);gc.fillText('t, с',gw-28,gh-3);}
-function drawMotion(w,h){grid(w,h);const p=values,a=p.a,limit=50,tEnd=a>0?(-p.v0+Math.sqrt(p.v0*p.v0+2*a*limit))/a:limit/Math.max(p.v0,.1),cycle=tEnd+1,t=elapsed%cycle,simT=Math.min(t,tEnd),v=p.v0+a*simT,dist=p.v0*simT+.5*a*simT*simT,roadY=h*.72,left=w*.1,right=w*.9,x=left+Math.min(1,dist/limit)*(right-left);ctx.fillStyle='#e5e5df';ctx.fillRect(left,roadY-18,right-left,38);ctx.fillStyle='#7d8881';ctx.fillRect(left,roadY-18,right-left,4);ctx.fillRect(left,roadY+16,right-left,4);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([15,12]);ctx.beginPath();ctx.moveTo(left,roadY);ctx.lineTo(right,roadY);ctx.stroke();ctx.setLineDash([]);for(let i=0;i<=10;i++){const xx=left+(right-left)*i/10;ctx.strokeStyle='#7f8981';ctx.beginPath();ctx.moveTo(xx,roadY+23);ctx.lineTo(xx,roadY+30);ctx.stroke();text((i*5)+' м',xx-9,roadY+43,9);}kinCar(x,roadY-1,.88);drawArrow(x,roadY-55,Math.min(90,18+v*4),2,'#435142',1,0);drawArrow(x,roadY-73,Math.min(78,12+a*17),2,'#e08a32',1,0);text('v = '+v.toFixed(2)+' м/с',left,30,16,'#435142',true);text('s = '+dist.toFixed(2)+' м',left,54,13);text('a = '+a.toFixed(2)+' м/с²',left,76,13,'#e08a32',true);text('Автомобиль разгоняется на прямом участке дороги',left,h*.18,12);addTrailPoint(x,roadY-16);}
-function drawCircular(w,h){grid(w,h);const R=values.r,v=values.vc,omega=v/R,T=2*Math.PI/omega,an=v*v/R,cx=w*.51,cy=h*.5,minOrbit=Math.min(w,h)*.23,maxOrbit=Math.min(w,h)*.36,orbit=minOrbit+(R-1)/9*(maxOrbit-minOrbit),phase=elapsed*omega%(2*Math.PI),x=cx+orbit*Math.cos(phase),y=cy+orbit*Math.sin(phase),earthR=Math.min(w,h)*.105;ctx.strokeStyle='#9bb4b5';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(cx,cy,orbit,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);kinEarth(cx,cy,earthR);ctx.strokeStyle='rgba(239,121,93,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();kinSatellite(x,y,.62);const tx=-Math.sin(phase),ty=Math.cos(phase);drawArrow(x,y,Math.min(75,18+v*3),0,'#ef795d',tx,ty);drawArrow(x,y,Math.min(70,16+an*2),0,'#e08a32',cx-x,cy-y);text('v',x+tx*42+5,y+ty*42,12,'#ef795d',true);text('aₙ',x+(cx-x)*.24+5,y+(cy-y)*.24,12,'#e08a32',true);text('Спутник движется по круговой орбите',w*.06,28,13);text('v = '+v.toFixed(2)+' м/с',w*.06,54,14,'#899c45',true);text('R = '+R.toFixed(1)+' м',w*.06,78,13);text('ω = '+omega.toFixed(2)+' рад/с · aₙ = '+an.toFixed(2)+' м/с²',w*.06,h*.9,12,'#899c45',true);text('T = '+T.toFixed(2)+' с',w*.06,h*.95,12);addTrailPoint(x,y);}
-function drawProjectile(w,h){grid(w,h);const v=values.vp,theta=values.angle*Math.PI/180,h0=values.h0,g=10,vx=v*Math.cos(theta),vy=v*Math.sin(theta),flight=(vy+Math.sqrt(vy*vy+2*g*h0))/g,range=vx*flight,maxY=h0+vy*vy/(2*g),scale=Math.min(w*.7/Math.max(range,1),h*.48/Math.max(maxY,1)),ground=h*.79,startX=w*.13,startY=ground-h0*scale,p=elapsed%(flight+1),t=Math.min(p,flight),px=vx*t,py=Math.max(0,h0+vy*t-.5*g*t*t),drawX=startX+px*scale,drawY=ground-py*scale;ctx.fillStyle='#d9ddd7';ctx.fillRect(w*.08,ground,w*.84,h*.08);ctx.fillStyle='#8c9790';ctx.fillRect(w*.08,ground,w*.84,5);labMetal(startX-30,startY+4,30,ground-startY+18,3);ctx.strokeStyle='#53665e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(startX-12,startY+3);ctx.lineTo(startX+24*Math.cos(theta),startY-24*Math.sin(theta));ctx.stroke();ctx.strokeStyle='#899c45';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=100;i++){const ti=flight*i/100,xi=startX+vx*ti*scale,yi=ground-(h0+vy*ti-.5*g*ti*ti)*scale;if(i===0)ctx.moveTo(xi,yi);else ctx.lineTo(xi,yi);}ctx.stroke();ctx.fillStyle='#899c45';ctx.globalAlpha=.35;for(let i=0;i<=10;i++){const ti=flight*i/10,xi=startX+vx*ti*scale,yi=ground-(h0+vy*ti-.5*g*ti*ti)*scale;ctx.beginPath();ctx.arc(xi,yi,2.5,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;kinBall(drawX,drawY,11,'#e45f49');const vNow=Math.hypot(vx,vy-g*t),dir=Math.atan2(vy-g*t,vx);drawArrow(drawX,drawY,Math.min(85,16+vNow*2.7),2,'#ef795d',Math.cos(dir),-Math.sin(dir));text('v₀ = '+v.toFixed(1)+' м/с · θ = '+values.angle+'°',w*.06,26,14,'#899c45',true);text('Текущая скорость: '+vNow.toFixed(2)+' м/с',w*.06,48,13,'#ef795d',true);text('Время полёта: '+flight.toFixed(2)+' с',w*.06,72,13);text('Дальность: '+range.toFixed(2)+' м',w*.06,96,13);text('Максимальная высота: '+maxY.toFixed(2)+' м',w*.06,120,13);text('Без сопротивления воздуха · g = 10 м/с²',w*.06,h*.94,11);addTrailPoint(drawX,drawY);}
+function drawMotion(w,h){
+ grid(w,h);const p=values,a=p.a,limit=50,tEnd=a>0?(-p.v0+Math.sqrt(p.v0*p.v0+2*a*limit))/a:limit/Math.max(p.v0,.1),cycle=tEnd+1,t=elapsed%cycle,simT=Math.min(t,tEnd),v=p.v0+a*simT,dist=p.v0*simT+.5*a*simT*simT,roadY=h*.72,left=w*.1,right=w*.9,x=left+48+Math.min(1,dist/limit)*(right-left-96);
+ kinRoad(w,h,left,right,roadY,true);kinCar(x,roadY-1,.9);
+ drawArrow(x,roadY-62,Math.min(90,18+v*4),2,'#435142',1,0);drawArrow(x,roadY-82,Math.min(78,12+a*17),2,'#e08a32',1,0);
+ text('v = '+v.toFixed(2)+' м/с',left,30,16,'#435142',true);text('s = '+dist.toFixed(2)+' м',left,54,13);text('a = '+a.toFixed(2)+' м/с²',left,76,13,'#e08a32',true);text('Автомобиль разгоняется на прямом участке дороги',left,h*.18,12);addTrailPoint(x,roadY-17);
+}
+function drawCircular(w,h){grid(w,h);const R=values.r,v=values.vc,omega=v/R,T=2*Math.PI/omega,an=v*v/R,cx=w*.51,cy=h*.5,minOrbit=Math.min(w,h)*.23,maxOrbit=Math.min(w,h)*.36,orbit=minOrbit+(R-1)/9*(maxOrbit-minOrbit),phase=elapsed*omega%(2*Math.PI),x=cx+orbit*Math.cos(phase),y=cy+orbit*Math.sin(phase),earthR=Math.min(w,h)*.105;ctx.strokeStyle='#9bb4b5';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(cx,cy,orbit,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);kinEarth(cx,cy,earthR);ctx.strokeStyle='rgba(239,121,93,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();kinSatellite(x,y,.72,phase+Math.PI/2);const tx=-Math.sin(phase),ty=Math.cos(phase);drawArrow(x,y,Math.min(75,18+v*3),0,'#ef795d',tx,ty);drawArrow(x,y,Math.min(70,16+an*2),0,'#e08a32',cx-x,cy-y);text('v',x+tx*42+5,y+ty*42,12,'#ef795d',true);text('aₙ',x+(cx-x)*.24+5,y+(cy-y)*.24,12,'#e08a32',true);text('Спутник движется по круговой орбите',w*.06,28,13);text('v = '+v.toFixed(2)+' м/с',w*.06,54,14,'#899c45',true);text('R = '+R.toFixed(1)+' м',w*.06,78,13);text('ω = '+omega.toFixed(2)+' рад/с · aₙ = '+an.toFixed(2)+' м/с²',w*.06,h*.9,12,'#899c45',true);text('T = '+T.toFixed(2)+' с',w*.06,h*.95,12);addTrailPoint(x,y);}
+function drawProjectile(w,h){
+ grid(w,h);const v=values.vp,theta=values.angle*Math.PI/180,h0=values.h0,g=10,vx=v*Math.cos(theta),vy=v*Math.sin(theta),flight=(vy+Math.sqrt(vy*vy+2*g*h0))/g,range=vx*flight,maxY=h0+vy*vy/(2*g),scale=Math.min(w*.7/Math.max(range,1),h*.48/Math.max(maxY,1)),ground=h*.79,startX=w*.13,startY=ground-h0*scale,p=elapsed%(flight+1),t=Math.min(p,flight),px=vx*t,py=Math.max(0,h0+vy*t-.5*g*t*t),drawX=startX+px*scale,drawY=ground-py*scale;
+ ctx.fillStyle='#d8dfd8';ctx.fillRect(w*.06,ground,w*.88,h*.09);ctx.fillStyle='#858f87';ctx.fillRect(w*.06,ground,w*.88,5);
+ // Launcher carriage and angled barrel.
+ ctx.fillStyle='#606f6b';ctx.beginPath();ctx.moveTo(startX-34,ground);ctx.lineTo(startX+24,ground);ctx.lineTo(startX+10,ground-13);ctx.lineTo(startX-24,ground-13);ctx.closePath();ctx.fill();ctx.strokeStyle='#394a48';ctx.lineWidth=2;ctx.stroke();
+ ctx.save();ctx.translate(startX,ground-13);ctx.rotate(-theta);
+ const barrel=ctx.createLinearGradient(0,-9,0,9);barrel.addColorStop(0,'#c7d0cc');barrel.addColorStop(.45,'#687b78');barrel.addColorStop(1,'#354845');ctx.fillStyle=barrel;ctx.strokeStyle='#344744';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(-7,-8,53,16,4);ctx.fill();ctx.stroke();ctx.fillStyle='#253735';ctx.fillRect(39,-6,5,12);ctx.fillStyle='#9aa9a2';ctx.fillRect(-4,-10,12,20);ctx.restore();
+ ctx.strokeStyle='#899c45';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=100;i++){const ti=flight*i/100,xi=startX+vx*ti*scale,yi=ground-(h0+vy*ti-.5*g*ti*ti)*scale;if(i===0)ctx.moveTo(xi,yi);else ctx.lineTo(xi,yi);}ctx.stroke();
+ ctx.fillStyle='#899c45';ctx.globalAlpha=.38;for(let i=0;i<=10;i++){const ti=flight*i/10,xi=startX+vx*ti*scale,yi=ground-(h0+vy*ti-.5*g*ti*ti)*scale;ctx.beginPath();ctx.arc(xi,yi,2.5,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ kinBall(drawX,drawY,12,'#b9c3c6');const vNow=Math.hypot(vx,vy-g*t),dir=Math.atan2(vy-g*t,vx);drawArrow(drawX,drawY,Math.min(85,16+vNow*2.7),2,'#ef795d',Math.cos(dir),-Math.sin(dir));
+ ctx.strokeStyle='#899c45';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(startX,ground-13,24,-theta,0);ctx.stroke();text('θ',startX+27,ground-23,11,'#899c45',true);
+ text('v₀ = '+v.toFixed(1)+' м/с · θ = '+values.angle+'°',w*.06,26,14,'#899c45',true);text('Текущая скорость: '+vNow.toFixed(2)+' м/с',w*.06,48,13,'#ef795d',true);text('Время полёта: '+flight.toFixed(2)+' с',w*.06,72,13);text('Дальность: '+range.toFixed(2)+' м',w*.06,96,13);text('Максимальная высота: '+maxY.toFixed(2)+' м',w*.06,120,13);text('Без сопротивления воздуха · g = 10 м/с²',w*.06,h*.94,11);addTrailPoint(drawX,drawY);
+}
 function drawArrow(x,y,length,thickness=2,color='#435142',ux=1,uy=0){const mag=Math.hypot(ux,uy)||1,dx=ux/mag*length,dy=uy/mag*length,head=Math.max(8,Math.min(14,length*.22));ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();const a=Math.atan2(dy,dx);ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-head*Math.cos(a-.5),y+dy-head*Math.sin(a-.5));ctx.lineTo(x+dx-head*Math.cos(a+.5),y+dy-head*Math.sin(a+.5));ctx.closePath();ctx.fill();}
 function drawEnergy(w,h){
   // Energy model: frictionless block/ball sliding down a ramp. All energy values
