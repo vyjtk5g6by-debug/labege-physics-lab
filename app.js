@@ -140,7 +140,7 @@ function drawParallelRealistic(w,h){
  rr(166,228,78,62,8,"#f2f0e5","#9da59b",1);
  ctx.beginPath();ctx.arc(X(205),Y(270),X(22),Math.PI,Math.PI*2);ctx.strokeStyle="#6e786f";ctx.lineWidth=2*S;ctx.stroke();
  for(let k=0;k<=6;k++){const a=Math.PI+Math.PI*k/6;ctx.beginPath();ctx.moveTo(X(205+17*Math.cos(a)),Y(270+17*Math.sin(a)));ctx.lineTo(X(205+21*Math.cos(a)),Y(270+21*Math.sin(a)));ctx.stroke();}
- ctx.beginPath();ctx.moveTo(X(205),Y(270));ctx.lineTo(X(205+14*Math.cos(Math.PI*1.5)),Y(270+14*Math.sin(Math.PI*1.5)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(X(205),Y(270));ctx.lineTo(X(205+14*Math.cos(Math.PI+Math.min(1,It/5)*Math.PI)),Y(270+14*Math.sin(Math.PI+Math.min(1,It/5)*Math.PI)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
  t("A",198,278,14,"#34413b",true);t("АМПЕРМЕТР",168,305,10,"#f4f2e8",true);
  t("I = "+It.toFixed(2)+" А",164,338,12,"#3d4c40",true);
  // Battery is drawn directly into the lower section of the same source leg.
@@ -169,7 +169,7 @@ function drawParallelRealistic(w,h){
  rr(508,226,94,118,8,"#f2f0e5","#9da59b",1);
  ctx.beginPath();ctx.arc(X(555),Y(274),X(34),0,Math.PI*2);ctx.fillStyle="#fffdf3";ctx.fill();ctx.strokeStyle="#8d988d";ctx.lineWidth=2*S;ctx.stroke();
  for(let k=0;k<=8;k++){const a=Math.PI*.78+Math.PI*1.44*k/8;ctx.beginPath();ctx.moveTo(X(555+27*Math.cos(a)),Y(274+27*Math.sin(a)));ctx.lineTo(X(555+32*Math.cos(a)),Y(274+32*Math.sin(a)));ctx.strokeStyle="#6c786d";ctx.lineWidth=1.5*S;ctx.stroke();}
- const needle=Math.PI*1.5;ctx.beginPath();ctx.moveTo(X(555),Y(274));ctx.lineTo(X(555+23*Math.cos(needle)),Y(274+23*Math.sin(needle)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2.5*S;ctx.stroke();
+ const needle=Math.PI*1.1+Math.min(1,U/30)*Math.PI*.8;ctx.beginPath();ctx.moveTo(X(555),Y(274));ctx.lineTo(X(555+23*Math.cos(needle)),Y(274+23*Math.sin(needle)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2.5*S;ctx.stroke();
  t("V",548,283,15,"#34413b",true);t("ВОЛЬТМЕТР",513,321,10,"#f4f2e8",true);t("U₁ = "+U.toFixed(1)+" В",515,338,11,"#3d4c40",true);
  // Node markers emphasize that R1, R2 and the voltmeter share the same voltage.
  for(const x of [385,555,735])for(const y of [top,bottom]){ctx.beginPath();ctx.arc(X(x),Y(y),4.5*S,0,Math.PI*2);ctx.fillStyle="#d8a34b";ctx.fill();ctx.strokeStyle="#fff1ce";ctx.lineWidth=1*S;ctx.stroke();}
