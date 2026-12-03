@@ -180,7 +180,69 @@ function drawParallelRealistic(w,h){
  t("I = I₁ + I₂     ·     I₁ = U/R₁     ·     I₂ = U/R₂",78,498,14,"#405044",true);
  t("U = "+U+" В     R₁ = "+R1+" Ом     R₂ = "+R2+" Ом     I = "+It.toFixed(2)+" А",78,518,12,"#687366",true);
 }
+function drawSeriesRealistic(w,h){
+ const U=values.Us,R1=values.R1s,R2=values.R2s,Rt=R1+R2,I=U/Rt,U1=I*R1,U2=I*R2;
+ const sx=w/1000,sy=h/560,S=Math.min(sx,sy),X=v=>v*sx,Y=v=>v*sy;
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),X(ww),Y(hh),r*S);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
+ const t=(v,x,y,z=13,c="#465047",b=false)=>text(v,X(x),Y(y),Math.max(9,z*S),c,b);
+ const wire=(pts,color="#303b38",width=7)=>{ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1]));for(let k=1;k<pts.length;k++)ctx.lineTo(X(pts[k][0]),Y(pts[k][1]));ctx.strokeStyle=color;ctx.lineWidth=width*S;ctx.stroke();ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1])-1*S);for(let k=1;k<pts.length;k++)ctx.lineTo(X(pts[k][0]),Y(pts[k][1])-1*S);ctx.strokeStyle="#bd805b";ctx.lineWidth=1.5*S;ctx.stroke();ctx.restore();};
+ const dot=(x,y)=>{ctx.beginPath();ctx.arc(X(x),Y(y),3.2*S,0,Math.PI*2);ctx.fillStyle="#f1ad42";ctx.fill();ctx.strokeStyle="#fff0c8";ctx.lineWidth=1*S;ctx.stroke();};
+ const bg=ctx.createLinearGradient(0,Y(0),0,Y(560));bg.addColorStop(0,"#f8f7ef");bg.addColorStop(1,"#e4e6dc");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#87928a";ctx.lineWidth=1*S;for(let x=28;x<1000;x+=24){ctx.beginPath();ctx.moveTo(X(x),Y(82));ctx.lineTo(X(x),Y(510));ctx.stroke();}for(let y=90;y<510;y+=24){ctx.beginPath();ctx.moveTo(X(20),Y(y));ctx.lineTo(X(980),Y(y));ctx.stroke();}ctx.restore();
+ ctx.save();ctx.shadowColor="rgba(35,45,38,.22)";ctx.shadowBlur=18*S;ctx.shadowOffsetY=7*S;rr(24,18,952,520,18,"#f3f1e7","#aab0a5",1.5);ctx.restore();
+ rr(42,34,916,46,8,"#34413b","#25312c",1);
+ t("ЛАБОРАТОРНЫЙ СТЕНД · ПОСЛЕДОВАТЕЛЬНОЕ СОЕДИНЕНИЕ",62,62,18,"#f4f2e8",true);
+ t("I = const",840,62,14,"#d7e3c9",true);
+ // One continuous closed loop with both resistors and the ammeter in series.
+ const y=290,left=145,right=855;
+ wire([[left,190],[220,190]]);
+ wire([[300,190],[365,190]]);
+ wire([[535,190],[650,190]]);
+ wire([[820,190],[right,190],[right,410],[left,410]]);
+ wire([[left,410],[left,365]]);
+ wire([[left,265],[left,190]]);
+ // Ammeter in the only current path.
+ ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(215,145,90,90,12,"#303a35","#1f2924",2);ctx.restore();
+ rr(223,153,74,57,8,"#f2f0e5","#9da59b",1);
+ ctx.beginPath();ctx.arc(X(260),Y(184),X(20),Math.PI,Math.PI*2);ctx.strokeStyle="#6e786f";ctx.lineWidth=2*S;ctx.stroke();
+ for(let k=0;k<=6;k++){const a=Math.PI+Math.PI*k/6;ctx.beginPath();ctx.moveTo(X(260+16*Math.cos(a)),Y(184+16*Math.sin(a)));ctx.lineTo(X(260+19*Math.cos(a)),Y(184+19*Math.sin(a)));ctx.stroke();}
+ const aNeedle=Math.PI+Math.min(1,I/5)*Math.PI;ctx.beginPath();ctx.moveTo(X(260),Y(184));ctx.lineTo(X(260+14*Math.cos(aNeedle)),Y(184+14*Math.sin(aNeedle)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
+ t("A",254,192,13,"#34413b",true);t("АМПЕРМЕТР",225,229,10,"#f4f2e8",true);
+ // Ceramic resistors with metal end caps and colour bands.
+ const drawResistor=(x,name,resistance,voltage)=>{
+  ctx.save();ctx.shadowColor="rgba(30,35,30,.25)";ctx.shadowBlur=8*S;ctx.shadowOffsetY=3*S;rr(x-82,166,164,48,12,"#d7c6a2","#826e4d",1.8);ctx.restore();
+  const grad=ctx.createLinearGradient(0,Y(166),0,Y(214));grad.addColorStop(0,"#f5e7c9");grad.addColorStop(.5,"#d6bd91");grad.addColorStop(1,"#aa936d");rr(x-75,171,150,38,9,grad,"#9b815b",1);
+  for(const bx of [x-55,x-39,x+40,x+56]){ctx.fillStyle=bx<x?"#79513c":"#b77a35";ctx.fillRect(X(bx),Y(171),X(7),Y(38));}
+  rr(x-88,178,14,24,4,"#b8b9b1","#6f7770",1);rr(x+74,178,14,24,4,"#b8b9b1","#6f7770",1);
+  t(name,x-10,195,16,"#37423a",true);t(resistance+" Ом",x-40,239,13,"#49544a",true);
+  t("U"+(name==="R₁"?"₁":"₂")+" = "+voltage.toFixed(2)+" В",x-57,260,12,"#9b6330",true);
+ };
+ drawResistor(450,"R₁",R1,U1);drawResistor(735,"R₂",R2,U2);
+ // Voltmeter connected across R1 only, not inserted into the current path.
+ wire([[365,190],[365,125],[390,125]],"#68766e",3);
+ wire([[535,190],[535,125],[510,125]],"#68766e",3);
+ ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(390,91,120,70,11,"#303a35","#1f2924",2);ctx.restore();
+ rr(398,99,104,53,7,"#f2f0e5","#9da59b",1);
+ ctx.beginPath();ctx.arc(X(450),Y(125),X(23),0,Math.PI*2);ctx.fillStyle="#fffdf3";ctx.fill();ctx.strokeStyle="#8d988d";ctx.lineWidth=1.5*S;ctx.fill();ctx.stroke();
+ for(let k=0;k<=6;k++){const a=Math.PI*.8+Math.PI*1.4*k/6;ctx.beginPath();ctx.moveTo(X(450+18*Math.cos(a)),Y(125+18*Math.sin(a)));ctx.lineTo(X(450+21*Math.cos(a)),Y(125+21*Math.sin(a)));ctx.strokeStyle="#6c786d";ctx.stroke();}
+ const vNeedle=Math.PI*1.8;ctx.beginPath();ctx.moveTo(X(450),Y(125));ctx.lineTo(X(450+16*Math.cos(vNeedle)),Y(125+16*Math.sin(vNeedle)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
+ t("V",445,132,12,"#34413b",true);t("ВОЛЬТМЕТР",405,176,10,"#f4f2e8",true);
+ t("U₁ = "+U1.toFixed(2)+" В",410,191,11,"#3d4c40",true);
+ // Battery symbol on the left return leg: long and short plates are in series.
+ ctx.strokeStyle="#59645b";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(125),Y(265));ctx.lineTo(X(165),Y(265));ctx.moveTo(X(133),Y(350));ctx.lineTo(X(157),Y(350));ctx.stroke();
+ t("+",105,272,15,"#a44b42",true);t("−",166,356,15,"#536b9a",true);
+ t("ИСТОЧНИК",90,390,10,"#5a655b",true);
+ // Charge markers move around the complete series loop, with equal density everywhere.
+ const path=[[145,190],[220,190],[300,190],[365,190],[535,190],[650,190],[820,190],[855,190],[855,410],[145,410],[145,365],[145,265],[145,190]];
+ const seg=[],total=path.slice(1).reduce((sum,p,k)=>sum+Math.hypot(p[0]-path[k][0],p[1]-path[k][1]),0);let acc=0;
+ for(let k=1;k<path.length;k++){const d=Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]);seg.push({a:acc,b:acc+d,p:path[k-1],q:path[k]});acc+=d;}
+ for(let n=0;n<16;n++){let d=((elapsed*Math.min(1.2,.15+I*.28)+n/16)%1)*total;const z=seg.find(v=>d<=v.b)||seg[seg.length-1],f=(d-z.a)/(z.b-z.a||1);dot(z.p[0]+(z.q[0]-z.p[0])*f,z.p[1]+(z.q[1]-z.p[1])*f);}
+ rr(55,455,890,66,7,"#e3e7dc","#b8c0b5",1);
+ t("Rобщ = R₁ + R₂ = "+Rt+" Ом",78,480,14,"#405044",true);
+ t("I = U/Rобщ = "+I.toFixed(2)+" А     ·     U = U₁ + U₂ = "+U.toFixed(2)+" В",78,505,13,"#687366",true);
+}
 function drawElectric(w,h){
+ if(active==='series'){drawSeriesRealistic(w,h);return;}
  if(active==='parallel'){drawParallelRealistic(w,h);return;}
  grid(w,h);const cx=w*.5,cy=h*.52,left=w*.18,right=w*.82,top=h*.25,bottom=h*.75;
  if(active==='ohm'){drawOhm(w,h);return;}
