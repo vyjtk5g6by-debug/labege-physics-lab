@@ -540,7 +540,7 @@ function drawMagneticForceBench(w,h){
  const ox=500,oy=320,ray=120*(amp?.45+.55*q/10:.45+.55*v/10),ux=Math.cos(a),uy=-Math.sin(a);
  if(amp){
   // Current-carrying conductor as a copper rod crossing the magnetic gap.
-  ctx.save();ctx.translate(X(ox),Y(oy));ctx.rotate(-a);const cg=ctx.createLinearGradient(0,-Y(9),0,Y(9));cg.addColorStop(0,"#f4bd87");cg.addColorStop(.5,"#b86a42");cg.addColorStop(1,"#703e2d");rr(-X(ray/2),-9*S,ray*S,18*S,8,cg,"#75422e",1.5);ctx.restore();
+  const cg=ctx.createLinearGradient(X(ox),Y(oy-10),X(ox),Y(oy+10));cg.addColorStop(0,"#f4bd87");cg.addColorStop(.5,"#b86a42");cg.addColorStop(1,"#703e2d");ctx.save();ctx.lineCap="round";ctx.strokeStyle=cg;ctx.lineWidth=18*S;ctx.beginPath();ctx.moveTo(X(ox-ray*.5*ux),Y(oy-ray*.5*uy));ctx.lineTo(X(ox+ray*.5*ux),Y(oy+ray*.5*uy));ctx.stroke();ctx.restore();
   const ex=ox+ray*.5*ux,ey=oy+ray*.5*uy; t("I",ex+8,ey-12,14,"#b94e36",true);
   // Current direction arrow along the conductor.
   ctx.strokeStyle="#fff0d6";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(ox-ray*.15*ux),Y(oy-ray*.15*uy));ctx.lineTo(X(ox+ray*.18*ux),Y(oy+ray*.18*uy));ctx.stroke();
