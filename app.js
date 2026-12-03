@@ -422,7 +422,54 @@ function drawElectric(w,h){
   rr(55,478,890,42,7,"#e3e7dc","#b8c0b5",1);t("E = k · |Q| / r²     ·     направление зависит от знака Q",78,505,14,"#405044",true);
  }
 }
+function drawPlateBench(w,h){
+ const sx=w/1000,sy=h/560,S=Math.min(sx,sy),X=v=>v*sx,Y=v=>v*sy;
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),X(ww),Y(hh),r*S);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
+ const t=(v,x,y,z=13,c="#465047",b=false)=>text(v,X(x),Y(y),Math.max(9,z*S),c,b);
+ const bg=ctx.createLinearGradient(0,Y(0),0,Y(560));bg.addColorStop(0,"#f8f7ef");bg.addColorStop(1,"#e4e6dc");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#87928a";ctx.lineWidth=1*S;for(let x=28;x<1000;x+=24){ctx.beginPath();ctx.moveTo(X(x),Y(82));ctx.lineTo(X(x),Y(510));ctx.stroke();}for(let y=90;y<510;y+=24){ctx.beginPath();ctx.moveTo(X(20),Y(y));ctx.lineTo(X(980),Y(y));ctx.stroke();}ctx.restore();
+ ctx.save();ctx.shadowColor="rgba(35,45,38,.22)";ctx.shadowBlur=18*S;ctx.shadowOffsetY=7*S;rr(24,18,952,520,18,"#f3f1e7","#aab0a5",1.5);ctx.restore();
+ rr(42,34,916,46,8,"#34413b","#25312c",1);
+ const cap=active==="capacitor",U=cap?values.Ucap:values.Vpl,d=cap?Math.max(1,100/Math.max(1,values.Ccap)):values.dpl,C=cap?values.Ccap:0,spacing=Math.max(70,Math.min(190,d*7)),left=420-spacing/2,right=420+spacing/2,top=175,bottom=385;
+ t(cap?"ЛАБОРАТОРНЫЙ СТЕНД · КОНДЕНСАТОР":"ЛАБОРАТОРНЫЙ СТЕНД · ПОЛЕ МЕЖДУ ПЛАСТИНАМИ",62,62,18,"#f4f2e8",true);
+ // Insulated support frame and two metal plates.
+ rr(left-34,top-18,spacing+68,246,14,"rgba(255,255,255,.25)","#9eaaa0",1.5);
+ const metal=ctx.createLinearGradient(X(left-8),0,X(left+8),0);metal.addColorStop(0,"#7e8581");metal.addColorStop(.35,"#f3f3e9");metal.addColorStop(.7,"#aab2ae");metal.addColorStop(1,"#626d68");
+ rr(left-9,top,18,bottom-top,4,metal,"#67746e",1.5);rr(right-9,top,18,bottom-top,4,metal,"#67746e",1.5);
+ // Dielectric/air gap visualization.
+ const gap=ctx.createLinearGradient(X(left),0,X(right),0);gap.addColorStop(0,"rgba(242,190,90,.06)");gap.addColorStop(.5,"rgba(242,190,90,.2)");gap.addColorStop(1,"rgba(242,190,90,.06)");rr(left+10,top+8,Math.max(8,spacing-20),bottom-top-16,4,gap,"rgba(180,151,93,.25)",1);
+ // Plate terminals and connecting leads.
+ wire([[left,top],[left,125],[left-95,125]],"#303b38",6);wire([[right,top],[right,125],[right+95,125]],"#303b38",6);
+ rr(left-128,103,66,44,6,"#303a35","#1f2924",1.5);t("+",left-105,132,17,"#e9b5a5",true);
+ rr(right+62,103,66,44,6,"#303a35","#1f2924",1.5);t("−",right+85,132,17,"#d4dfd1",true);
+ // Field arrows between plates, their number/opacity respond to field strength.
+ const E=U/(cap?Math.max(.01,d):values.dpl),count=Math.max(3,Math.min(11,Math.round(U/8))),alpha=.25+Math.min(.7,E/100);
+ ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle="#d49a35";ctx.lineWidth=2*S;
+ for(let k=0;k<count;k++){const yy=top+24+k*(bottom-top-48)/Math.max(1,count-1);const x1=left+14,x2=right-14;ctx.beginPath();ctx.moveTo(X(x1),Y(yy));ctx.lineTo(X(x2-8),Y(yy));ctx.stroke();ctx.beginPath();ctx.moveTo(X(x2-15),Y(yy-5));ctx.lineTo(X(x2-7),Y(yy));ctx.lineTo(X(x2-15),Y(yy+5));ctx.stroke();}
+ ctx.restore();
+ // Surface charges distributed over the plates; density responds to C and U.
+ const chargeCount=cap?Math.max(4,Math.min(24,Math.round(C/4))):Math.max(4,Math.min(20,Math.round(U/5)));
+ for(let k=0;k<chargeCount;k++){const yy=top+16+(k%Math.max(1,Math.floor((bottom-top-32)/12)))*12;const xx=left-14+(Math.floor(k/Math.max(1,Math.floor((bottom-top-32)/12)))%2)*0;ctx.beginPath();ctx.arc(X(left-15),Y(yy),3.2*S,0,Math.PI*2);ctx.fillStyle="#d64e43";ctx.fill();ctx.beginPath();ctx.arc(X(right+15),Y(yy),3.2*S,0,Math.PI*2);ctx.fillStyle="#789b62";ctx.fill();}
+ // Adjustable gap marker.
+ ctx.strokeStyle="#7e8b81";ctx.lineWidth=1.5*S;ctx.setLineDash([5*S,4*S]);ctx.beginPath();ctx.moveTo(X(left),Y(415));ctx.lineTo(X(right),Y(415));ctx.stroke();ctx.setLineDash([]);
+ t("d = "+(cap?d.toFixed(1):values.dpl)+" см",420-34,440,13,"#687366",true);
+ if(cap){
+  const q=C*U,W=.5*C*1e-6*U*U;
+  t("C = "+C+" мкФ · U = "+U+" В",690,190,14,"#405044",true);
+  t("Q = "+q.toFixed(1)+" мкКл",690,222,14,"#9b6330",true);
+  t("W = "+W.toFixed(3)+" Дж",690,254,14,"#9b6330",true);
+  t("Запас энергии",690,288,12,"#687366");
+  const bar=Math.min(170,W/.06*170);rr(690,305,170,15,7,"#d5d9d0","#9ca69b",1);rr(690,305,bar,15,7,"#d49a35",null,0);
+  rr(55,478,890,42,7,"#e3e7dc","#b8c0b5",1);t("Q = CU     ·     W = CU²/2",78,505,15,"#405044",true);
+ }else{
+  const field=values.Vpl/values.dpl;
+  t("U = "+U+" В",690,190,15,"#405044",true);t("E = U/d = "+field.toFixed(2)+" В/см",690,224,14,"#9b6330",true);
+  t("Направление поля",690,265,12,"#687366");t("от «+» к «−»",690,289,14,"#9b6330",true);
+  rr(55,478,890,42,7,"#e3e7dc","#b8c0b5",1);t("Между параллельными пластинами поле приблизительно однородное",78,505,14,"#405044",true);
+ }
+}
 function drawElectricConcept(w,h){
+ if(active==='electroVoltage'||active==='capacitor'){drawPlateBench(w,h);return;}
  if(active==='electroCharges'||active==='electroField'){drawElectroBench(w,h);return;}
  grid(w,h);const cx=w*.5,cy=h*.52,len=Math.min(w,h)*.34;
  const plate=(x,y,wide,high,col)=>{ctx.fillStyle=col;ctx.fillRect(x-wide/2,y-high/2,wide,high);};
