@@ -129,12 +129,12 @@ function drawParallelRealistic(w,h){
  t("U = const",840,62,14,"#d7e3c9",true);
  // Two common buses. Every component branch joins the same pair of nodes.
  const lx=205,rx=795,top=165,bottom=420;
- wire([[lx,top],[rx,bottom===420?top:top]]);
+ wire([[lx,top],[rx,top]]);
  wire([[lx,bottom],[rx,bottom]]);
  // Main source leg: ammeter and battery are in series with the parallel network.
  wire([[lx,top],[lx,220]]);
- wire([[lx,315],[lx,350]]);
- wire([[lx,402],[lx,bottom]]);
+ wire([[lx,315],[lx,360]]);
+ wire([[lx,383],[lx,bottom]]);
  // Ammeter housing and dial
  ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(158,220,94,95,12,"#303a35","#1f2924",2);ctx.restore();
  rr(166,228,78,62,8,"#f2f0e5","#9da59b",1);
