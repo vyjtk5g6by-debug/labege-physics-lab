@@ -152,7 +152,7 @@ function kinSatellite(x,y,scale=1,rotation=0){
   for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(bx+i*bw/4,by+1);ctx.lineTo(bx+i*bw/4,by+bh-1);ctx.stroke();}
   ctx.beginPath();ctx.moveTo(bx+1,by+bh/2);ctx.lineTo(bx+bw-1,by+bh/2);ctx.stroke();
   ctx.fillStyle='rgba(108,167,196,.28)';ctx.fillRect(bx+2,by+2,bw-4,4);
-  ctx.strokeStyle='#a7b3b0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(side<0?-25:25,0);ctx.lineTo(side<0?-53:25,0);ctx.stroke();
+  ctx.strokeStyle='#a7b3b0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(side<0?-25:13,0);ctx.lineTo(side<0?-53:25,0);ctx.stroke();
  }
  // Main bus, thermal blanket and instrument housing.
  const casing=ctx.createLinearGradient(-12,-13,13,14);casing.addColorStop(0,'#f3d89a');casing.addColorStop(.42,'#b68c50');casing.addColorStop(1,'#66513b');
