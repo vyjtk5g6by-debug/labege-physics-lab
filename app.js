@@ -1155,12 +1155,107 @@ function drawConservation(w,h){
  else{drawArrow(x1,y-36,Math.min(80,Math.abs(values.v1)*7),0,'#899c45',Math.sign(values.v1)||1,0);drawArrow(x2,y-36,Math.min(80,Math.abs(values.v2)*7),0,'#ef795d',Math.sign(values.v2)||1,0);text('Начальные импульсы двух тел (без анимации столкновения)',w*.08,88,13,'#899c45',true);}
  text('p до = '+p0.toFixed(2)+' кг·м/с',w*.08,35,14,'#899c45',true);
  text('Eк до = '+k0.toFixed(2)+' Дж · Eк после = '+kf.toFixed(2)+' Дж',w*.08,58,13);
-}function drawDynamics(type,w,h){grid(w,h);const base=h*.68;
-if(type==='spring'){const k=values.k,x=values.dx,F=-k*x,wall=w*.15,end=w*.57+x*w*.12,y=h*.5;labMetal(wall-9,y-61,18,122,3);for(let i=0;i<7;i++){ctx.strokeStyle='#879087';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(wall-16,y-48+i*16);ctx.lineTo(wall-9,y-48+i*16);ctx.stroke();}ctx.strokeStyle='#899c45';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(wall+9,y);for(let i=0;i<=24;i++)ctx.lineTo(wall+9+(end-wall-9)*i/24,y+(i===0||i===24?0:(i%2?1:-1)*13));ctx.stroke();labMetal(end,y-25,48,50,5);const forceLen=Math.min(100,Math.abs(F)),forceDir=F>=0?1:-1;drawArrow(end+22,y+60,forceLen,0,'#e08a32',forceDir,0);text('Fупр',end+22+forceDir*(forceLen+6),y+55,11,'#e08a32',true);text(`x = ${x.toFixed(2)} м · Fупр = ${F.toFixed(1)} Н`,w*.07,30,15,'#899c45',true);
-}else if(type==='friction'){const m=values.mf,mu=values.mu,F=values.pull,frMax=mu*m*10,moving=frictionVel>.001,friction=moving?frMax:Math.min(F,frMax),net=moving?F-frMax:Math.max(0,F-frMax),a=net/m,x=Math.min(w*.82,Math.max(w*.14,w*.14+frictionPos*w*.0065)),y=base,cartScale=.72+Math.sqrt(m/10)*.45,cartW=60*cartScale,cartH=50*cartScale,wheelR=8*cartScale;labTrack(w*.1,w*.9,y+25);labCart(x,y+25,cartScale,'#899c45',true);drawArrow(x,y-45,Math.min(110,F*2),0,'#ef795d',1,0);text('Fт',x+Math.min(110,F*2)+8,y-43,12,'#ef795d',true);drawArrow(x,y-60,Math.min(110,friction*2),0,'#e08a32',-1,0);text('Fтр',x-Math.min(110,friction*2)-25,y-58,12,'#e08a32',true);text('Fтр='+friction.toFixed(1)+' Н · ΣFₓ='+net.toFixed(1)+' Н',w*.07,30,15,'#899c45',true);text('a='+a.toFixed(2)+' м/с²',w*.07,56,13);text(!moving&&F<=frMax?'Трение покоя уравновешивает тягу':a<0?'Сила трения больше тяги — тележка замедляется':'Тяга превышает трение — тележка разгоняется',w*.07,h*.92,12);
-}else if(type==='buoyancy'){const V=values.vol,rho=values.rho,rb=values.rbody,m=rb*V,subFrac=Math.min(1,rb/rho),Vsub=V*subFrac,fa=rho*10*Vsub,P=m*10,net=fa-P,water=h*.48,waterDepth=h*.34,volumeScale=Math.cbrt(V/.008),bodyW=Math.max(34,58*volumeScale),bodyH=Math.max(34,54*volumeScale),isFloating=rb<=rho,cy=isFloating?water+(subFrac-.5)*bodyH:water+waterDepth-bodyH/2;ctx.fillStyle='#edf3dc';ctx.fillRect(w*.12,water,w*.76,waterDepth);ctx.strokeStyle='#899c45';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(w*.12,water);ctx.lineTo(w*.88,water);ctx.stroke();labMetal(w*.5-bodyW/2,cy-bodyH/2,bodyW,bodyH,5);const submergedTop=Math.max(water,cy+bodyH/2-bodyH*subFrac);ctx.fillStyle='#d9f07888';ctx.fillRect(w*.5-bodyW/2,submergedTop,bodyW,Math.max(0,Math.min(cy+bodyH/2,water+waterDepth)-submergedTop));ctx.strokeStyle='#899c45';ctx.lineWidth=2;ctx.strokeRect(w*.5-bodyW/2,cy-bodyH/2,bodyW,bodyH);const arrowScale=1.7;const faLen=Math.min(100,fa*arrowScale),pLen=Math.min(100,P*arrowScale);drawArrow(w*.48,cy,faLen,0,'#ef795d',0,-1);text('FА',w*.48+8,cy-faLen-5,11,'#ef795d',true);drawArrow(w*.52,cy,pLen,0,'#e08a32',0,1);text('P=mg',w*.52+8,cy+pLen+14,11,'#e08a32',true);text(`Vпогр=${Vsub.toFixed(4)} м³ · FА=${fa.toFixed(2)} Н · P=${P.toFixed(2)} Н`,w*.07,30,13,'#899c45',true);text(isFloating?'Тело плавает: погружение соответствует плотностям':'Тело тонет и достигает дна',w*.07,h*.92,12);
-}else if(type==='incline'){const alpha=values.incl*Math.PI/180,m=values.mi,mg=m*10,N=mg*Math.cos(alpha),parallel=mg*Math.sin(alpha),bx=w*.32,by=base,L=w*.48,cx=bx+L*.45*Math.cos(alpha),cy=by-L*.45*Math.sin(alpha);ctx.strokeStyle='#92978e';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+L*Math.cos(alpha),by-L*Math.sin(alpha));ctx.stroke();const blockScale=.75+Math.sqrt(m/10)*.45;ctx.save();ctx.translate(cx,cy);ctx.rotate(-alpha);labMetal(-22*blockScale,-38*blockScale,44*blockScale,38*blockScale,4);ctx.restore();const mgLen=Math.min(100,mg*2),nLen=Math.min(100,N*2),parallelLen=Math.min(100,parallel*2);drawArrow(cx,cy,mgLen,0,'#e08a32',0,1);text('mg',cx+8,cy+mgLen+14,11,'#e08a32',true);drawArrow(cx,cy,nLen,0,'#ef795d',-Math.sin(alpha),-Math.cos(alpha));text('N',cx-Math.sin(alpha)*(nLen+12)-12,cy-Math.cos(alpha)*(nLen+12)-5,11,'#ef795d',true);drawArrow(cx,cy,parallelLen,0,'#c24d64',-Math.cos(alpha),Math.sin(alpha));text('mg sinα',cx-Math.cos(alpha)*(parallelLen+10)-28,cy+Math.sin(alpha)*(parallelLen+10)+4,11,'#c24d64',true);text(`mg=${mg.toFixed(1)} Н · N=${N.toFixed(1)} Н`,w*.07,30,15,'#899c45',true);text(`mg sinα=${parallel.toFixed(1)} Н`,w*.07,56,13);text('mg — тяжесть · N — реакция опоры (перпендикулярно плоскости) · mg sinα — вдоль плоскости',w*.07,h*.92,10);
-}else{const F1=values.f1,F2=values.f2,F5=values.f5,F3=values.f3,Fr=values.fres,F6=values.f6,m=values.massN,g=10,net=F1+F2+F5-F3-Fr-F6,a=net/m,t=Math.min(elapsed%4,3.5),dis=newtonPos,trackL=w*.12,trackR=w*.88,scale=w*.36/120,x=Math.max(trackL+30,Math.min(trackR-30,w*.5+dis*scale)),y=base,cartScale=.72+Math.sqrt(m/12)*.45,cartW=60*cartScale,cartH=50*cartScale,wheelR=8*cartScale;labTrack(trackL,trackR,y+25);labCart(x,y+25,cartScale,'#899c45',true);const maxH=Math.max(F1,F2,F5,F3,Fr,F6,m*g,1),unitLen=90/maxH;const drawL=(val,label,clr,dir,yy)=>{const len=Math.min(90,val*unitLen);drawArrow(x,yy,len,0,clr,dir,0);text(label,x+(dir>0?len+3:-len-24),yy-5,11,clr,true);};drawL(F1,'F₁','#ef795d',1,y-48);drawL(F2,'F₂','#899c45',1,y-62);drawL(F5,'F₅','#879c45',1,y-76);drawL(F3,'F₃','#e08a32',-1,y-90);drawL(Fr,'F₄','#c24d64',-1,y-104);drawL(F6,'F₆','#8d68c4',-1,y-118);const verticalLen=Math.min(85,m*g/maxH*85);drawArrow(x,y-25,verticalLen,0,'#e08a32',0,1);text('mg',x+5,y+verticalLen+12,11,'#e08a32',true);drawArrow(x,y-25,verticalLen,0,'#ef795d',0,-1);text('N',x+5,y-35-verticalLen,11,'#ef795d',true);text('ΣFₓ='+net.toFixed(1)+' Н · a='+a.toFixed(2)+' м/с²',w*.07,30,15,'#899c45',true);text('v='+newtonVel.toFixed(2)+' м/с · s='+dis.toFixed(2)+' м · t='+t.toFixed(1)+' с',w*.07,56,13);text('Вправо: F₁,F₂,F₅ · влево: F₃,F₄,F₆ · вверх N · вниз mg',w*.07,h*.92,11);}}
+}function drawDynamics(type,w,h){
+ grid(w,h);
+ const ground=h*.72;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const label=(t,x,y,c='#66716a',size=11)=>text(t,x,y,size,c,true);
+ if(type==='spring'){
+  const k=values.k,x=values.dx,F=-k*x,y=h*.49,wall=w*.13;
+  const blockX=clamp(w*.48+x*w*.12,w*.31,w*.72),blockW=58,blockH=56;
+  // Стенд с направляющей и шкалой деформации.
+  labMetal(wall-12,y-84,24,168,4);
+  ctx.strokeStyle='#68766e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(wall+10,y+42);ctx.lineTo(w*.86,y+42);ctx.stroke();
+  ctx.strokeStyle='#aab4ad';ctx.lineWidth=1;
+  for(let i=0;i<=12;i++){const xx=wall+18+i*(w*.7/12);ctx.beginPath();ctx.moveTo(xx,y+43);ctx.lineTo(xx,y+(i%3===0?57:50));ctx.stroke();}
+  // Пружина с фиксированным числом витков и переменной длиной.
+  const sx=wall+12,ex=blockX-blockW/2,coils=12;
+  ctx.strokeStyle='#899c45';ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(sx,y);
+  for(let i=1;i<=coils*2;i++){const xx=sx+(ex-sx)*i/(coils*2);ctx.lineTo(xx,y+(i===coils*2?0:(i%2?1:-1)*Math.min(12,(ex-sx)/(coils*2)*.42)));}
+  ctx.stroke();
+  labMetal(blockX-blockW/2,y-blockH/2,blockW,blockH,6);
+  ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(blockX-blockW/2+7,y-blockH/2+7,blockW-14,4);
+  ctx.strokeStyle='#526159';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(blockX-14,y-10);ctx.lineTo(blockX+14,y-10);ctx.stroke();
+  // Нулевая отметка и деформация.
+  const zeroX=w*.48;ctx.setLineDash([4,4]);ctx.strokeStyle='#879187';ctx.beginPath();ctx.moveTo(zeroX,y-58);ctx.lineTo(zeroX,y+58);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#e08a32';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(zeroX,y+72);ctx.lineTo(blockX,y+72);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(zeroX,y+66);ctx.lineTo(zeroX,y+78);ctx.moveTo(blockX,y+66);ctx.lineTo(blockX,y+78);ctx.stroke();
+  label('x', (zeroX+blockX)/2-3,y+88,'#e08a32',12);
+  const forceScale=Math.min(5,w*.0018),fl=Math.abs(F)*forceScale,dir=F>=0?1:-1;
+  drawArrow(blockX,y+blockH/2+36,fl,0,'#ef795d',dir,0);
+  label('Fупр',(blockX+dir*(fl+7)),y+blockH/2+31,'#ef795d',12);
+  label('НЕДЕФОРМИРОВАННОЕ ПОЛОЖЕНИЕ',zeroX-40,y-74,'#879187',9);
+  label('Fупр = '+F.toFixed(1)+' Н',w*.07,h*.91,'#899c45',12);
+ }else if(type==='friction'){
+  const m=values.mf,mu=values.mu,F=values.pull,frMax=mu*m*10,moving=frictionVel>.001;
+  const friction=moving?frMax:Math.min(F,frMax),net=moving?F-frMax:0,a=moving?net/m:Math.max(0,F-frMax)/m;
+  const trackY=ground+25,cartScale=.76+Math.sqrt(m/10)*.38;
+  const x=clamp(w*.18+frictionPos*w*.0065,w*.16,w*.78);
+  labTrack(w*.08,w*.92,trackY);
+  // Неподвижная опорная шкала и движущаяся тележка.
+  for(let i=0;i<=10;i++){const xx=w*.1+i*w*.08;ctx.strokeStyle='#aab3ac';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,trackY+13);ctx.lineTo(xx,trackY+(i%2?20:25));ctx.stroke();}
+  labCart(x,trackY+2,cartScale,'#899c45',true);
+  const scale=Math.min(4.2,w*.006),pullLen=F*scale,frLen=friction*scale,originY=ground-60;
+  drawArrow(x,originY,pullLen,0,'#ef795d',1,0);label('Fт',x+pullLen+7,originY-5,'#ef795d',12);
+  drawArrow(x,originY-22,frLen,0,'#e08a32',-1,0);label('Fтр',x-frLen-29,originY-27,'#e08a32',12);
+  label(moving?'ТЕЛЕЖКА ДВИЖЕТСЯ':'ТЕЛЕЖКА В ПОКОЕ',w*.07,h*.91,moving?'#899c45':'#68716a',11);
+  label('Fтр,max = '+frMax.toFixed(1)+' Н',w*.07,ground-110,'#899c45',12);
+  label('ΣFₓ = '+(moving?net:0).toFixed(1)+' Н · a = '+(moving?a:0).toFixed(2)+' м/с²',w*.07,ground-87,'#66716a',11);
+ }else if(type==='buoyancy'){
+  const V=values.vol,rho=values.rho,rb=values.rbody,m=rb*V;
+  const subFrac=Math.min(1,rb/rho),Vsub=V*subFrac,fa=rho*10*Vsub,P=m*10;
+  const tankX=w*.2,tankW=w*.6,waterY=h*.43,tankBottom=h*.82,waterDepth=tankBottom-waterY;
+  const size=Math.cbrt(V/.008),bw=clamp(58*size,36,82),bh=clamp(58*size,36,82),floating=rb<=rho;
+  const cy=floating?waterY+(subFrac-.5)*bh:tankBottom-bh/2;
+  // Прозрачный сосуд с водой, стенками и шкалой уровня.
+  ctx.fillStyle='#edf1eb';ctx.fillRect(tankX,waterY,tankW,waterDepth);
+  const water=ctx.createLinearGradient(0,waterY,0,tankBottom);water.addColorStop(0,'rgba(151,183,190,.42)');water.addColorStop(1,'rgba(91,139,151,.55)');
+  ctx.fillStyle=water;ctx.fillRect(tankX+5,waterY+2,tankW-10,waterDepth-4);
+  ctx.strokeStyle='#8caaa9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tankX,waterY);ctx.lineTo(tankX,tankBottom);ctx.lineTo(tankX+tankW,tankBottom);ctx.lineTo(tankX+tankW,waterY);ctx.stroke();
+  ctx.strokeStyle='#7fa3a0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tankX+4,waterY);for(let i=0;i<=40;i++){const xx=tankX+4+(tankW-8)*i/40;ctx.lineTo(xx,waterY+Math.sin(i*.8+elapsed*2)*2);}ctx.stroke();
+  for(let i=0;i<8;i++){const yy=waterY+25+i*24;ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tankX+12,yy);ctx.lineTo(tankX+tankW-12,yy);ctx.stroke();}
+  // Тело и видимая граница погружённой части.
+  labMetal(w*.5-bw/2,cy-bh/2,bw,bh,5);
+  ctx.save();ctx.beginPath();ctx.rect(w*.5-bw/2,Math.max(waterY,cy-bh/2),bw,Math.max(0,Math.min(cy+bh/2,tankBottom)-Math.max(waterY,cy-bh/2)));ctx.clip();
+  ctx.fillStyle='rgba(106,155,164,.48)';ctx.fillRect(w*.5-bw/2,waterY,bw,tankBottom-waterY);ctx.restore();
+  ctx.strokeStyle='#53665f';ctx.lineWidth=1.5;ctx.strokeRect(w*.5-bw/2,cy-bh/2,bw,bh);
+  // Длины сил пропорциональны их модулям и используют общую шкалу.
+  const forceScale=72/Math.max(fa,P,1),up=fa*forceScale,down=P*forceScale;
+  drawArrow(w*.5-bw*.62,cy,up,0,'#ef795d',0,-1);label('FА = '+fa.toFixed(1)+' Н',w*.5-bw*.62+10,cy-up-7,'#ef795d',11);
+  drawArrow(w*.5+bw*.62,cy,down,0,'#e08a32',0,1);label('P = '+P.toFixed(1)+' Н',w*.5+bw*.62+10,cy+down+14,'#e08a32',11);
+  label('ρт = '+rb+' кг/м³',w*.07,waterY-26,'#899c45',12);
+  label(floating?'ТЕЛО ПЛАВАЕТ':'ТЕЛО ТОНЕТ',w*.07,h*.91,floating?'#899c45':'#e08a32',11);
+ }else if(type==='incline'){
+  const alpha=values.incl*Math.PI/180,m=values.mi,mg=m*10,N=mg*Math.cos(alpha),parallel=mg*Math.sin(alpha);
+  const bx=w*.25,by=ground+25,L=w*.61,topX=bx+L*Math.cos(alpha),topY=by-L*Math.sin(alpha);
+  // Опора с штриховкой и корпусом наклонной плоскости.
+  ctx.fillStyle='#d9dfd9';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(topX,topY);ctx.lineTo(topX,by);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#64736b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(topX,topY);ctx.lineTo(topX,by);ctx.stroke();
+  ctx.strokeStyle='#aab3ac';ctx.lineWidth=1;for(let i=0;i<12;i++){const xx=bx+i*L/12;ctx.beginPath();ctx.moveTo(xx,by);ctx.lineTo(xx+12,by-12);ctx.stroke();}
+  const dist=L*.48,cx=bx+dist*Math.cos(alpha),cy=by-dist*Math.sin(alpha),bs=.8+Math.sqrt(m/10)*.35;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-alpha);labMetal(-25*bs,-38*bs,50*bs,38*bs,5);ctx.restore();
+  const maxF=Math.max(mg,1),unit=76/maxF,mgLen=mg*unit,nLen=N*unit,pLen=parallel*unit;
+  // Вектор тяжести вертикален; N строго нормальна плоскости; компонент вдоль склона.
+  drawArrow(cx,cy,mgLen,0,'#e08a32',0,1);label('mg',cx+8,cy+mgLen+14,'#e08a32',12);
+  drawArrow(cx,cy,nLen,0,'#ef795d',-Math.sin(alpha),-Math.cos(alpha));label('N',cx-Math.sin(alpha)*(nLen+12)-10,cy-Math.cos(alpha)*(nLen+12)-5,'#ef795d',12);
+  drawArrow(cx,cy,pLen,0,'#c24d64',-Math.cos(alpha),Math.sin(alpha));label('mg sinα',cx-Math.cos(alpha)*(pLen+10)-25,cy+Math.sin(alpha)*(pLen+10)+4,'#c24d64',11);
+  label('α = '+values.incl+'°',bx+30,by-15,'#899c45',12);
+  label('N = '+N.toFixed(1)+' Н · mg sinα = '+parallel.toFixed(1)+' Н',w*.07,h*.91,'#899c45',11);
+ }else{
+  const F1=values.f1,F2=values.f2,F5=values.f5,F3=values.f3,F4=values.fres,F6=values.f6,m=values.massN,g=10;
+  const net=F1+F2+F5-F3-F4-F6,a=net/m,trackY=ground+20,trackL=w*.08,trackR=w*.92;
+  const x=clamp(w*.5+newtonPos*w*.0025,trackL+36,trackR-36),scale=74/Math.max(F1,F2,F5,F3,F4,F6,1);
+  labTrack(trackL,trackR,trackY);labCart(x,trackY+2,.92+Math.sqrt(m/12)*.28,'#899c45',true);
+  const forces=[[F1,'F₁','#ef795d',1,-62],[F2,'F₂','#899c45',1,-82],[F5,'F₅','#879c45',1,-102],[F3,'F₃','#e08a32',-1,-62],[F4,'F₄','#c24d64',-1,-82],[F6,'F₆','#8d68c4',-1,-102]];
+  forces.forEach(([val,name,color,dir,dy])=>{if(val<=0)return;const len=val*scale;drawArrow(x,ground+dy,len,0,color,dir,0);label(name,x+dir*(len+7)-(dir<0?22:0),ground+dy-5,color,11);});
+  const vertical=48;
+  drawArrow(x,ground-25,vertical,0,'#e08a32',0,1);label('mg',x+8,ground+vertical-13,'#e08a32',11);
+  drawArrow(x,ground-25,vertical,0,'#ef795d',0,-1);label('N',x+8,ground-vertical-30,'#ef795d',11);
+  const netLen=Math.min(95,Math.abs(net)*3);
+  if(net!==0){drawArrow(x,ground-132,netLen,0,'#263b37',Math.sign(net),0);label('ΣFₓ',x+Math.sign(net)*(netLen+7)-(net<0?28:0),ground-137,'#263b37',11);}
+  label('ΣFₓ = '+net.toFixed(1)+' Н · a = '+a.toFixed(2)+' м/с²',w*.07,h*.91,'#899c45',11);
+ }
+}
 function drawStatics(w,h){grid(w,h);const g=10;
  if(active==='staticsForces'){
   const m=values.mS,alpha=values.aS*Math.PI/180,beta=values.bS*Math.PI/180,den=Math.sin(alpha+beta),T1=m*g*Math.cos(beta)/den,T2=m*g*Math.cos(alpha)/den;
