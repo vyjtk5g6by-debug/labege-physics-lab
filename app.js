@@ -469,7 +469,59 @@ function drawPlateBench(w,h){
   rr(55,478,890,42,7,"#e3e7dc","#b8c0b5",1);t("Между параллельными пластинами поле приблизительно однородное",78,505,14,"#405044",true);
  }
 }
+function drawMagneticBench(w,h){
+ const sx=w/1000,sy=h/560,S=Math.min(sx,sy),X=v=>v*sx,Y=v=>v*sy;
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),X(ww),Y(hh),r*S);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
+ const t=(v,x,y,z=13,c="#465047",b=false)=>text(v,X(x),Y(y),Math.max(9,z*S),c,b);
+ const bg=ctx.createLinearGradient(0,Y(0),0,Y(560));bg.addColorStop(0,"#f8f7ef");bg.addColorStop(1,"#e4e6dc");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#87928a";ctx.lineWidth=1*S;for(let x=28;x<1000;x+=24){ctx.beginPath();ctx.moveTo(X(x),Y(82));ctx.lineTo(X(x),Y(510));ctx.stroke();}for(let y=90;y<510;y+=24){ctx.beginPath();ctx.moveTo(X(20),Y(y));ctx.lineTo(X(980),Y(y));ctx.stroke();}ctx.restore();
+ ctx.save();ctx.shadowColor="rgba(35,45,38,.22)";ctx.shadowBlur=18*S;ctx.shadowOffsetY=7*S;rr(24,18,952,520,18,"#f3f1e7","#aab0a5",1.5);ctx.restore();
+ rr(42,34,916,46,8,"#34413b","#25312c",1);
+ if(active==="magWire"){
+  const I=values.Iw,r=values.rw,rad=42+r*9,field=2e-7*I/(r/100);
+  t("ЛАБОРАТОРНЫЙ СТЕНД · ПОЛЕ ПРЯМОГО ПРОВОДНИКА",62,62,18,"#f4f2e8",true);
+  // Copper conductor rises through a marked observation plane.
+  const cx=490,cy=280;
+  rr(210,160,560,270,18,"rgba(255,255,255,.28)","#9eaaa0",1.5);
+  ctx.save();ctx.shadowColor="rgba(30,35,30,.25)";ctx.shadowBlur=10*S;ctx.beginPath();ctx.ellipse(X(cx),Y(cy),X(30),Y(30),0,0,Math.PI*2);ctx.fillStyle="#a65c39";ctx.fill();ctx.strokeStyle="#74432f";ctx.lineWidth=2*S;ctx.stroke();ctx.restore();
+  const copper=ctx.createLinearGradient(X(cx-15),0,X(cx+15),0);copper.addColorStop(0,"#6e3928");copper.addColorStop(.3,"#f0b27a");copper.addColorStop(.6,"#b86a42");copper.addColorStop(1,"#6e3928");rr(cx-15,130,30,300,8,copper,"#74432f",1.5);
+  ctx.beginPath();ctx.ellipse(X(cx),Y(130),X(15),Y(6),0,0,Math.PI*2);ctx.fillStyle="#e4a06b";ctx.fill();ctx.strokeStyle="#74432f";ctx.stroke();
+  t(I>=0?"I ↑":"I ↓",cx+28,145,13,"#9c4a32",true);
+  // Concentric magnetic-field lines with perspective; density follows current.
+  const rings=Math.max(2,Math.min(8,Math.round(Math.abs(I)*.8)));
+  for(let k=1;k<=rings;k++){const rx=rad*.42+k*19,ry=rx*.48;ctx.beginPath();ctx.ellipse(X(cx),Y(cy),X(rx),Y(ry),0,0,Math.PI*2);ctx.strokeStyle="rgba(190,83,56,"+(.3+.07*k)+")";ctx.lineWidth=(1+Math.abs(I)*.12)*S;ctx.stroke();const a=elapsed*.7+k*.6,px=cx+Math.cos(a)*rx,py=cy+Math.sin(a)*ry;ctx.beginPath();ctx.arc(X(px),Y(py),3*S,0,Math.PI*2);ctx.fillStyle="#d66b45";ctx.fill();}
+  // A compass needle responds to the local field direction.
+  rr(735,210,90,90,14,"#d4d8cf","#87948a",1.5);ctx.beginPath();ctx.arc(X(780),Y(255),X(31),0,Math.PI*2);ctx.fillStyle="#f5f2e6";ctx.fill();ctx.strokeStyle="#89948a";ctx.stroke();
+  const a=I>=0?Math.PI/2:-Math.PI/2;ctx.save();ctx.translate(X(780),Y(255));ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,-Y(23));ctx.lineTo(X(7),0);ctx.lineTo(0,Y(23));ctx.lineTo(-X(7),0);ctx.closePath();ctx.fillStyle="#c84e43";ctx.fill();ctx.restore();
+  t("КОМПАС",751,320,10,"#59675d",true);
+  t("I = "+I.toFixed(1)+" А",80,160,15,"#405044",true);t("r = "+r.toFixed(1)+" см",80,188,14,"#687366");
+  t("B = "+field.toExponential(3)+" Тл",80,216,14,"#9b6330",true);
+  t("Линии магнитного поля охватывают проводник концентрическими окружностями",170,465,13,"#405044",true);
+  rr(55,488,890,30,7,"#e3e7dc","#b8c0b5",1);t("Направление B определяется правилом правой руки",78,509,13,"#405044",true);
+ }else{
+  const N=values.Ncoil,I=values.Icoil,Lcm=values.Lcoil,L=Lcm/100,n=N/L,B=4*Math.PI*1e-7*n*I,sign=I>=0?1:-1;
+  t("ЛАБОРАТОРНЫЙ СТЕНД · КАТУШКА С ТОКОМ",62,62,18,"#f4f2e8",true);
+  const x1=250,x2=740,cy=285,rx=24,ry=82*(Lcm/50),turns=Math.max(5,Math.min(42,Math.round(N/5)));
+  // Ceramic former and dark iron core.
+  ctx.save();ctx.shadowColor="rgba(30,35,30,.22)";ctx.shadowBlur=10*S;rr(x1,cy-ry*.55,x2-x1,ry*1.1,18,"#65716b","#3e4b45",1.5);ctx.restore();
+  const core=ctx.createLinearGradient(0,Y(cy-ry*.5),0,Y(cy+ry*.5));core.addColorStop(0,"#aeb7b1");core.addColorStop(.5,"#5b6861");core.addColorStop(1,"#9ca8a1");rr(x1+15,cy-ry*.35,x2-x1-30,ry*.7,10,core,"#48554e",1);
+  // Separate copper turns, each drawn as an ellipse with highlight and shadow.
+  for(let k=0;k<turns;k++){const x=x1+20+(x2-x1-40)*k/Math.max(1,turns-1);ctx.beginPath();ctx.ellipse(X(x),Y(cy),X(rx),Y(ry),0,0,Math.PI*2);ctx.strokeStyle="#713d2d";ctx.lineWidth=6*S;ctx.stroke();ctx.beginPath();ctx.ellipse(X(x-1),Y(cy-2),X(rx-2),Y(ry-2),0,0,Math.PI*2);ctx.strokeStyle="#d88a55";ctx.lineWidth=3*S;ctx.stroke();if(I!==0&&k%Math.max(1,Math.floor(turns/12))===0){const phase=elapsed*1.5+k*.2;const px=x+Math.cos(phase)*rx,py=cy+Math.sin(phase)*ry;ctx.beginPath();ctx.arc(X(px),Y(py),3*S,0,Math.PI*2);ctx.fillStyle="#ffe0a2";ctx.fill();}}
+  // Magnetic field inside the solenoid; arrows reverse when current reverses.
+  const bNorm=Math.min(1,Math.abs(B)/.01),rows=Math.max(2,Math.min(7,Math.round(2+7*bNorm)));
+  for(let k=0;k<rows;k++){const yy=cy+(k-(rows-1)/2)*Math.min(18,ry*.22);ctx.save();ctx.globalAlpha=.35+.6*bNorm;ctx.strokeStyle="#4b8aa0";ctx.lineWidth=2*S;ctx.beginPath();ctx.moveTo(X(x1+45),Y(yy));ctx.lineTo(X(x2-45),Y(yy));ctx.stroke();const ax=sign>0?x2-60:x1+60,dir=sign>0?1:-1;ctx.beginPath();ctx.moveTo(X(ax-dir*10),Y(yy-5));ctx.lineTo(X(ax),Y(yy));ctx.lineTo(X(ax-dir*10),Y(yy+5));ctx.stroke();ctx.restore();}
+  // End labels and a compass to show the polarity.
+  t(I===0?"—":I>0?"S":"N",x1-25,cy+6,19,"#527548",true);t(I===0?"—":I>0?"N":"S",x2+8,cy+6,19,"#c14d42",true);
+  rr(785,220,105,105,14,"#d4d8cf","#87948a",1.5);ctx.beginPath();ctx.arc(X(837),Y(272),X(37),0,Math.PI*2);ctx.fillStyle="#f5f2e6";ctx.fill();ctx.strokeStyle="#89948a";ctx.stroke();
+  ctx.save();ctx.translate(X(837),Y(272));ctx.rotate(I>=0?0:Math.PI);ctx.beginPath();ctx.moveTo(0,-Y(28));ctx.lineTo(X(8),0);ctx.lineTo(0,Y(28));ctx.lineTo(-X(8),0);ctx.closePath();ctx.fillStyle="#c84e43";ctx.fill();ctx.restore();t("КОМПАС",808,342,10,"#59675d",true);
+  t("N = "+N+" витков",75,155,14,"#405044",true);t("I = "+I.toFixed(1)+" А",75,182,14,"#687366");t("l = "+Lcm+" см",75,209,14,"#687366");
+  t("B = "+Math.abs(B).toExponential(3)+" Тл",75,239,14,"#9b6330",true);
+  t("Изменение числа витков, тока и длины меняет поле катушки",250,455,13,"#405044",true);
+  rr(55,488,890,30,7,"#e3e7dc","#b8c0b5",1);t("Правило правой руки определяет направление поля и полюса катушки",78,509,13,"#405044",true);
+ }
+}
 function drawElectricConcept(w,h){
+ if(active==='magWire'||active==='magCoil'){drawMagneticBench(w,h);return;}
  if(active==='electroVoltage'||active==='capacitor'){drawPlateBench(w,h);return;}
  if(active==='electroCharges'||active==='electroField'){drawElectroBench(w,h);return;}
  grid(w,h);const cx=w*.5,cy=h*.52,len=Math.min(w,h)*.34;
