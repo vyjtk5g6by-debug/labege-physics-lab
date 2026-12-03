@@ -51,18 +51,51 @@ function openModel(id){if(id==='collision')collisionMode='elastic';active=id;fri
 function close(){cancelAnimationFrame(raf);active=null;$('#modal').classList.add('hidden');}
 function fitCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);const gr=graphCanvas.getBoundingClientRect();graphCanvas.width=Math.max(1,Math.round(gr.width*dpr));graphCanvas.height=Math.max(1,Math.round(gr.height*dpr));graphCtx.setTransform(dpr,0,0,dpr,0,0);}
 function loop(now){if(!active)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused){elapsed+=dt;if(active==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull;if(frictionVel<=1e-8&&F<=fr){frictionVel=0;}else{const acc=(F-fr)/m;frictionVel=Math.max(0,frictionVel+acc*dt);}frictionPos+=frictionVel*dt;if(frictionPos>105){frictionPos=0;frictionVel=0;}}if(active==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6;newtonVel+=(net/values.massN)*dt;newtonPos+=newtonVel*dt;if(Math.abs(newtonPos)>120){newtonPos=0;newtonVel=0;}}}drawAndUpdate();raf=requestAnimationFrame(loop);}
-function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active))drawEnergy(w,h);if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
+function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active))drawEnergy(w,h);if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
 function drawParameterReadout(w,h){
  if(!active||!catalog[active]||!catalog[active].params.length)return;
- const items=catalog[active].params.map(p=>p.key+' = '+formatParamValue(values[p.key])+(p.unit?' '+p.unit:''));
+ const items=catalog[active].params.map(p=>({label:p.label.replace(/\s+/g,' '),value:formatParamValue(values[p.key])+(p.unit?' '+p.unit:'')}));
+ ctx.save();
+ const pad=8,lineH=17,maxW=Math.min(Math.max(142,w*.38),230),x0=w-maxW-9;
+ ctx.font='600 10px Arial Narrow,Arial,sans-serif';
+ const rows=items.map(it=>({label:it.label,value:it.value}));
+ const boxH=rows.length*lineH+27;
+ ctx.fillStyle='rgba(250,251,248,.94)';ctx.strokeStyle='rgba(87,99,77,.38)';ctx.lineWidth=1;
+ ctx.beginPath();ctx.roundRect(x0,8,maxW,boxH,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#899c45';ctx.font='700 9px Arial Narrow,Arial,sans-serif';ctx.fillText('ПАРАМЕТРЫ ОПЫТА',x0+pad,22);
+ rows.forEach((it,i)=>{
+  const y=38+i*lineH;
+  ctx.fillStyle='#667067';ctx.font='500 9px Arial Narrow,Arial,sans-serif';
+  let label=it.label;while(ctx.measureText(label).width>maxW*.57&&label.length>8)label=label.slice(0,-2)+'…';
+  ctx.fillText(label,x0+pad,y);
+  ctx.fillStyle='#27332e';ctx.font='700 10px Arial Narrow,Arial,sans-serif';
+  ctx.textAlign='right';ctx.fillText(it.value,x0+maxW-pad,y);ctx.textAlign='left';
+ });
+ ctx.restore();
+}
+function drawComputedReadout(w,h){
+ if(!active||!catalog[active])return;
+ // В кинематике уже есть подробные вычисленные подписи в самой сцене.
+ if(['uniform','motion','freefall','circular','projectile'].includes(active))return;
+ const raw=$('#result')?.textContent?.trim();if(!raw)return;
+ const parts=raw.split(' · ').filter(Boolean),maxW=Math.min(w*.49,310),pad=9,lineH=16;
  ctx.save();ctx.font='600 10px Arial Narrow,Arial,sans-serif';
- const pad=7,gap=9,lineH=17,maxW=Math.max(150,w*.46),x0=w-maxW-9;
- let rows=[[]],rowW=0;
- for(const label of items){const tw=ctx.measureText(label).width+gap;if(rowW+tw>maxW-pad*2&&rows[rows.length-1].length){rows.push([]);rowW=0;}rows[rows.length-1].push({label,width:tw});rowW+=tw;}
- const boxH=rows.length*lineH+pad*2;
- ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='rgba(87,99,77,.32)';ctx.lineWidth=1;ctx.beginPath();ctx.rect(x0,8,maxW,boxH);ctx.fill();ctx.stroke();
- ctx.fillStyle='#596451';
- rows.forEach((row,i)=>{let x=x0+pad;for(const item of row){ctx.fillText(item.label,x,8+pad+11+i*lineH);x+=item.width;}});
+ const lines=[];
+ for(const part of parts){
+  let rest=part;
+  while(rest.length){
+   let cut=rest.length;
+   while(cut>8&&ctx.measureText(rest.slice(0,cut)).width>maxW-pad*2)cut--;
+   if(cut<rest.length){const space=rest.lastIndexOf(' ',cut);if(space>5)cut=space;}
+   lines.push(rest.slice(0,cut));rest=rest.slice(cut).trim();
+  }
+ }
+ const shown=lines.slice(0,5),boxH=shown.length*lineH+28;
+ ctx.fillStyle='rgba(250,251,248,.95)';ctx.strokeStyle='rgba(87,99,77,.38)';ctx.lineWidth=1;
+ ctx.beginPath();ctx.roundRect(8,8,maxW,boxH,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#899c45';ctx.font='700 9px Arial Narrow,Arial,sans-serif';ctx.fillText('РЕЗУЛЬТАТЫ ОПЫТА',8+pad,22);
+ ctx.fillStyle='#27332e';ctx.font='600 10px Arial Narrow,Arial,sans-serif';
+ shown.forEach((line,i)=>ctx.fillText(line,8+pad,39+i*lineH));
  ctx.restore();
 }
 function grid(w,h){ctx.save();ctx.strokeStyle='#e8e6df';ctx.lineWidth=1;for(let x=0;x<w;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<h;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.restore();}
@@ -231,40 +264,28 @@ function drawProjectile(w,h){
  const vx=v*Math.cos(theta),vy=v*Math.sin(theta);
  const ground=h*.79,left=w*.06,right=w*.94;
  const barrelLen=Math.min(62,Math.max(46,w*.155));
- // The carriage and trunnion form one rigid assembly. The trunnion is fixed;
- // only the barrel rotates around it.
+ // Геометрия лафета фиксирована: угол меняет только ствол вокруг шарнира.
  const pivotX=w*.145;
- let scale=Math.min(w*.62/Math.max(v*v/10,1),h*.42/Math.max(values.h0+v*v/20,1));
- let pivotY=ground-27-values.h0*scale;
- let muzzleX=0,muzzleY=0,launchHeight=0,flight=0,range=0,maxY=0;
- // Re-evaluate the scale and launch point together so the trajectory fits
- // the canvas while preserving a stationary pivot for every barrel angle.
- for(let k=0;k<3;k++){
-  pivotY=ground-27-values.h0*scale;
-  muzzleX=pivotX+barrelLen*Math.cos(theta);
-  muzzleY=pivotY-barrelLen*Math.sin(theta);
-  launchHeight=Math.max(.05,(ground-muzzleY)/scale);
-  flight=(vy+Math.sqrt(vy*vy+2*g*launchHeight))/g;
-  range=vx*flight;
-  maxY=launchHeight+vy*vy/(2*g);
-  scale=Math.min(w*.69/Math.max(range,1),h*.46/Math.max(maxY,1));
- }
- pivotY=ground-27-values.h0*scale;
- muzzleX=pivotX+barrelLen*Math.cos(theta);
- muzzleY=pivotY-barrelLen*Math.sin(theta);
- launchHeight=Math.max(.05,(ground-muzzleY)/scale);
- flight=(vy+Math.sqrt(vy*vy+2*g*launchHeight))/g;
- range=vx*flight;
- maxY=launchHeight+vy*vy/(2*g);
+ // Масштаб не зависит от угла — поэтому шарнир и основание не подпрыгивают
+ // при изменении направления ствола.
+ const maxFlight=(v/10)+Math.sqrt((v/10)**2+2*(values.h0+barrelLen/Math.max(1,w*.62)*10)/10);
+ const maxRange=v*maxFlight;
+ const maxHeight=values.h0+barrelLen/10+v*v/20;
+ const scale=Math.min(w*.67/Math.max(maxRange,1),h*.43/Math.max(maxHeight,1));
+ const pivotY=ground-27-values.h0*scale;
+ const muzzleX=pivotX+barrelLen*Math.cos(theta);
+ const muzzleY=pivotY-barrelLen*Math.sin(theta);
+ const launchHeight=(ground-muzzleY)/scale;
+ const flight=(vy+Math.sqrt(vy*vy+2*g*launchHeight))/g;
+ const range=vx*flight,maxY=launchHeight+vy*vy/(2*g);
  const p=elapsed%(flight+1),t=Math.min(p,flight);
  const drawX=muzzleX+vx*t*scale;
  const drawY=muzzleY-vy*t*scale+.5*g*t*t*scale;
- // Ground plane and scale marks.
  ctx.fillStyle='#dfe5dd';ctx.fillRect(left,ground,right-left,h*.09);
  ctx.fillStyle='#7e8981';ctx.fillRect(left,ground,right-left,5);
  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.setLineDash([12,10]);
  ctx.beginPath();ctx.moveTo(left,ground+25);ctx.lineTo(right,ground+25);ctx.stroke();ctx.setLineDash([]);
- // Fixed carriage: its wheels, platform and pivot do not follow the barrel.
+ // Неподвижная платформа, колёса и опорная стойка.
  const baseY=ground-7;
  ctx.fillStyle='#293b38';ctx.beginPath();ctx.roundRect(pivotX-35,baseY-8,72,10,3);ctx.fill();
  for(const wx of [pivotX-23,pivotX+24]){
@@ -273,39 +294,31 @@ function drawProjectile(w,h){
   ctx.fillStyle='#aeb8b1';ctx.beginPath();ctx.arc(wx,baseY+5,3,0,Math.PI*2);ctx.fill();
  }
  ctx.fillStyle='#586963';ctx.beginPath();ctx.moveTo(pivotX-15,baseY-8);ctx.lineTo(pivotX-10,pivotY+3);ctx.lineTo(pivotX+11,pivotY+3);ctx.lineTo(pivotX+17,baseY-8);ctx.closePath();ctx.fill();
- // Barrel is drawn from the fixed pivot towards the muzzle.
+ // Ствол вращается только вокруг шарнира, а не вокруг дула.
  ctx.save();ctx.translate(pivotX,pivotY);ctx.rotate(-theta);
  const barrel=ctx.createLinearGradient(0,-11,0,11);
  barrel.addColorStop(0,'#d9e0db');barrel.addColorStop(.24,'#9aa8a1');barrel.addColorStop(.68,'#52645e');barrel.addColorStop(1,'#263b37');
  ctx.fillStyle=barrel;ctx.strokeStyle='#293d39';ctx.lineWidth=1.8;
  ctx.beginPath();ctx.roundRect(0,-9,barrelLen,18,4);ctx.fill();ctx.stroke();
- // Reinforced breech and muzzle collar.
  ctx.fillStyle='#344943';ctx.beginPath();ctx.roundRect(5,-12,13,24,3);ctx.fill();
  ctx.fillStyle='#aab6af';ctx.beginPath();ctx.roundRect(barrelLen-7,-12,8,24,2);ctx.fill();
  ctx.strokeStyle='#42564f';ctx.lineWidth=1.3;ctx.stroke();
  ctx.fillStyle='#172522';ctx.beginPath();ctx.ellipse(barrelLen,0,2.4,7.2,0,0,Math.PI*2);ctx.fill();
  ctx.restore();
- // The trunnion is painted over the barrel mount and stays at the same point.
+ // Шарнир поверх крепления, строго в одной и той же точке.
  ctx.fillStyle='#89958f';ctx.beginPath();ctx.arc(pivotX,pivotY,10,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#394b48';ctx.lineWidth=2;ctx.stroke();
  ctx.fillStyle='#d6ddd7';ctx.beginPath();ctx.arc(pivotX,pivotY,3,0,Math.PI*2);ctx.fill();
- // The path and projectile use the exact muzzle coordinate as t = 0.
+ // Траектория начинается точно в центре дула при любом угле.
  ctx.strokeStyle='#899c45';ctx.lineWidth=2.4;ctx.beginPath();
- for(let i=0;i<=120;i++){
-  const ti=flight*i/120,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;
-  if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
- }
+ for(let i=0;i<=120;i++){const ti=flight*i/120,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}
  ctx.stroke();
  ctx.fillStyle='#899c45';ctx.globalAlpha=.42;
- for(let i=0;i<=10;i++){
-  const ti=flight*i/10,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;
-  ctx.beginPath();ctx.arc(xx,yy,2.5,0,Math.PI*2);ctx.fill();
- }
+ for(let i=0;i<=10;i++){const ti=flight*i/10,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;ctx.beginPath();ctx.arc(xx,yy,2.5,0,Math.PI*2);ctx.fill();}
  ctx.globalAlpha=1;
- const ballR=10;kinBall(drawX,drawY,ballR,'#aebbc0');
+ kinBall(drawX,drawY,10,'#aebbc0');
  const vNow=Math.hypot(vx,vy-g*t),dir=Math.atan2(vy-g*t,vx);
  drawArrow(drawX,drawY,Math.min(85,16+vNow*2.7),2,'#ef795d',Math.cos(dir),-Math.sin(dir));
- // Angle indicator is centered on the immovable trunnion.
  ctx.strokeStyle='#899c45';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pivotX,pivotY,25,-theta,0);ctx.stroke();
  text('θ',pivotX+27,pivotY-9,11,'#899c45',true);
  text('v₀ = '+v.toFixed(1)+' м/с · θ = '+values.angle+'°',w*.06,26,14,'#899c45',true);
