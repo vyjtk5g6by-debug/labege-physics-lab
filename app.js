@@ -199,7 +199,7 @@ function drawSeriesRealistic(w,h){
  wire([[300,190],[365,190]]);
  wire([[535,190],[650,190]]);
  wire([[820,190],[right,190],[right,410],[left,410]]);
- wire([[left,410],[left,365]]);
+ wire([[left,410],[left,365]]);wire([[left,350],[left,265]]);
  wire([[left,265],[left,190]]);
  // Ammeter in the only current path.
  ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(215,145,90,90,12,"#303a35","#1f2924",2);ctx.restore();
@@ -225,7 +225,7 @@ function drawSeriesRealistic(w,h){
  rr(398,99,104,53,7,"#f2f0e5","#9da59b",1);
  ctx.beginPath();ctx.arc(X(450),Y(125),X(23),0,Math.PI*2);ctx.fillStyle="#fffdf3";ctx.fill();ctx.strokeStyle="#8d988d";ctx.lineWidth=1.5*S;ctx.fill();ctx.stroke();
  for(let k=0;k<=6;k++){const a=Math.PI*.8+Math.PI*1.4*k/6;ctx.beginPath();ctx.moveTo(X(450+18*Math.cos(a)),Y(125+18*Math.sin(a)));ctx.lineTo(X(450+21*Math.cos(a)),Y(125+21*Math.sin(a)));ctx.strokeStyle="#6c786d";ctx.stroke();}
- const vNeedle=Math.PI*1.8;ctx.beginPath();ctx.moveTo(X(450),Y(125));ctx.lineTo(X(450+16*Math.cos(vNeedle)),Y(125+16*Math.sin(vNeedle)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
+ const vNeedle=Math.PI*1.15+Math.min(1,U1/Math.max(1,U))*Math.PI*.7;ctx.beginPath();ctx.moveTo(X(450),Y(125));ctx.lineTo(X(450+16*Math.cos(vNeedle)),Y(125+16*Math.sin(vNeedle)));ctx.strokeStyle="#bd5748";ctx.lineWidth=2*S;ctx.stroke();
  t("V",445,132,12,"#34413b",true);t("ВОЛЬТМЕТР",405,176,10,"#f4f2e8",true);
  t("U₁ = "+U1.toFixed(2)+" В",410,191,11,"#3d4c40",true);
  // Battery symbol on the left return leg: long and short plates are in series.
