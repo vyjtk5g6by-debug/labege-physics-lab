@@ -520,7 +520,51 @@ function drawMagneticBench(w,h){
   rr(55,488,890,30,7,"#e3e7dc","#b8c0b5",1);t("Правило правой руки определяет направление поля и полюса катушки",78,509,13,"#405044",true);
  }
 }
+function drawMagneticForceBench(w,h){
+ const amp=active==="magAmpere",sx=w/1000,sy=h/560,S=Math.min(sx,sy),X=v=>v*sx,Y=v=>v*sy;
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),X(ww),Y(hh),r*S);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
+ const t=(v,x,y,z=13,c="#465047",b=false)=>text(v,X(x),Y(y),Math.max(9,z*S),c,b);
+ const bg=ctx.createLinearGradient(0,Y(0),0,Y(560));bg.addColorStop(0,"#f8f7ef");bg.addColorStop(1,"#e4e6dc");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#87928a";ctx.lineWidth=1*S;for(let x=28;x<1000;x+=24){ctx.beginPath();ctx.moveTo(X(x),Y(82));ctx.lineTo(X(x),Y(510));ctx.stroke();}for(let y=90;y<510;y+=24){ctx.beginPath();ctx.moveTo(X(20),Y(y));ctx.lineTo(X(980),Y(y));ctx.stroke();}ctx.restore();
+ ctx.save();ctx.shadowColor="rgba(35,45,38,.22)";ctx.shadowBlur=18*S;ctx.shadowOffsetY=7*S;rr(24,18,952,520,18,"#f3f1e7","#aab0a5",1.5);ctx.restore();
+ rr(42,34,916,46,8,"#34413b","#25312c",1);
+ const q=amp?values.Ia:values.qL,v=amp?values.Ia:values.vL,B=amp?values.Ba:values.BL,L=amp?values.La/100:1,angle=amp?values.angA:values.angL,a=angle*Math.PI/180;
+ const signed=amp?q*B*L*Math.sin(a):q*1e-6*v*B*Math.sin(a),F=Math.abs(signed),Fscale=amp?2:.0002,norm=Math.max(0,Math.min(1,F/Fscale));
+ t(amp?"ЛАБОРАТОРНЫЙ СТЕНД · СИЛА АМПЕРА":"ЛАБОРАТОРНЫЙ СТЕНД · СИЛА ЛОРЕНЦА",62,62,18,"#f4f2e8",true);
+ // A horseshoe electromagnet with clearly separated N and S pole shoes.
+ rr(185,155,105,260,16,"#52635b","#35443c",2);rr(185,155,105,68,10,"#c64f43","#87372f",1.5);rr(185,347,105,68,10,"#527c9b","#34556e",1.5);
+ t("N",225,197,22,"#fff",true);t("S",225,390,22,"#fff",true);
+ // Uniform magnetic field across the air gap.
+ for(let k=0;k<6;k++){const yy=235+k*22;ctx.strokeStyle="#4b8aa0";ctx.lineWidth=2*S;ctx.beginPath();ctx.moveTo(X(295),Y(yy));ctx.lineTo(X(720),Y(yy));ctx.stroke();ctx.beginPath();ctx.moveTo(X(710),Y(yy-5));ctx.lineTo(X(720),Y(yy));ctx.lineTo(X(710),Y(yy+5));ctx.stroke();}
+ t("B",680,218,14,"#3d829b",true);
+ const ox=500,oy=320,ray=120*(amp?.45+.55*q/10:.45+.55*v/10),ux=Math.cos(a),uy=-Math.sin(a);
+ if(amp){
+  // Current-carrying conductor as a copper rod crossing the magnetic gap.
+  ctx.save();ctx.translate(X(ox),Y(oy));ctx.rotate(-a);const cg=ctx.createLinearGradient(0,-Y(9),0,Y(9));cg.addColorStop(0,"#f4bd87");cg.addColorStop(.5,"#b86a42");cg.addColorStop(1,"#703e2d");rr(-X(ray/2),-9*S,ray*S,18*S,8,cg,"#75422e",1.5);ctx.restore();
+  const ex=ox+ray*.5*ux,ey=oy+ray*.5*uy; t("I",ex+8,ey-12,14,"#b94e36",true);
+  // Current direction arrow along the conductor.
+  ctx.strokeStyle="#fff0d6";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(ox-ray*.15*ux),Y(oy-ray*.15*uy));ctx.lineTo(X(ox+ray*.18*ux),Y(oy+ray*.18*uy));ctx.stroke();
+ }else{
+  // A charged particle and its curved track through the magnetic field.
+  const positive=q>=0,particleColor=positive?"#c94e45":"#5f8c60";
+  ctx.strokeStyle=particleColor;ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(ox-150),Y(oy+60));ctx.bezierCurveTo(X(ox-80),Y(oy+60),X(ox-30),Y(oy+25),X(ox),Y(oy));ctx.bezierCurveTo(X(ox+55),Y(oy-45* Math.sign(signed||1)),X(ox+105),Y(oy-50*Math.sign(signed||1)),X(ox+155),Y(oy-48*Math.sign(signed||1)));ctx.stroke();
+  ctx.beginPath();ctx.arc(X(ox),Y(oy),15*S,0,Math.PI*2);ctx.fillStyle=particleColor;ctx.fill();t(positive?"+":"−",ox-6,oy+6,17,"#fff",true);
+  t("v",ox-125,oy+42,14,"#3c7c92",true);
+ }
+ // Angle and force vectors, with magnitude tied to all physical controls.
+ ctx.strokeStyle="#8b9b8e";ctx.lineWidth=1.5*S;ctx.beginPath();ctx.arc(X(ox),Y(oy),34*S,-a,0);ctx.stroke();t("α = "+angle+"°",ox+39,oy-28,13,"#687d4d",true);
+ const forceX=ox+235,forceY=oy-12,fr=13+42*norm;
+ ctx.beginPath();ctx.arc(X(forceX),Y(forceY),fr*S,0,Math.PI*2);ctx.strokeStyle="#d49a35";ctx.lineWidth=3*S;ctx.stroke();
+ if(signed>0){ctx.beginPath();ctx.arc(X(forceX),Y(forceY),fr*.45*S,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(X(forceX),Y(forceY),3*S,0,Math.PI*2);ctx.fillStyle="#d49a35";ctx.fill();}
+ else if(signed<0){ctx.beginPath();ctx.moveTo(X(forceX-fr*.5),Y(forceY-fr*.5));ctx.lineTo(X(forceX+fr*.5),Y(forceY+fr*.5));ctx.moveTo(X(forceX-fr*.5),Y(forceY+fr*.5));ctx.lineTo(X(forceX+fr*.5),Y(forceY-fr*.5));ctx.stroke();}
+ t(signed>0?"F ⊙":signed<0?"F ⊗":"F = 0",forceX-fr,forceY+fr+20,14,"#a76c22",true);
+ t(amp?"I = "+q.toFixed(1)+" А · L = "+values.La+" см":"q = "+q+" мкКл · v = "+v.toFixed(1)+" м/с",75,455,13,"#405044",true);
+ t("B = "+B.toFixed(1)+" Тл · α = "+angle+"°",75,480,13,"#687366");
+ t("F = "+F.toExponential(3)+" Н",650,455,15,"#a76c22",true);
+ rr(55,500,890,25,6,"#e3e7dc","#b8c0b5",1);t(amp?"F = BIL sin α":"F = |q|vB sin α",78,518,13,"#405044",true);
+}
 function drawElectricConcept(w,h){
+ if(active==='magAmpere'||active==='magLorentz'){drawMagneticForceBench(w,h);return;}
  if(active==='magWire'||active==='magCoil'){drawMagneticBench(w,h);return;}
  if(active==='electroVoltage'||active==='capacitor'){drawPlateBench(w,h);return;}
  if(active==='electroCharges'||active==='electroField'){drawElectroBench(w,h);return;}
