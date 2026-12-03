@@ -368,7 +368,62 @@ function drawElectric(w,h){
  text(isPower?'U = '+values.Uw+' В · R = '+values.Rw+' Ом':'I = '+values.Ih+' А · R = '+values.Rh+' Ом',w*.06,h*.12,14,'#899c45',true);
  text(isPower?'P = '+(values.Uw*I).toFixed(2)+' Вт':'Q = '+(values.Ih**2*values.Rh*values.th).toFixed(1)+' Дж',w*.06,h*.18,15,'#b77a28',true);
  text(isPower?'P = UI = U²/R':'Q = I²Rt; t = '+values.th+' с',w*.06,h*.92,12);
-}function drawElectricConcept(w,h){
+}function drawElectroBench(w,h){
+ const sx=w/1000,sy=h/560,S=Math.min(sx,sy),X=v=>v*sx,Y=v=>v*sy;
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),X(ww),Y(hh),r*S);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
+ const t=(v,x,y,z=13,c="#465047",b=false)=>text(v,X(x),Y(y),Math.max(9,z*S),c,b);
+ const bg=ctx.createLinearGradient(0,Y(0),0,Y(560));bg.addColorStop(0,"#f8f7ef");bg.addColorStop(1,"#e4e6dc");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#87928a";ctx.lineWidth=1*S;for(let x=28;x<1000;x+=24){ctx.beginPath();ctx.moveTo(X(x),Y(82));ctx.lineTo(X(x),Y(510));ctx.stroke();}for(let y=90;y<510;y+=24){ctx.beginPath();ctx.moveTo(X(20),Y(y));ctx.lineTo(X(980),Y(y));ctx.stroke();}ctx.restore();
+ ctx.save();ctx.shadowColor="rgba(35,45,38,.22)";ctx.shadowBlur=18*S;ctx.shadowOffsetY=7*S;rr(24,18,952,520,18,"#f3f1e7","#aab0a5",1.5);ctx.restore();
+ rr(42,34,916,46,8,"#34413b","#25312c",1);
+ const sphere=(x,y,r,q)=>{
+  const positive=q>0,base=q===0?"#929b96":positive?"#c94e45":"#658b58";
+  const g=ctx.createRadialGradient(X(x-r*.35),Y(y-r*.42),X(2),X(x),Y(y),X(r));g.addColorStop(0,"#ffffff");g.addColorStop(.18,positive?"#f5a49a":q===0?"#dce0db":"#c3d9a8");g.addColorStop(.58,base);g.addColorStop(1,positive?"#702f32":q===0?"#46534d":"#314d38");
+  ctx.save();ctx.shadowColor="rgba(30,40,35,.28)";ctx.shadowBlur=12*S;ctx.shadowOffsetY=5*S;ctx.beginPath();ctx.arc(X(x),Y(y),X(r),0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=positive?"#873a35":q===0?"#59655e":"#405c42";ctx.lineWidth=2*S;ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.ellipse(X(x-r*.28),Y(y-r*.34),X(r*.22),Y(r*.11),-.5,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();
+  t(q>0?"+":q<0?"−":"0",x-8,y+8,23,"#fff",true);
+ };
+ if(active==="electroCharges"){
+  const q1=values.q1,q2=values.q2,r=values.rq,sep=Math.max(110,Math.min(390,85+r*24)),x1=500-sep/2,x2=500+sep/2,y=270;
+  t("ЛАБОРАТОРИЯ ЭЛЕКТРОСТАТИКИ · ВЗАИМОДЕЙСТВИЕ ЗАРЯДОВ",62,62,18,"#f4f2e8",true);
+  // Insulating supports and metallic contact stems.
+  for(const x of [x1,x2]){rr(x-32,372,64,16,6,"#8d9690","#65716a",1);rr(x-8,322,16,52,5,"#b8c0b9","#7c8980",1);ctx.beginPath();ctx.ellipse(X(x),Y(388),X(42),Y(9),0,0,Math.PI*2);ctx.fillStyle="rgba(70,80,73,.12)";ctx.fill();}
+  sphere(x1,y,Math.max(25,Math.min(38,25+Math.abs(q1)*2)),q1);sphere(x2,y,Math.max(25,Math.min(38,25+Math.abs(q2)*2)),q2);
+  t("q₁ = "+q1.toFixed(1)+" мкКл",x1-55,190,14,"#9c4a40",true);t("q₂ = "+q2.toFixed(1)+" мкКл",x2-55,190,14,"#527548",true);
+  ctx.strokeStyle="#79857c";ctx.lineWidth=1.5*S;ctx.setLineDash([6*S,5*S]);ctx.beginPath();ctx.moveTo(X(x1),Y(330));ctx.lineTo(X(x2),Y(330));ctx.stroke();ctx.setLineDash([]);
+  t("r = "+r.toFixed(1)+" см",500-34,355,13,"#687366",true);
+  const same=q1*q2>0,opposite=q1*q2<0,force=8.99e9*Math.abs(q1*1e-6*q2*1e-6)/Math.pow(r/100,2);
+  if(q1*q2!==0){const dir=same?1:-1;const len=55+Math.min(80,force*.04);ctx.save();ctx.lineWidth=4*S;ctx.strokeStyle="#d18b2b";ctx.beginPath();ctx.moveTo(X(x1+(same?1:-1)*36),Y(y));ctx.lineTo(X(x1+(same?1:-1)*len),Y(y));ctx.stroke();ctx.beginPath();ctx.moveTo(X(x2+(same?-1:1)*36),Y(y));ctx.lineTo(X(x2+(same?-1:1)*len),Y(y));ctx.stroke();ctx.restore();t("F = "+force.toFixed(3)+" Н",420,435,15,"#a76c22",true);t(same?"Отталкивание":"Притяжение",440,462,14,"#a76c22",true);}
+  else t("Один из зарядов равен нулю: сила взаимодействия равна нулю",300,440,13,"#687366",true);
+  rr(55,478,890,42,7,"#e3e7dc","#b8c0b5",1);t("Закон Кулона: F = k · |q₁q₂| / r²",78,505,15,"#405044",true);
+ }else{
+  const q=values.qE,r=values.rE,sign=q>=0?1:-1,cx=500,cy=280,rad=42+Math.min(25,r*1.5);
+  t("ЛАБОРАТОРИЯ ЭЛЕКТРОСТАТИКИ · ЭЛЕКТРИЧЕСКОЕ ПОЛЕ",62,62,18,"#f4f2e8",true);
+  // Field-line directions and density respond to charge magnitude and sign.
+  if(q!==0){
+   const count=Math.max(8,Math.min(24,Math.round(8+Math.abs(q)*3)));
+   ctx.save();ctx.strokeStyle=q>0?"rgba(199,75,65,.72)":"rgba(91,132,79,.78)";ctx.lineWidth=2*S;
+   for(let k=0;k<count;k++){const a=2*Math.PI*k/count;const ex=cx+Math.cos(a)*235,ey=cy+Math.sin(a)*165;
+    ctx.beginPath();ctx.moveTo(X(cx+Math.cos(a)*rad),Y(cy+Math.sin(a)*rad));ctx.bezierCurveTo(X(cx+Math.cos(a)*95-Math.sin(a)*25),Y(cy+Math.sin(a)*75+Math.cos(a)*20),X(cx+Math.cos(a)*175),Y(cy+Math.sin(a)*125),X(ex),Y(ey));ctx.stroke();
+    const p=.73,px=cx+Math.cos(a)*(rad+(235-rad)*p),py=cy+Math.sin(a)*(rad+(165-rad)*p);
+    const tangent=sign;const dx=Math.cos(a)*tangent,dy=Math.sin(a)*tangent;
+    ctx.beginPath();ctx.moveTo(X(px-7*dx+5*dy),Y(py-7*dy-5*dx));ctx.lineTo(X(px+7*dx),Y(py+7*dy));ctx.lineTo(X(px-7*dx-5*dy),Y(py-7*dy+5*dx));ctx.stroke();
+   }ctx.restore();
+  }
+  sphere(cx,cy,Math.max(28,Math.min(48,28+Math.abs(q)*2)),q);
+  // A small probe point marks the observation distance.
+  const probeX=cx+Math.max(95,Math.min(240,r*22)),probeY=cy;
+  ctx.beginPath();ctx.arc(X(probeX),Y(probeY),X(9),0,Math.PI*2);ctx.fillStyle="#e0a12c";ctx.fill();ctx.strokeStyle="#fff4d8";ctx.lineWidth=2*S;ctx.stroke();
+  t("Пробный заряд",probeX-40,cy+32,11,"#8b682d",true);
+  const E=8.99e9*Math.abs(q*1e-6)/Math.pow(r/100,2);
+  t("Q = "+q.toFixed(1)+" мкКл",75,145,14,"#405044",true);t("r = "+r.toFixed(1)+" см",75,171,13,"#687366");
+  t("E = "+E.toExponential(3)+" Н/Кл",75,197,14,"#a76c22",true);
+  t(q===0?"Заряд отсутствует — поле равно нулю":q>0?"Линии поля направлены от положительного заряда":"Линии поля направлены к отрицательному заряду",260,455,13,"#405044",true);
+  rr(55,478,890,42,7,"#e3e7dc","#b8c0b5",1);t("E = k · |Q| / r²     ·     направление зависит от знака Q",78,505,14,"#405044",true);
+ }
+}
+function drawElectricConcept(w,h){
+ if(active==='electroCharges'||active==='electroField'){drawElectroBench(w,h);return;}
  grid(w,h);const cx=w*.5,cy=h*.52,len=Math.min(w,h)*.34;
  const plate=(x,y,wide,high,col)=>{ctx.fillStyle=col;ctx.fillRect(x-wide/2,y-high/2,wide,high);};
  if(active==='electroCharges'){const q1=values.q1,q2=values.q2,r=values.rq,sep=Math.min(len*1.35,24+r*5),x1=cx-sep/2,x2=cx+sep/2;const positive=(x,y,q)=>{ctx.strokeStyle=q>0?'#e34f4f':q<0?'#899c45':'#92978e';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.stroke();text(q>0?'+':q<0?'−':'0',x-7,y+7,20,q>0?'#e34f4f':q<0?'#899c45':'#92978e',true);};positive(x1,cy,q1);positive(x2,cy,q2);ctx.strokeStyle='#92978e';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(x1,cy+34);ctx.lineTo(x2,cy+34);ctx.stroke();ctx.setLineDash([]);text('q₁ = '+q1+' мкКл',x1-40,cy-45,12);text('q₂ = '+q2+' мкКл',x2-40,cy-45,12);text('r = '+r+' см',cx-24,cy+60,13,'#899c45',true);const repel=q1*q2>0;if(q1*q2!==0){drawArrow(x1,cy,35,0,'#e08a32',repel?-1:1,0);drawArrow(x2,cy,35,0,'#e08a32',repel?1:-1,0);text(repel?'Отталкивание':'Притяжение',cx-65,h*.88,14,'#b77a28',true);}else text('F = 0 — взаимодействия нет',cx-95,h*.88,13,'#92978e',true);return;}
