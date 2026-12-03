@@ -199,7 +199,7 @@ function drawSeriesRealistic(w,h){
  wire([[300,190],[365,190]]);
  wire([[535,190],[650,190]]);
  wire([[820,190],[right,190],[right,410],[left,410]]);
- wire([[left,410],[left,365]]);wire([[left,350],[left,265]]);
+ wire([[left,410],[left,365]]);wire([[left,350],[left,365]]);
  wire([[left,265],[left,190]]);
  // Ammeter in the only current path.
  ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=8*S;rr(215,145,90,90,12,"#303a35","#1f2924",2);ctx.restore();
