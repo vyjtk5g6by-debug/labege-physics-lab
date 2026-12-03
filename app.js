@@ -110,30 +110,38 @@ function kinBall(x,y,r,color='#e45f49'){
  ctx.restore();
 }
 function kinCar(x,y,scale=1){
- ctx.save();
- // Soft contact shadow, detailed tyres and machined alloy rims.
- ctx.fillStyle='rgba(25,34,31,.22)';ctx.beginPath();ctx.ellipse(x,y+5*scale,51*scale,8*scale,0,0,Math.PI*2);ctx.fill();
- for(const dx of [-29,28]){
-  ctx.fillStyle='#18201f';ctx.beginPath();ctx.ellipse(x+dx*scale,y-2*scale,9*scale,14*scale,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#65716e';ctx.lineWidth=2.2*scale;ctx.beginPath();ctx.arc(x+dx*scale,y-2*scale,6*scale,0,Math.PI*2);ctx.stroke();
-  ctx.strokeStyle='#c4cbc6';ctx.lineWidth=1.2*scale;for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(x+dx*scale+Math.cos(a)*2*scale,y-2*scale+Math.sin(a)*2*scale);ctx.lineTo(x+dx*scale+Math.cos(a)*5*scale,y-2*scale+Math.sin(a)*5*scale);ctx.stroke();}
-  ctx.fillStyle='#aeb8b3';ctx.beginPath();ctx.arc(x+dx*scale,y-2*scale,2.1*scale,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ // Ground contact and chassis are drawn in a consistent side elevation.
+ ctx.fillStyle='rgba(25,34,31,.20)';ctx.beginPath();ctx.ellipse(0,-1,66,8,0,0,Math.PI*2);ctx.fill();
+ // Wheels: rubber sidewalls, rims, hub and individual spokes.
+ for(const wx of [-42,42]){
+  ctx.fillStyle='#18201f';ctx.beginPath();ctx.arc(wx,-12,13,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#46504e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(wx,-12,10.8,0,Math.PI*2);ctx.stroke();
+  const rim=ctx.createRadialGradient(wx-3,-16,1,wx,-12,9);rim.addColorStop(0,'#e1e4dc');rim.addColorStop(.55,'#9da9a5');rim.addColorStop(1,'#596764');ctx.fillStyle=rim;ctx.beginPath();ctx.arc(wx,-12,8.5,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#e1e5df';ctx.lineWidth=1.15;for(let k=0;k<10;k++){const a=k*Math.PI/5;ctx.beginPath();ctx.moveTo(wx+Math.cos(a)*2,-12+Math.sin(a)*2);ctx.lineTo(wx+Math.cos(a)*7.5,-12+Math.sin(a)*7.5);ctx.stroke();}
+  ctx.fillStyle='#4b5957';ctx.beginPath();ctx.arc(wx,-12,2.4,0,Math.PI*2);ctx.fill();
  }
- // Lower body and front/rear bumpers.
- const body=ctx.createLinearGradient(x,y-33*scale,x,y+3*scale);body.addColorStop(0,'#f6b19b');body.addColorStop(.2,'#df684f');body.addColorStop(.62,'#bd493b');body.addColorStop(1,'#74342f');
- ctx.fillStyle=body;ctx.strokeStyle='#673b35';ctx.lineWidth=1.35*scale;ctx.beginPath();ctx.moveTo(x-49*scale,y-9*scale);ctx.lineTo(x-44*scale,y-19*scale);ctx.quadraticCurveTo(x-39*scale,y-25*scale,x-27*scale,y-26*scale);ctx.lineTo(x-16*scale,y-27*scale);ctx.quadraticCurveTo(x-9*scale,y-34*scale,x+8*scale,y-34*scale);ctx.quadraticCurveTo(x+25*scale,y-33*scale,x+34*scale,y-23*scale);ctx.lineTo(x+43*scale,y-17*scale);ctx.lineTo(x+49*scale,y-8*scale);ctx.lineTo(x+47*scale,y+1*scale);ctx.lineTo(x-47*scale,y+1*scale);ctx.closePath();ctx.fill();ctx.stroke();
- // Roof glass and pillars.
- ctx.fillStyle='#a9c5ca';ctx.strokeStyle='#53696c';ctx.lineWidth=1.1*scale;ctx.beginPath();ctx.moveTo(x-25*scale,y-25*scale);ctx.lineTo(x-14*scale,y-32*scale);ctx.quadraticCurveTo(x-9*scale,y-34*scale,x+7*scale,y-32*scale);ctx.lineTo(x+13*scale,y-24*scale);ctx.lineTo(x+2*scale,y-13*scale);ctx.lineTo(x-34*scale,y-13*scale);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(x+16*scale,y-31*scale);ctx.quadraticCurveTo(x+24*scale,y-28*scale,x+31*scale,y-20*scale);ctx.lineTo(x+37*scale,y-13*scale);ctx.lineTo(x+6*scale,y-13*scale);ctx.lineTo(x+13*scale,y-24*scale);ctx.closePath();ctx.fill();ctx.stroke();
- // Door seam, handle, mirror and sill.
- ctx.strokeStyle='rgba(78,43,39,.7)';ctx.lineWidth=.9*scale;ctx.beginPath();ctx.moveTo(x+4*scale,y-12*scale);ctx.lineTo(x+4*scale,y-1*scale);ctx.moveTo(x-19*scale,y-12*scale);ctx.lineTo(x-19*scale,y-2*scale);ctx.stroke();
- ctx.fillStyle='#f2b8a5';ctx.fillRect(x-9*scale,y-10*scale,7*scale,1.4*scale);
- ctx.fillStyle='#29383a';ctx.beginPath();ctx.ellipse(x-30*scale,y-27*scale,4*scale,2*scale,-.25,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#f8e6bd';ctx.beginPath();ctx.ellipse(x+45*scale,y-10*scale,3.2*scale,2.2*scale,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#b84b42';ctx.fillRect(x-48*scale,y-8*scale,3*scale,5*scale);
- ctx.fillStyle='#343d3a';ctx.fillRect(x-37*scale,y+1*scale,72*scale,2*scale);
- // Reflections make the body read as painted metal rather than a flat icon.
- ctx.strokeStyle='rgba(255,230,218,.48)';ctx.lineWidth=1.1*scale;ctx.beginPath();ctx.moveTo(x-40*scale,y-17*scale);ctx.quadraticCurveTo(x-8*scale,y-23*scale,x+27*scale,y-18*scale);ctx.stroke();
+ // Lower sill and sculpted body shell.
+ const paint=ctx.createLinearGradient(0,-53,0,-7);paint.addColorStop(0,'#f3a18a');paint.addColorStop(.18,'#d96a52');paint.addColorStop(.56,'#b74739');paint.addColorStop(.84,'#8e3b34');paint.addColorStop(1,'#542d2b');
+ ctx.fillStyle=paint;ctx.strokeStyle='#5e3531';ctx.lineWidth=1.7;ctx.beginPath();
+ ctx.moveTo(-64,-17);ctx.quadraticCurveTo(-62,-27,-51,-29);ctx.lineTo(-38,-31);ctx.quadraticCurveTo(-29,-49,-10,-52);ctx.lineTo(19,-52);ctx.quadraticCurveTo(35,-50,45,-34);ctx.lineTo(57,-29);ctx.quadraticCurveTo(64,-26,66,-17);ctx.lineTo(63,-8);ctx.quadraticCurveTo(60,-5,50,-6);ctx.lineTo(-52,-6);ctx.quadraticCurveTo(-63,-6,-65,-11);ctx.closePath();ctx.fill();ctx.stroke();
+ // Roof, windshield and rear glass; the dark seals define the glazing.
+ ctx.fillStyle='#243b43';ctx.strokeStyle='#34494c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-36,-32);ctx.quadraticCurveTo(-27,-47,-10,-48);ctx.lineTo(17,-48);ctx.quadraticCurveTo(31,-46,40,-32);ctx.lineTo(42,-29);ctx.lineTo(-39,-29);ctx.closePath();ctx.fill();ctx.stroke();
+ const glass=ctx.createLinearGradient(0,-48,0,-29);glass.addColorStop(0,'#c7e0e2');glass.addColorStop(.5,'#87aeb7');glass.addColorStop(1,'#456873');
+ ctx.fillStyle=glass;ctx.beginPath();ctx.moveTo(-31,-33);ctx.quadraticCurveTo(-24,-45,-10,-46);ctx.lineTo(1,-46);ctx.lineTo(1,-31);ctx.lineTo(-35,-31);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(5,-46);ctx.lineTo(17,-46);ctx.quadraticCurveTo(29,-44,36,-33);ctx.lineTo(38,-31);ctx.lineTo(5,-31);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(235,249,247,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-25,-43);ctx.quadraticCurveTo(-12,-47,0,-46);ctx.stroke();
+ // Pillars, door outlines, handles, mirrors and bumpers.
+ ctx.strokeStyle='#6b3933';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(2,-47);ctx.lineTo(2,-9);ctx.moveTo(-39,-30);ctx.lineTo(-34,-8);ctx.moveTo(39,-30);ctx.lineTo(44,-8);ctx.stroke();
+ ctx.strokeStyle='rgba(255,215,198,.65)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(9,-9);ctx.lineTo(9,-25);ctx.quadraticCurveTo(24,-28,39,-25);ctx.stroke();
+ ctx.fillStyle='#f0b5a2';ctx.beginPath();ctx.roundRect(15,-26,8,2,1);ctx.fill();
+ ctx.fillStyle='#25383b';ctx.beginPath();ctx.ellipse(-39,-34,5,2.5,-.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#f9edca';ctx.beginPath();ctx.moveTo(57,-24);ctx.quadraticCurveTo(64,-23,64,-18);ctx.lineTo(57,-17);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#a93f37';ctx.fillRect(-63,-22,4,7);ctx.fillStyle='#4c5753';ctx.fillRect(-55,-7,105,2);
+ // Subtle metallic highlights and front grille.
+ ctx.strokeStyle='rgba(255,230,218,.58)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-53,-25);ctx.quadraticCurveTo(-20,-34,23,-29);ctx.stroke();
+ ctx.fillStyle='#343d3a';ctx.beginPath();ctx.roundRect(59,-17,5,5,1);ctx.fill();
+ ctx.strokeStyle='#d9b8a7';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(59,-10);ctx.lineTo(63,-10);ctx.stroke();
  ctx.restore();
 }
 function kinBoat(x,y,scale=1){
@@ -218,17 +226,58 @@ function drawMotion(w,h){
 }
 function drawCircular(w,h){grid(w,h);const R=values.r,v=values.vc,omega=v/R,T=2*Math.PI/omega,an=v*v/R,cx=w*.51,cy=h*.5,minOrbit=Math.min(w,h)*.23,maxOrbit=Math.min(w,h)*.36,orbit=minOrbit+(R-1)/9*(maxOrbit-minOrbit),phase=elapsed*omega%(2*Math.PI),x=cx+orbit*Math.cos(phase),y=cy+orbit*Math.sin(phase),earthR=Math.min(w,h)*.105;ctx.strokeStyle='#9bb4b5';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(cx,cy,orbit,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);kinEarth(cx,cy,earthR);ctx.strokeStyle='rgba(239,121,93,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();kinSatellite(x,y,.72,phase+Math.PI/2);const tx=-Math.sin(phase),ty=Math.cos(phase);drawArrow(x,y,Math.min(75,18+v*3),0,'#ef795d',tx,ty);drawArrow(x,y,Math.min(70,16+an*2),0,'#e08a32',cx-x,cy-y);text('v',x+tx*42+5,y+ty*42,12,'#ef795d',true);text('aₙ',x+(cx-x)*.24+5,y+(cy-y)*.24,12,'#e08a32',true);text('Спутник движется по круговой орбите',w*.06,28,13);text('v = '+v.toFixed(2)+' м/с',w*.06,54,14,'#899c45',true);text('R = '+R.toFixed(1)+' м',w*.06,78,13);text('ω = '+omega.toFixed(2)+' рад/с · aₙ = '+an.toFixed(2)+' м/с²',w*.06,h*.9,12,'#899c45',true);text('T = '+T.toFixed(2)+' с',w*.06,h*.95,12);addTrailPoint(x,y);}
 function drawProjectile(w,h){
- grid(w,h);const v=values.vp,theta=values.angle*Math.PI/180,h0=values.h0,g=10,vx=v*Math.cos(theta),vy=v*Math.sin(theta),flight=(vy+Math.sqrt(vy*vy+2*g*h0))/g,range=vx*flight,maxY=h0+vy*vy/(2*g),scale=Math.min(w*.7/Math.max(range,1),h*.48/Math.max(maxY,1)),ground=h*.79,startX=w*.13,startY=ground-h0*scale,p=elapsed%(flight+1),t=Math.min(p,flight),px=vx*t,py=Math.max(0,h0+vy*t-.5*g*t*t),drawX=startX+px*scale,drawY=ground-py*scale;
- ctx.fillStyle='#d8dfd8';ctx.fillRect(w*.06,ground,w*.88,h*.09);ctx.fillStyle='#858f87';ctx.fillRect(w*.06,ground,w*.88,5);
- // Launcher carriage and angled barrel.
- ctx.fillStyle='#606f6b';ctx.beginPath();ctx.moveTo(startX-34,ground);ctx.lineTo(startX+24,ground);ctx.lineTo(startX+10,ground-13);ctx.lineTo(startX-24,ground-13);ctx.closePath();ctx.fill();ctx.strokeStyle='#394a48';ctx.lineWidth=2;ctx.stroke();
- ctx.save();ctx.translate(startX,ground-13);ctx.rotate(-theta);
- const barrel=ctx.createLinearGradient(0,-9,0,9);barrel.addColorStop(0,'#c7d0cc');barrel.addColorStop(.45,'#687b78');barrel.addColorStop(1,'#354845');ctx.fillStyle=barrel;ctx.strokeStyle='#344744';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(-7,-8,53,16,4);ctx.fill();ctx.stroke();ctx.fillStyle='#253735';ctx.fillRect(39,-6,5,12);ctx.fillStyle='#9aa9a2';ctx.fillRect(-4,-10,12,20);ctx.restore();
- ctx.strokeStyle='#899c45';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=100;i++){const ti=flight*i/100,xi=startX+vx*ti*scale,yi=ground-(h0+vy*ti-.5*g*ti*ti)*scale;if(i===0)ctx.moveTo(xi,yi);else ctx.lineTo(xi,yi);}ctx.stroke();
- ctx.fillStyle='#899c45';ctx.globalAlpha=.38;for(let i=0;i<=10;i++){const ti=flight*i/10,xi=startX+vx*ti*scale,yi=ground-(h0+vy*ti-.5*g*ti*ti)*scale;ctx.beginPath();ctx.arc(xi,yi,2.5,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
- kinBall(drawX,drawY,12,'#b9c3c6');const vNow=Math.hypot(vx,vy-g*t),dir=Math.atan2(vy-g*t,vx);drawArrow(drawX,drawY,Math.min(85,16+vNow*2.7),2,'#ef795d',Math.cos(dir),-Math.sin(dir));
- ctx.strokeStyle='#899c45';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(startX,ground-13,24,-theta,0);ctx.stroke();text('θ',startX+27,ground-23,11,'#899c45',true);
- text('v₀ = '+v.toFixed(1)+' м/с · θ = '+values.angle+'°',w*.06,26,14,'#899c45',true);text('Текущая скорость: '+vNow.toFixed(2)+' м/с',w*.06,48,13,'#ef795d',true);text('Время полёта: '+flight.toFixed(2)+' с',w*.06,72,13);text('Дальность: '+range.toFixed(2)+' м',w*.06,96,13);text('Максимальная высота: '+maxY.toFixed(2)+' м',w*.06,120,13);text('Без сопротивления воздуха · g = 10 м/с²',w*.06,h*.94,11);addTrailPoint(drawX,drawY);
+ grid(w,h);
+ const v=values.vp,theta=values.angle*Math.PI/180,h0=values.h0,g=10;
+ const vx=v*Math.cos(theta),vy=v*Math.sin(theta);
+ const flight=(vy+Math.sqrt(vy*vy+2*g*h0))/g,range=vx*flight,maxY=h0+vy*vy/(2*g);
+ const scale=Math.min(w*.69/Math.max(range,1),h*.46/Math.max(maxY,1));
+ const ground=h*.79,left=w*.06,right=w*.94;
+ // The muzzle is the physical launch point. The whole trajectory is computed
+ // from this exact coordinate, not from the cannon pivot or the ground.
+ const muzzleX=w*.16,muzzleY=ground-h0*scale;
+ const p=elapsed%(flight+1),t=Math.min(p,flight);
+ const px=vx*t,py=Math.max(0,h0+vy*t-.5*g*t*t);
+ const drawX=muzzleX+px*scale,drawY=muzzleY-vy*t*scale+.5*g*t*t*scale;
+ // Ground plane and measurement baseline.
+ ctx.fillStyle='#dfe5dd';ctx.fillRect(left,ground,right-left,h*.09);
+ ctx.fillStyle='#7e8981';ctx.fillRect(left,ground,right-left,5);
+ ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.setLineDash([12,10]);ctx.beginPath();ctx.moveTo(left,ground+25);ctx.lineTo(right,ground+25);ctx.stroke();ctx.setLineDash([]);
+ // Cannon carriage and pivot mounted below the muzzle, with matching angle.
+ const pivotX=muzzleX-29*Math.cos(theta),pivotY=muzzleY+29*Math.sin(theta);
+ ctx.fillStyle='#4c5d5a';ctx.beginPath();ctx.moveTo(muzzleX-45,ground-4);ctx.lineTo(muzzleX+22,ground-4);ctx.lineTo(muzzleX+13,ground-17);ctx.lineTo(muzzleX-34,ground-17);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#273a39';ctx.fillRect(muzzleX-39,ground-7,59,5);
+ ctx.fillStyle='#89958f';ctx.beginPath();ctx.arc(pivotX,pivotY,9,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#394b48';ctx.lineWidth=2;ctx.stroke();
+ // Barrel extends backwards from the muzzle along the exact launch axis.
+ ctx.save();ctx.translate(muzzleX,muzzleY);ctx.rotate(-theta);
+ const barrel=ctx.createLinearGradient(0,-10,0,10);barrel.addColorStop(0,'#d5ddd7');barrel.addColorStop(.28,'#87958f');barrel.addColorStop(.7,'#4e625d');barrel.addColorStop(1,'#263b38');
+ ctx.fillStyle=barrel;ctx.strokeStyle='#293d39';ctx.lineWidth=1.8;ctx.beginPath();ctx.roundRect(-58,-9,58,18,4);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#263a37';ctx.fillRect(-60,-11,8,22);
+ ctx.fillStyle='#9daaa3';ctx.beginPath();ctx.roundRect(-5,-12,7,24,2);ctx.fill();ctx.strokeStyle='#435650';ctx.stroke();
+ // Dark bore opening is centered exactly on the launch coordinate.
+ ctx.fillStyle='#172522';ctx.beginPath();ctx.ellipse(0,0,2.4,7.2,0,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+ // Trajectory starts at the center of the muzzle and uses the same initial
+ // height and angle as the moving ball.
+ ctx.strokeStyle='#899c45';ctx.lineWidth=2.4;ctx.beginPath();
+ for(let i=0;i<=120;i++){const ti=flight*i/120,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}
+ ctx.stroke();
+ ctx.fillStyle='#899c45';ctx.globalAlpha=.42;
+ for(let i=0;i<=10;i++){const ti=flight*i/10,xx=muzzleX+vx*ti*scale,yy=muzzleY-vy*ti*scale+.5*g*ti*ti*scale;ctx.beginPath();ctx.arc(xx,yy,2.5,0,Math.PI*2);ctx.fill();}
+ ctx.globalAlpha=1;
+ // Render the projectile just outside the muzzle so it visibly emerges from it.
+ const ballR=10;kinBall(drawX,drawY,ballR,'#aebbc0');
+ const vNow=Math.hypot(vx,vy-g*t),dir=Math.atan2(vy-g*t,vx);
+ drawArrow(drawX,drawY,Math.min(85,16+vNow*2.7),2,'#ef795d',Math.cos(dir),-Math.sin(dir));
+ // Angle arc is centered on the cannon pivot and shares its barrel direction.
+ ctx.strokeStyle='#899c45';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pivotX,pivotY,23,-theta,0);ctx.stroke();
+ text('θ',pivotX+25,pivotY-8,11,'#899c45',true);
+ text('v₀ = '+v.toFixed(1)+' м/с · θ = '+values.angle+'°',w*.06,26,14,'#899c45',true);
+ text('Текущая скорость: '+vNow.toFixed(2)+' м/с',w*.06,48,13,'#ef795d',true);
+ text('Время полёта: '+flight.toFixed(2)+' с',w*.06,72,13);
+ text('Дальность: '+range.toFixed(2)+' м',w*.06,96,13);
+ text('Максимальная высота: '+maxY.toFixed(2)+' м',w*.06,120,13);
+ text('Без сопротивления воздуха · g = 10 м/с²',w*.06,h*.94,11);
+ addTrailPoint(drawX,drawY);
 }
 function drawArrow(x,y,length,thickness=2,color='#435142',ux=1,uy=0){const mag=Math.hypot(ux,uy)||1,dx=ux/mag*length,dy=uy/mag*length,head=Math.max(8,Math.min(14,length*.22));ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();const a=Math.atan2(dy,dx);ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-head*Math.cos(a-.5),y+dy-head*Math.sin(a-.5));ctx.lineTo(x+dx-head*Math.cos(a+.5),y+dy-head*Math.sin(a+.5));ctx.closePath();ctx.fill();}
 function drawEnergy(w,h){
