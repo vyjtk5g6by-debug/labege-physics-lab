@@ -563,7 +563,76 @@ function drawMagneticForceBench(w,h){
  t("F = "+F.toExponential(3)+" Н",650,455,15,"#a76c22",true);
  rr(55,500,890,25,6,"#e3e7dc","#b8c0b5",1);t(amp?"F = BIL sin α":"F = |q|vB sin α",78,518,13,"#405044",true);
 }
+function drawInductionBench(w,h){
+ const sx=w/1000,sy=h/560,S=Math.min(sx,sy),X=v=>v*sx,Y=v=>v*sy;
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),X(ww),Y(hh),r*S);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
+ const t=(v,x,y,z=13,c="#465047",b=false)=>text(v,X(x),Y(y),Math.max(9,z*S),c,b);
+ const wire=(pts,color="#303b38",width=6)=>{ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1]));for(let k=1;k<pts.length;k++)ctx.lineTo(X(pts[k][0]),Y(pts[k][1]));ctx.strokeStyle=color;ctx.lineWidth=width*S;ctx.stroke();ctx.restore();};
+ const bg=ctx.createLinearGradient(0,Y(0),0,Y(560));bg.addColorStop(0,"#f8f7ef");bg.addColorStop(1,"#e4e6dc");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#87928a";ctx.lineWidth=1*S;for(let x=28;x<1000;x+=24){ctx.beginPath();ctx.moveTo(X(x),Y(82));ctx.lineTo(X(x),Y(510));ctx.stroke();}for(let y=90;y<510;y+=24){ctx.beginPath();ctx.moveTo(X(20),Y(y));ctx.lineTo(X(980),Y(y));ctx.stroke();}ctx.restore();
+ ctx.save();ctx.shadowColor="rgba(35,45,38,.22)";ctx.shadowBlur=18*S;ctx.shadowOffsetY=7*S;rr(24,18,952,520,18,"#f3f1e7","#aab0a5",1.5);ctx.restore();
+ rr(42,34,916,46,8,"#34413b","#25312c",1);
+ if(active==="indFlux"){
+  const B=values.Bind,A=values.Aind,angle=values.phiAng,theta=angle*Math.PI/180,phi=B*A*1e-4*Math.cos(theta),cx=490,cy=280,rad=120;
+  t("ЛАБОРАТОРНЫЙ СТЕНД · МАГНИТНЫЙ ПОТОК",62,62,18,"#f4f2e8",true);
+  // A tilted conducting loop with a visible surface normal.
+  ctx.save();ctx.translate(X(cx),Y(cy));ctx.rotate(-theta*.65);ctx.strokeStyle="#b86a42";ctx.lineWidth=8*S;ctx.beginPath();ctx.ellipse(0,0,X(rad),Y(75),0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#f0bd88";ctx.lineWidth=2*S;ctx.beginPath();ctx.ellipse(0,-3*S,X(rad-5),Y(70),0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  // Field vectors pierce the loop plane; their strength follows B.
+  const count=Math.max(2,Math.min(9,Math.round(B*4)));ctx.save();ctx.globalAlpha=.3+Math.min(.65,B/2);
+  for(let k=0;k<count;k++){const x=cx-85+k*170/Math.max(1,count-1);wire([[x,cy-140],[x,cy+140]],"#4b8aa0",2);ctx.beginPath();ctx.moveTo(X(x-6),Y(cy+126));ctx.lineTo(X(x),Y(cy+140));ctx.lineTo(X(x+6),Y(cy+126));ctx.strokeStyle="#4b8aa0";ctx.lineWidth=2*S;ctx.stroke();}
+  ctx.restore();
+  const nx=cx+Math.cos(theta)*rad*.8,ny=cy-Math.sin(theta)*rad*.8;ctx.strokeStyle="#d49a35";ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(X(cx),Y(cy));ctx.lineTo(X(nx),Y(ny));ctx.stroke();t("n",nx+8,ny,14,"#a76c22",true);
+  t("B = "+B.toFixed(2)+" Тл",75,155,14,"#405044",true);t("S = "+A+" см²",75,182,14,"#687366");t("θ = "+angle+"°",75,209,14,"#687366");
+  t("Φ = "+phi.toFixed(5)+" Вб",700,205,16,"#9b6330",true);
+  t("Поток максимален при θ = 0° и равен нулю при θ = 90°",250,455,13,"#405044",true);
+  rr(55,488,890,30,7,"#e3e7dc","#b8c0b5",1);t("Φ = B · S · cos θ",78,509,14,"#405044",true);
+ }else if(active==="indFaraday"||active==="indLenz"){
+  const N=values.Nind,zStart=values.zind/100,vSet=values.vind,a=values.aind/100,R=values.Rind,B0=.2,z=Math.max(-.2,Math.min(.2,zStart+vSet*elapsed)),v=(paused||(z===.2&&vSet>0)||(z===-.2&&vSet<0))?0:vSet;
+  const phi0=B0*Math.PI*a*a,den=1+z*z/(a*a),phi=phi0/Math.pow(den,1.5),dPhidz=-3*z*phi0/(a*a*Math.pow(den,2.5)),emf=-N*dPhidz*v,current=emf/R;
+  const cx=530,cy=290,coilRx=34,coilRy=95,turns=Math.max(6,Math.min(32,Math.round(N/6))),magX=cx+(z/.2)*190;
+  t(active==="indLenz"?"ЛАБОРАТОРНЫЙ СТЕНД · ПРАВИЛО ЛЕНЦА":"ЛАБОРАТОРНЫЙ СТЕНД · ЗАКОН ФАРАДЕЯ",62,62,18,"#f4f2e8",true);
+  // Coil wound around a dark laminated core.
+  rr(cx-20,cy-coilRy*.72,40,coilRy*1.44,10,"#65716b","#3e4b45",1.5);
+  for(let k=0;k<turns;k++){const yy=cy-coilRy+2*coilRy*k/Math.max(1,turns-1);ctx.beginPath();ctx.ellipse(X(cx),Y(yy),X(coilRx),Y(9),0,0,Math.PI*2);ctx.strokeStyle="#b86a42";ctx.lineWidth=4*S;ctx.stroke();ctx.beginPath();ctx.ellipse(X(cx-1),Y(yy-1),X(coilRx-2),Y(7),0,0,Math.PI*2);ctx.strokeStyle="#f0bd88";ctx.lineWidth=1.5*S;ctx.stroke();}
+  // Magnet position and polarity follow the signed displacement.
+  rr(magX-58,cy-24,58,48,7,"#668b63","#405d43",1.5);rr(magX,cy-24,58,48,7,"#c64f43","#87372f",1.5);
+  t("S",magX-37,cy+7,20,"#fff",true);t("N",magX+20,cy+7,20,"#fff",true);
+  if(v!==0){wire([[magX+58,cy+42],[magX+58+(v>0?60:-60),cy+42]],"#c64f43",3);t(v>0?"движение →":"движение ←",magX+60,cy+65,12,"#9c4a40",true);}
+  // Galvanometer responds to induced current and reverses with its sign.
+  rr(760,205,130,135,13,"#303a35","#1f2924",2);rr(770,215,110,92,8,"#f2f0e5","#9da59b",1);
+  ctx.beginPath();ctx.arc(X(825),Y(263),X(39),Math.PI,Math.PI*2);ctx.strokeStyle="#65716a";ctx.lineWidth=2*S;ctx.stroke();
+  for(let k=0;k<=8;k++){const ang=Math.PI+Math.PI*k/8;ctx.beginPath();ctx.moveTo(X(825+32*Math.cos(ang)),Y(263+32*Math.sin(ang)));ctx.lineTo(X(825+37*Math.cos(ang)),Y(263+37*Math.sin(ang)));ctx.stroke();}
+  const needle=Math.PI*1.5+Math.max(-.85,Math.min(.85,current*2));ctx.beginPath();ctx.moveTo(X(825),Y(263));ctx.lineTo(X(825+29*Math.cos(needle)),Y(263+29*Math.sin(needle)));ctx.strokeStyle="#bd5748";ctx.lineWidth=3*S;ctx.stroke();
+  t("ГАЛЬВАНОМЕТР",774,329,10,"#f4f2e8",true);
+  const norm=Math.min(1,Math.abs(current)/50);if(Math.abs(current)>1e-10){for(let k=-1;k<=1;k++){const dir=current>0?1:-1;wire([[cx-coilRx-18,cy+k*22],[cx-coilRx-18+dir*(18+42*norm),cy+k*22]],"#d49a35",3);}}
+  t("x = "+(z*100).toFixed(1)+" см · v = "+v.toFixed(2)+" м/с",75,155,13,"#405044",true);
+  t("N = "+N+" · R = "+R+" Ом",75,182,13,"#687366");
+  t("Φ = "+phi.toExponential(3)+" Вб",75,209,13,"#687366");
+  t("ε = "+emf.toExponential(3)+" В",75,236,14,"#9b6330",true);
+  t("Iинд = "+current.toExponential(3)+" А",75,263,14,"#9b6330",true);
+  t(v===0?"Магнит неподвижен — индукционного тока нет":active==="indLenz"?"Индукционный ток противодействует изменению потока":"Быстрее движение — больше ЭДС индукции",250,455,13,"#405044",true);
+  rr(55,488,890,30,7,"#e3e7dc","#b8c0b5",1);t("ε = −N · ΔΦ/Δt",78,509,14,"#405044",true);
+ }else{
+  const U1=values.Utr,N1=values.N1tr,N2=values.N2tr,U2=U1*N2/N1,phase=Math.sin(elapsed*2.5),flux=Math.abs(phase),turns1=Math.max(4,Math.min(18,Math.round(N1/25))),turns2=Math.max(4,Math.min(18,Math.round(N2/25)));
+  t("ЛАБОРАТОРНЫЙ СТЕНД · ТРАНСФОРМАТОР",62,62,18,"#f4f2e8",true);
+  // Laminated iron core and separate primary/secondary windings.
+  ctx.save();ctx.shadowColor="rgba(30,35,30,.2)";ctx.shadowBlur=10*S;rr(335,165,330,245,20,"#5a6760","#36443d",2);ctx.restore();
+  rr(375,205,250,165,14,"#e6e5d9","#89958b",1.5);
+  const drawWinding=(x,turns,label,col)=>{for(let k=0;k<turns;k++){const yy=220+k*135/Math.max(1,turns-1);ctx.beginPath();ctx.ellipse(X(x),Y(yy),X(38),Y(10),0,0,Math.PI*2);ctx.strokeStyle="#79452f";ctx.lineWidth=6*S;ctx.stroke();ctx.beginPath();ctx.ellipse(X(x-1),Y(yy-1),X(36),Y(8),0,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=3*S;ctx.stroke();}};
+  drawWinding(355,turns1,"N₁","#d88a55");drawWinding(645,turns2,"N₂","#6c9eae");
+  // Animated magnetic flux in the core.
+  for(let k=0;k<4;k++){const yy=235+k*35;wire([[405,yy],[595,yy]],"#4b8aa0",2);}
+  rr(90,215,145,120,12,"#303a35","#1f2924",2);rr(101,228,123,45,7,"#e5e9d8","#8d9a8b",1);
+  t("ВХОД",137,246,11,"#526052",true);t("U₁ = "+U1+" В",115,292,15,"#f4f2e8",true);t("N₁ = "+N1,115,316,12,"#d4dfd1");
+  rr(770,215,145,120,12,"#303a35","#1f2924",2);rr(781,228,123,45,7,"#e5e9d8","#8d9a8b",1);
+  t("ВЫХОД",817,246,11,"#526052",true);t("U₂ = "+U2.toFixed(2)+" В",788,292,15,"#f4f2e8",true);t("N₂ = "+N2,805,316,12,"#d4dfd1");
+  const lamp=ctx.createRadialGradient(X(842),Y(380),2,X(842),Y(380),X(45));lamp.addColorStop(0,"rgba(255,235,150,"+(.2+.75*flux)+")");lamp.addColorStop(1,"rgba(240,170,60,0)");ctx.fillStyle=lamp;ctx.beginPath();ctx.arc(X(842),Y(380),X(45),0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(X(842),Y(380),X(16),0,Math.PI*2);ctx.fillStyle="#e9c56d";ctx.fill();ctx.strokeStyle="#a17c3e";ctx.stroke();
+  t("Переменный поток",410,440,13,"#405044",true);
+  rr(55,488,890,30,7,"#e3e7dc","#b8c0b5",1);t("U₂/U₁ = N₂/N₁     ·     U₂ = "+U2.toFixed(2)+" В",78,509,14,"#405044",true);
+ }
+}
 function drawElectricConcept(w,h){
+ if(active==='indFlux'||active==='indFaraday'||active==='indLenz'||active==='indTransformer'){drawInductionBench(w,h);return;}
  if(active==='magAmpere'||active==='magLorentz'){drawMagneticForceBench(w,h);return;}
  if(active==='magWire'||active==='magCoil'){drawMagneticBench(w,h);return;}
  if(active==='electroVoltage'||active==='capacitor'){drawPlateBench(w,h);return;}
