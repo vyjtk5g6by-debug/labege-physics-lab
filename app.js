@@ -1300,6 +1300,7 @@ function setupDynamics3D(){
   for(let x=-3.2;x<=3.2;x+=.4)dynBox(group,x,.16,0,.035,.04,1.0,darkSteel);
   const cart=new THREE.Group();group.add(cart);dynamics3D.cart=cart;
   dynBox(cart,0,.82,0,1.55,.18,.92,steel);dynBox(cart,0,.99,0,1.28,.08,.76,white);
+  if(m==='newton'){dynBox(cart,0,1.28,0,.88,.48,.68,brass);dynBox(cart,0,1.29,.35,.56,.27,.025,dynMat('#d9b477',.68,.27));dynBox(cart,-.62,1.1,0,.16,.12,.16,red);dynBox(cart,.62,1.1,0,.16,.12,.16,red);}
   for(const x of [-.52,.52])for(const z of [-.48,.48]){dynCylinder(cart,x,.55,z,.22,.22,.13,rubber,32,'z');dynCylinder(cart,x,.55,z+.075,.12,.12,.025,steel,24,'z');}
   dynBox(group,3.25,1.05,0,.32,.65,.45,darkSteel);
   dynBox(group,3.25,1.42,0,.42,.12,.52,steel);
@@ -1312,6 +1313,8 @@ function setupDynamics3D(){
   for(let i=0;i<13;i++)dynBox(group,1.78, .35+i*.22,.05,.22,.018,.025,white);
   dynamics3D.body=dynBox(group,0,1.5,.08,.82,.82,.72,brass);
   dynBox(group,0,1.5,.45,.52,.52,.025,dynMat('#e3c18b',.7,.25));
+  const surface=new THREE.Mesh(new THREE.BoxGeometry(3.2,.025,1.6),dynMat('#168db5',.08,.16,true,.82));surface.position.set(0,2.605,0);group.add(surface);dynamics3D.waterSurface=surface;
+  for(let i=0;i<5;i++){const ripple=new THREE.Mesh(new THREE.TorusGeometry(.22+i*.12,.012,6,48),dynMat('#b8edf4',.05,.18,true,.8));ripple.rotation.x=Math.PI/2;ripple.position.set(-1.05+i*.48,2.62,.02);group.add(ripple);}
  }else if(m==='incline'){
   dynBox(group,0,.08,0,6.2,.16,2.2,darkSteel);
   const ramp=new THREE.Group();ramp.position.set(-2.45,.24,0);group.add(ramp);dynamics3D.ramp=ramp;
@@ -1332,9 +1335,9 @@ function renderDynamics3D(){
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();
  const v=values;
  if(active==='spring'&&d.body){const x=Math.max(-.8,Math.min(.8,v.dx*.9));d.body.position.x=1+x;const sig='spring:'+v.dx;if(d.signature!==sig){d.signature=sig;const pts=[],turns=13,steps=234;for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(-1.2+(2.2+x)*t,2+Math.sin(t*turns*Math.PI*2)*.13,Math.cos(t*turns*Math.PI*2)*.13));}const curve=new THREE.CatmullRomCurve3(pts);const old=d.spring;d.group.remove(old);old.geometry.dispose();d.spring=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.035,8,false),d.materials.steel);d.spring.castShadow=true;d.group.add(d.spring);}}
- if((active==='friction'||active==='newton')&&d.cart){const pos=active==='friction'?Math.max(-2.1,Math.min(2.1,frictionPos*.025)):Math.max(-2.1,Math.min(2.1,newtonPos*.025));d.cart.position.x=pos;}
- if(active==='buoyancy'&&d.body){const V=v.vol,rb=v.rbody,rho=v.rho,sub=Math.min(1,rb/rho),size=Math.max(.48,Math.min(1.15,.82*Math.cbrt(V/.008)));d.body.scale.set(size,size,size);d.body.position.y=rb<=rho?2.59-size*sub*.5:.175+size*.5;d.water.scale.y=Math.max(.92,Math.min(1.08,1+(V-.008)*2));}
- if(active==='incline'&&d.ramp&&d.body){const a=v.incl*Math.PI/180;d.ramp.rotation.z=-a;d.body.position.set(2.4,.58,0);}
+ if((active==='friction'||active==='newton')&&d.cart){const pos=active==='friction'?Math.max(-2.1,Math.min(2.1,frictionPos*.025)):Math.max(-2.1,Math.min(2.1,newtonPos*.025));d.cart.position.x=pos;d.cart.position.y=active==='newton'?0:0;}
+ if(active==='buoyancy'&&d.body){const V=v.vol,rb=v.rbody,rho=v.rho,sub=Math.min(1,rb/rho),size=Math.max(.48,Math.min(1.15,.82*Math.cbrt(V/.008)));d.body.scale.set(size,size,size);d.body.position.y=rb<=rho?2.59-size*sub*.5:.175+size*.5;d.water.scale.y=Math.max(.92,Math.min(1.08,1+(V-.008)*2));if(d.waterSurface){d.waterSurface.position.y=2.59;d.waterSurface.scale.y=d.water.scale.y;}}
+ if(active==='incline'&&d.ramp&&d.body){const a=v.incl*Math.PI/180;d.ramp.rotation.z=a;d.body.position.set(2.4,.58,0);d.body.rotation.z=0;}
  d.renderer.render(d.scene,d.camera);
 }
 function drawDynamics(type,w,h){
@@ -1344,7 +1347,7 @@ function drawDynamics(type,w,h){
  if(type==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull,actual=F<=fr?F:fr;const y=h*.64,x=w*.47,scale=Math.min(3.2,w*.23/Math.max(F,fr,1));drawArrow(x,y,F*scale,0,'#d65d50',1,0);drawArrow(x,y+24,actual*scale,0,'#d28b38',-1,0);tx('F тяги = '+F.toFixed(1)+' Н',w*.08,h*.79,13,'#b34c43',true);tx('F трения = '+actual.toFixed(1)+' Н',w*.08,h*.85,13,'#aa762e',true);}
  if(type==='buoyancy'){const V=values.vol,rho=values.rho,rb=values.rbody,sub=Math.min(1,rb/rho),m=rb*V,fa=rho*10*V*sub,P=m*10,x=w*.49,y=h*.5,scale=Math.min(3.5,w*.22/Math.max(fa,P,1));drawArrow(x,y,fa*scale,0,'#e66c58',0,-1);drawArrow(x+18,y,P*scale,0,'#d18b38',0,1);tx('FА = '+fa.toFixed(2)+' Н',w*.08,h*.79,13,'#b94d42',true);tx('P = '+P.toFixed(2)+' Н',w*.08,h*.85,13,'#a8752e',true);}
  if(type==='incline'){const a=values.incl*Math.PI/180,m=values.mi,mg=m*10,N=mg*Math.cos(a),parallel=mg*Math.sin(a),x=w*.51,y=h*.54,scale=Math.min(3,w*.22/Math.max(mg,1));drawArrow(x,y,mg*scale,0,'#d18b38',0,1);drawArrow(x,y,N*scale,0,'#e46d58',-Math.sin(a),-Math.cos(a));drawArrow(x,y,parallel*scale,0,'#9a668e',-Math.cos(a),Math.sin(a));tx('α = '+values.incl+'°',w*.08,h*.79,13,'#718b3e',true);tx('N = '+N.toFixed(1)+' Н · mg sin α = '+parallel.toFixed(1)+' Н',w*.08,h*.85,13,'#4d5b52',true);}
- if(type==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6,m=values.massN,a=net/m,x=w*.5,y=h*.54,scale=Math.min(2.4,w*.16/Math.max(Math.abs(net),1));const fs=[[values.f1,'F₁','#e46d58',1],[values.f2,'F₂','#718b3e',1],[values.f5,'F₅','#4e91a0',1],[values.f3,'F₃','#d18b38',-1],[values.fres,'F₄','#9a668e',-1],[values.f6,'F₆','#65736b',-1]];fs.forEach((f,i)=>{if(f[0]>0)drawArrow(x,y-35+i*14,Math.min(w*.17,f[0]*scale),0,f[2],f[3],0);});tx('ΣFₓ = '+net.toFixed(1)+' Н',w*.08,h*.79,13,'#4d5b52',true);tx('a = '+a.toFixed(2)+' м/с²',w*.08,h*.85,13,'#4d5b52',true);}
+ if(type==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6,m=values.massN,a=net/m,cartOffset=Math.max(-2.1,Math.min(2.1,newtonPos*.025)),x=w*.5+cartOffset*w*.095,y=h*.48,scale=Math.min(2.4,w*.16/Math.max(Math.abs(net),1));const fs=[[values.f1,'F₁','#e46d58',1],[values.f2,'F₂','#718b3e',1],[values.f5,'F₅','#4e91a0',1],[values.f3,'F₃','#d18b38',-1],[values.fres,'F₄','#9a668e',-1],[values.f6,'F₆','#65736b',-1]];fs.forEach((f,i)=>{if(f[0]>0)drawArrow(x,y-42+i*16,Math.min(w*.17,f[0]*scale),0,f[2],f[3],0);});tx('ΣFₓ = '+net.toFixed(1)+' Н',w*.08,h*.79,13,'#4d5b52',true);tx('a = '+a.toFixed(2)+' м/с²',w*.08,h*.85,13,'#4d5b52',true);}
 }
 
 function drawStatics(w,h){grid(w,h);const g=10;
