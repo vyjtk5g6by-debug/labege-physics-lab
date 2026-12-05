@@ -1155,37 +1155,76 @@ function drawConservation(w,h){
  else{drawArrow(x1,y-36,Math.min(80,Math.abs(values.v1)*7),0,'#899c45',Math.sign(values.v1)||1,0);drawArrow(x2,y-36,Math.min(80,Math.abs(values.v2)*7),0,'#ef795d',Math.sign(values.v2)||1,0);text('Начальные импульсы двух тел (без анимации столкновения)',w*.08,88,13,'#899c45',true);}
  text('p до = '+p0.toFixed(2)+' кг·м/с',w*.08,35,14,'#899c45',true);
  text('Eк до = '+k0.toFixed(2)+' Дж · Eк после = '+kf.toFixed(2)+' Дж',w*.08,58,13);
-}function drawDynamics(type,w,h){
+}
+function drawSpringBench(w,h){
+ const sx=w/1000,sy=h/560,S=Math.min(sx,sy),X=v=>v*sx,Y=v=>v*sy;
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),r*S? r*S:0);};
+ const rect=(x,y,ww,hh,fill)=>{ctx.fillStyle=fill;ctx.fillRect(X(x),Y(y),X(ww),Y(hh));};
+ const round=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),Math.max(2,r*S));ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
+ const t=(v,x,y,z=13,c="#465047",b=false)=>text(v,X(x),Y(y),Math.max(9,z*S),c,b);
+ const line=(x1,y1,x2,y2,color,width=2)=>{ctx.beginPath();ctx.moveTo(X(x1),Y(y1));ctx.lineTo(X(x2),Y(y2));ctx.strokeStyle=color;ctx.lineWidth=width*S;ctx.stroke();};
+ const bg=ctx.createLinearGradient(0,Y(0),0,Y(560));bg.addColorStop(0,"#f8f7ef");bg.addColorStop(1,"#e4e6dc");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#87928a";ctx.lineWidth=1*S;for(let x=28;x<1000;x+=24){line(x,82,x,530,"#87928a",.8);}for(let y=90;y<530;y+=24){line(20,y,980,y,"#87928a",.8);}ctx.restore();
+ ctx.save();ctx.shadowColor="rgba(35,45,38,.22)";ctx.shadowBlur=18*S;ctx.shadowOffsetY=7*S;round(24,18,952,520,18,"#f3f1e7","#aab0a5",1.5);ctx.restore();
+ round(42,34,916,46,8,"#34413b","#25312c",1);
+ t("ЛАБОРАТОРНЫЙ СТЕНД · ЗАКОН ГУКА",62,62,18,"#f4f2e8",true);
+ const k=values.k,dx=values.dx,F=-k*dx;
+ const y=300,wallX=205,zeroX=625,travel=Math.max(-115,Math.min(115,dx*185)),blockX=zeroX+travel;
+ // Heavy optical-bench base and calibrated guide rail.
+ ctx.save();ctx.shadowColor="rgba(40,48,42,.22)";ctx.shadowBlur=10*S;ctx.shadowOffsetY=5*S;round(112,430,780,24,5,"#59665f","#39463f",1.5);ctx.restore();
+ const rail=ctx.createLinearGradient(0,Y(430),0,Y(448));rail.addColorStop(0,"#e7e9e3");rail.addColorStop(.35,"#87948c");rail.addColorStop(1,"#4d5a53");round(120,424,764,13,3,rail,"#536158",1);
+ for(let i=0;i<=24;i++){const xx=160+i*28;line(xx,438,xx, i%4===0?461:450,"#7d8981",i%4===0?1.8:1);}
+ // Thick steel upright with a bolted foot and machined clamp.
+ const steel=ctx.createLinearGradient(X(155),0,X(225),0);steel.addColorStop(0,"#46534d");steel.addColorStop(.18,"#d6ddd6");steel.addColorStop(.45,"#8d9991");steel.addColorStop(.72,"#c6cec6");steel.addColorStop(1,"#536159");
+ round(158,174,64,270,7,steel,"#46534d",2);
+ round(146,410,88,22,4,"#68766e","#3f4b44",1.5);
+ for(const bx of [160,220]){ctx.beginPath();ctx.arc(X(bx),Y(420),4*S,0,Math.PI*2);ctx.fillStyle="#dce1dc";ctx.fill();ctx.strokeStyle="#657168";ctx.lineWidth=1*S;ctx.stroke();}
+ // Adjustable clamp jaw and its locking screws.
+ round(205,258,58,82,6,"#65736b","#3e4b44",1.5);
+ round(211,267,20,64,3,"#d2d9d2","#758179",1);
+ for(const yy of [276,322]){ctx.beginPath();ctx.arc(X(236),Y(yy),5*S,0,Math.PI*2);ctx.fillStyle="#d9ded8";ctx.fill();ctx.strokeStyle="#66736a";ctx.lineWidth=1.2*S;ctx.stroke();line(232,yy,240,yy,"#657168",1);}
+ // Fixed spring hook and a dark mounting pin.
+ round(250,289,30,22,4,"#7d8980","#46534d",1.2);
+ ctx.beginPath();ctx.arc(X(278),Y(y),7*S,0,Math.PI*2);ctx.fillStyle="#56635b";ctx.fill();ctx.strokeStyle="#dce1da";ctx.lineWidth=2*S;ctx.stroke();
+ // Spring: a continuous helical steel wire with shaded body and bright specular edge.
+ const startX=282,endX=blockX-42,coilCount=15,amp=20,steps=coilCount*24;
+ ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.beginPath();for(let i=0;i<=steps;i++){const p=i/steps,xx=startX+(endX-startX)*p,yy=y+Math.sin(p*coilCount*Math.PI*2)*amp; if(i===0)ctx.moveTo(X(xx),Y(yy));else ctx.lineTo(X(xx),Y(yy));}
+ const wireGrad=ctx.createLinearGradient(0,Y(y-amp),0,Y(y+amp));wireGrad.addColorStop(0,"#f5f6ef");wireGrad.addColorStop(.22,"#8e9b91");wireGrad.addColorStop(.5,"#47564e");wireGrad.addColorStop(.76,"#d5ddd4");wireGrad.addColorStop(1,"#66746b");
+ ctx.strokeStyle="rgba(35,45,39,.32)";ctx.lineWidth=9*S;ctx.translate(0,4*S);ctx.stroke();ctx.translate(0,-4*S);
+ ctx.strokeStyle=wireGrad;ctx.lineWidth=6*S;ctx.stroke();
+ ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.4*S;ctx.translate(0,-1.4*S);ctx.stroke();ctx.restore();
+ // Moving mass: machined steel block with bevels, inset face and fasteners.
+ const bw=94,bh=112,bx=blockX-bw/2,by=y-bh/2;
+ ctx.save();ctx.shadowColor="rgba(30,40,34,.28)";ctx.shadowBlur=13*S;ctx.shadowOffsetY=7*S;round(bx,by,bw,bh,10,"#738078","#3f4c45",2);ctx.restore();
+ const face=ctx.createLinearGradient(X(bx),Y(by),X(bx+bw),Y(by+bh));face.addColorStop(0,"#dce2dc");face.addColorStop(.22,"#aab5ad");face.addColorStop(.58,"#7e8b82");face.addColorStop(1,"#46544c");round(bx+7,by+7,bw-14,bh-14,7,face,"rgba(255,255,255,.52)",1);
+ round(bx+18,by+17,bw-36,7,3,"rgba(245,248,241,.78)",null);
+ // Mass identification plate.
+ round(bx+20,by+38,bw-40,34,4,"#65736b","#3f4b44",1);
+ t("m",blockX-6,by+60,17,"#f2f3ec",true);
+ for(const [xx,yy] of [[bx+12,by+12],[bx+bw-12,by+12],[bx+12,by+bh-12],[bx+bw-12,by+bh-12]]){ctx.beginPath();ctx.arc(X(xx),Y(yy),3.3*S,0,Math.PI*2);ctx.fillStyle="#e1e6df";ctx.fill();ctx.strokeStyle="#56645b";ctx.lineWidth=1*S;ctx.stroke();}
+ // Position reference and ruler.
+ ctx.save();ctx.setLineDash([7*S,6*S]);line(zeroX,176,zeroX,420,"#89968d",1.5);ctx.restore();
+ t("x = 0",zeroX-16,164,11,"#68766d",true);
+ line(278,470,900,470,"#59665f",3);
+ for(let i=0;i<=20;i++){const xx=278+i*31;line(xx,470,xx, i%5===0?494:482,"#7d8981",i%5===0?2:1);}
+ // Deflection bracket with end stops.
+ line(zeroX,505,blockX,505,"#d18b36",2.5);line(zeroX,497,zeroX,513,"#d18b36",2);line(blockX,497,blockX,513,"#d18b36",2);
+ t("Δx = "+dx.toFixed(2)+" м",(zeroX+blockX)/2-38,531,13,"#a96d28",true);
+ // Force vector points toward equilibrium; magnitude follows Hooke's law.
+ const fl=Math.min(125,Math.abs(F)*2.1),dir=F>=0?1:-1;
+ if(fl>2){const ax=blockX,ay=by+bh+34;line(ax,ay,ax+dir*fl,ay,"#c95149",4);const tip=ax+dir*fl;line(tip,ay,tip-dir*13,ay-8,"#c95149",3);line(tip,ay,tip-dir*13,ay+8,"#c95149",3);t("Fупр",tip+dir*8,ay-10,13,"#a9433d",true);}
+ t("Fупр = "+F.toFixed(1)+" Н",74,126,15,"#9c4a40",true);
+ round(55,488,890,30,7,"#e3e7dc","#b8c0b5",1);t("Fупр = −kx  ·  направление силы — к положению равновесия",78,509,14,"#405044",true);
+}
+
+function drawDynamics(type,w,h){
  grid(w,h);
  const ground=h*.72;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const label=(t,x,y,c='#66716a',size=11)=>text(t,x,y,size,c,true);
  if(type==='spring'){
-  const k=values.k,x=values.dx,F=-k*x,y=h*.49,wall=w*.13;
-  const blockX=clamp(w*.48+x*w*.12,w*.31,w*.72),blockW=58,blockH=56;
-  // Стенд с направляющей и шкалой деформации.
-  labMetal(wall-12,y-84,24,168,4);
-  ctx.strokeStyle='#68766e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(wall+10,y+42);ctx.lineTo(w*.86,y+42);ctx.stroke();
-  ctx.strokeStyle='#aab4ad';ctx.lineWidth=1;
-  for(let i=0;i<=12;i++){const xx=wall+18+i*(w*.7/12);ctx.beginPath();ctx.moveTo(xx,y+43);ctx.lineTo(xx,y+(i%3===0?57:50));ctx.stroke();}
-  // Пружина с фиксированным числом витков и переменной длиной.
-  const sx=wall+12,ex=blockX-blockW/2,coils=12;
-  ctx.strokeStyle='#899c45';ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(sx,y);
-  for(let i=1;i<=coils*2;i++){const xx=sx+(ex-sx)*i/(coils*2);ctx.lineTo(xx,y+(i===coils*2?0:(i%2?1:-1)*Math.min(12,(ex-sx)/(coils*2)*.42)));}
-  ctx.stroke();
-  labMetal(blockX-blockW/2,y-blockH/2,blockW,blockH,6);
-  ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(blockX-blockW/2+7,y-blockH/2+7,blockW-14,4);
-  ctx.strokeStyle='#526159';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(blockX-14,y-10);ctx.lineTo(blockX+14,y-10);ctx.stroke();
-  // Нулевая отметка и деформация.
-  const zeroX=w*.48;ctx.setLineDash([4,4]);ctx.strokeStyle='#879187';ctx.beginPath();ctx.moveTo(zeroX,y-58);ctx.lineTo(zeroX,y+58);ctx.stroke();ctx.setLineDash([]);
-  ctx.strokeStyle='#e08a32';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(zeroX,y+72);ctx.lineTo(blockX,y+72);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(zeroX,y+66);ctx.lineTo(zeroX,y+78);ctx.moveTo(blockX,y+66);ctx.lineTo(blockX,y+78);ctx.stroke();
-  label('x', (zeroX+blockX)/2-3,y+88,'#e08a32',12);
-  const forceScale=Math.min(5,w*.0018),fl=Math.abs(F)*forceScale,dir=F>=0?1:-1;
-  drawArrow(blockX,y+blockH/2+36,fl,0,'#ef795d',dir,0);
-  label('Fупр',(blockX+dir*(fl+7)),y+blockH/2+31,'#ef795d',12);
-  label('НЕДЕФОРМИРОВАННОЕ ПОЛОЖЕНИЕ',zeroX-40,y-74,'#879187',9);
-  label('Fупр = '+F.toFixed(1)+' Н',w*.07,h*.91,'#899c45',12);
+  drawSpringBench(w,h);
  }else if(type==='friction'){
   const m=values.mf,mu=values.mu,F=values.pull,frMax=mu*m*10,moving=frictionVel>.001;
   const friction=moving?frMax:Math.min(F,frMax),net=moving?F-frMax:0,a=moving?net/m:Math.max(0,F-frMax)/m;
