@@ -1336,9 +1336,8 @@ function setupDynamics3D(){
   dynCylinder(group,-2.45,.28,0,.22,.22,.22,brass,32,'z');
   dynamics3D.body=dynBox(ramp,2.4,.58,0,.9,.72,.82,brass);
   dynBox(ramp,2.4,.97,0,.62,.06,.65,white);
- }
-
  }else if(m.startsWith('osc')){
+  dynamics3D.oscBeads=[];dynamics3D.oscParticles=[];
   // Shared precision oscillation rig: brushed aluminium frame, calibrated rail and replaceable apparatus.
   dynBox(group,0,.12,0,6.8,.22,2.2,darkSteel);
   dynBox(group,0,.25,0,6.45,.08,1.85,steel);
