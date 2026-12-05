@@ -1273,7 +1273,7 @@ function setupDynamics3D(){
  const sim=document.querySelector('.sim');if(!sim)return;
  let layer=document.getElementById('dynamics3DCanvas');
  if(!layer){layer=document.createElement('canvas');layer.id='dynamics3DCanvas';layer.setAttribute('aria-hidden','true');sim.insertBefore(layer,canvas);}
- if(!dynamics3D.renderer){dynamics3D.renderer=new THREE.WebGLRenderer({canvas:layer,antialias:true,alpha:true});dynamics3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));dynamics3D.renderer.shadowMap.enabled=true;dynamics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;dynamics3D.renderer.outputEncoding=THREE.sRGBEncoding;dynamics3D.renderer.toneMapping=THREE.ACESFilmicToneMapping;dynamics3D.renderer.toneMappingExposure=1.15;}
+ if(!dynamics3D.renderer){try{dynamics3D.renderer=new THREE.WebGLRenderer({canvas:layer,antialias:true,alpha:true});dynamics3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));dynamics3D.renderer.shadowMap.enabled=true;dynamics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;dynamics3D.renderer.outputEncoding=THREE.sRGBEncoding;dynamics3D.renderer.toneMapping=THREE.ACESFilmicToneMapping;dynamics3D.renderer.toneMappingExposure=1.15;}catch(err){dynamics3D.renderer=null;return;}}
  const scene=new THREE.Scene();scene.background=new THREE.Color('#f5f4ed');scene.fog=new THREE.Fog('#f5f4ed',10,24);
  const camera=new THREE.PerspectiveCamera(34,1,.1,80);camera.position.set(0,5.5,10.8);camera.lookAt(0,1.15,0);
  scene.add(new THREE.HemisphereLight(0xeaf2ff,0x697267,2.1));
