@@ -1,7 +1,7 @@
 (() => {
 const prefersReducedMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);const $=s=>document.querySelector(s), canvas=$('#labCanvas'), ctx=canvas.getContext('2d'), graphCanvas=$('#graphCanvas'), graphCtx=graphCanvas.getContext('2d');
 const catalog={
- spring:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Сила упругости',desc:'Измени жёсткость и деформацию пружины.',params:[{key:'k',label:'Жёсткость k',min:10,max:100,step:1,val:40,unit:'Н/м'},{key:'dx',label:'Деформация x',min:-1,max:1,step:.01,val:.5,unit:'м'}],formula:'Fупр = −kx',explain:'Сила упругости направлена против деформации.'},
+ spring:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Сила упругости',desc:'Измени жёсткость и деформацию пружины.',params:[{key:'k',label:'Жёсткость k',min:10,max:100,step:1,val:40,unit:'Н/м'},{key:'dx',label:'Деформация |x|',min:0,max:1,step:.01,val:.5,unit:'м'}],formula:'Fупр = −kx',explain:'Сила упругости направлена против деформации.'},
  friction:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Сила трения',desc:'Тележка стартует из покоя. Для расчёта трения принято g = 10 м/с².',params:[{key:'mf',label:'Масса m',min:1,max:10,step:.1,val:3,unit:'кг'},{key:'mu',label:'Коэффициент трения μ',min:.05,max:1,step:.01,val:.3,unit:''},{key:'pull',label:'Тяга Fт',min:0,max:60,step:1,val:20,unit:'Н'}],formula:'Fтр,max = μN = μmg · ΣFₓ = Fт − Fтр · a = ΣFₓ/m',explain:'Тележка начинается из покоя. Если тяга не превышает максимальную силу трения покоя, трение уравновешивает тягу и тележка не движется. Когда тяга превышает трение, результирующая сила направлена вправо и тележка ускоряется.'},
  buoyancy:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Сила Архимеда',desc:'Меняй объём и плотности тела и жидкости, сравни выталкивающую силу с весом. Принято g = 10 м/с².',params:[{key:'vol',label:'Объём V',min:.001,max:.02,step:.001,val:.008,unit:'м³'},{key:'rho',label:'Плотность жидкости ρж',min:500,max:1400,step:10,val:1000,unit:'кг/м³'},{key:'rbody',label:'Плотность тела ρт',min:400,max:1800,step:10,val:700,unit:'кг/м³'}],formula:'FА = ρжgVпогр',explain:'Выталкивающая сила равна весу вытесненной жидкости. Принято g = 10 м/с².'},
  incline:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Наклонная плоскость · тяжесть и реакция опоры',desc:'Угол меняет реакцию опоры и компоненту тяжести вдоль наклонной. Принято g = 10 м/с².',params:[{key:'incl',label:'Угол α',min:0,max:60,step:1,val:25,unit:'°'},{key:'mi',label:'Масса m',min:1,max:10,step:.1,val:4,unit:'кг'}],formula:'Fтяж = mg · N = mg cos α',explain:'Сила тяжести направлена вертикально вниз; N = mgcosα, составляющая вдоль плоскости mg sinα.'},
@@ -1347,7 +1347,7 @@ function renderDynamics3D(){
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();
  const v=values;
  if(active==='spring'&&d.spring&&d.mass){
-  const extension=Math.max(0,Math.min(1.0,Number(v.dx)||0));
+  const extension=Math.max(0,Math.min(1.0,Math.abs(Number(v.dx)||0)));
   const stretch=.42+extension*.72;
   const top=3.34,bottom=top-stretch,turns=13,steps=208,pts=[];
   for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(Math.sin(t*turns*Math.PI*2)*.075,top-(top-bottom)*t,Math.cos(t*turns*Math.PI*2)*.075));}
