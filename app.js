@@ -1301,11 +1301,12 @@ function setupDynamics3D(){
   dynamics3D.body=dynBox(group,1,2.02,0,.92,.92,.82,brass);
   dynBox(group,1,2.02,.423,.66,.66,.025,dynMat('#8d6a3e',.7,.32));
   // Carriage rollers and retaining brackets under the test mass.
-  for(const x of [.63,1.37])for(const z of [-.36,.36]){
-   dynCylinder(group,x,1.02,z,.13,.13,.10,rubber,28,'z');
-   dynCylinder(group,x,1.02,z+.06,.065,.065,.025,steel,24,'z');
+  const carriage=new THREE.Group();group.add(carriage);dynamics3D.carriage=carriage;
+  for(const x of [-.37,.37])for(const z of [-.36,.36]){
+   dynCylinder(carriage,x,1.02,z,.13,.13,.10,rubber,28,'z');
+   dynCylinder(carriage,x,1.02,z+.06,.065,.065,.025,steel,24,'z');
   }
-  dynBox(group,1,1.18,0,1.08,.12,.94,steel);
+  dynBox(carriage,0,1.18,0,1.08,.12,.94,steel);
   for(let i=0;i<16;i++){const x=-1.85+i*.25;dynBox(group,x,.25,-.68,.012,.16,.02,floorLine);}
   dynBox(group,2.15,1.8,0,.07,2.7,.12,white);
  }else if(m==='friction'||m==='newton'){
@@ -1348,7 +1349,7 @@ function renderDynamics3D(){
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();
  const v=values;
- if(active==='spring'&&d.body){const x=Math.max(-.8,Math.min(.8,v.dx*.9));d.body.position.x=1+x;d.body.position.y=2;const sig='spring:'+v.dx;if(d.signature!==sig){d.signature=sig;const pts=[],turns=13,steps=234;for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(-1.2+(1.74+x)*t,2+Math.sin(t*turns*Math.PI*2)*.13,Math.cos(t*turns*Math.PI*2)*.13));}const curve=new THREE.CatmullRomCurve3(pts);const old=d.spring;d.group.remove(old);old.geometry.dispose();d.spring=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.035,8,false),d.materials.steel);d.spring.castShadow=true;d.group.add(d.spring);}}
+ if(active==='spring'&&d.body){const x=Math.max(-.8,Math.min(.8,v.dx*.9));d.body.position.x=1+x;d.body.position.y=2.02;if(d.carriage)d.carriage.position.x=x;const sig='spring:'+v.dx;if(d.signature!==sig){d.signature=sig;const pts=[],turns=13,steps=234;for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(-1.02+(1.56+x)*t,2.02+Math.sin(t*turns*Math.PI*2)*.13,Math.cos(t*turns*Math.PI*2)*.13));}const curve=new THREE.CatmullRomCurve3(pts);const old=d.spring;d.group.remove(old);old.geometry.dispose();d.spring=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.035,8,false),d.materials.steel);d.spring.castShadow=true;d.group.add(d.spring);}}
  if((active==='friction'||active==='newton')&&d.cart){const pos=active==='friction'?Math.max(-2.1,Math.min(2.1,frictionPos*.025)):Math.max(-2.1,Math.min(2.1,newtonPos*.025));d.cart.position.x=pos;d.cart.position.y=active==='newton'?0:0;}
  if(active==='buoyancy'&&d.body){const V=v.vol,rb=v.rbody,rho=v.rho,sub=Math.min(1,rb/rho),size=Math.max(.48,Math.min(1.15,.82*Math.cbrt(V/.008)));d.body.scale.set(size,size,size);d.body.position.y=rb<=rho?2.59-size*sub*.5:.175+size*.5;d.water.scale.y=Math.max(.92,Math.min(1.08,1+(V-.008)*2));if(d.waterSurface){d.waterSurface.position.y=2.59;d.waterSurface.scale.y=d.water.scale.y;}}
  if(active==='incline'&&d.ramp&&d.body){const a=v.incl*Math.PI/180;d.ramp.rotation.z=a;d.body.position.set(2.4,.58,0);d.body.rotation.z=0;}
