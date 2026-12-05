@@ -1261,126 +1261,92 @@ function drawDynamicsBackdrop(w,h){
  ctx.restore();
 }
 
-function drawDynamics(type,w,h){
- if(type==='spring'){drawSpringBench(w,h);return;}
- const sx=w/1000,sy=h/560,S=Math.min(sx,sy);
- ctx.save();ctx.scale(sx,sy);
- const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}};
- const ln=(x1,y1,x2,y2,c='#66736b',lw=2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.stroke();};
- const tx=(v,x,y,z=13,c='#465047',b=false)=>text(v,x,y,z,c,b);
- const metal=(x,y,ww,hh,r=5)=>{const g=ctx.createLinearGradient(x,y,x+ww,y+hh);g.addColorStop(0,'#f4f6f1');g.addColorStop(.24,'#c7d0c8');g.addColorStop(.55,'#89968d');g.addColorStop(.82,'#dce2dc');g.addColorStop(1,'#66746b');rr(x,y,ww,hh,r,g,'#536159',1.5);ln(x+r,y+2,x+ww-r,y+2,'rgba(255,255,255,.8)',1.2);};
- const bolt=(x,y,r=4)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#dce2dc';ctx.fill();ctx.strokeStyle='#65736a';ctx.lineWidth=1;ctx.stroke();ln(x-r*.55,y,x+r*.55,y,'#65736a',.8);};
- const wheel=(x,y,r=18)=>{const g=ctx.createRadialGradient(x-r*.25,y-r*.3,1,x,y,r);g.addColorStop(0,'#59645e');g.addColorStop(.55,'#202925');g.addColorStop(1,'#0e1512');ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#0c1310';ctx.lineWidth=2;ctx.stroke();const rim=ctx.createRadialGradient(x-3,y-4,1,x,y,r*.63);rim.addColorStop(0,'#f0f3ed');rim.addColorStop(.45,'#aab5ad');rim.addColorStop(1,'#56645b');ctx.beginPath();ctx.arc(x,y,r*.58,0,Math.PI*2);ctx.fillStyle=rim;ctx.fill();ctx.strokeStyle='#e3e8e1';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(x,y,r*.18,0,Math.PI*2);ctx.fillStyle='#59665e';ctx.fill();};
- const bg=ctx.createLinearGradient(0,0,0,560);bg.addColorStop(0,'#faf9f4');bg.addColorStop(.68,'#f0f1eb');bg.addColorStop(1,'#e1e5dc');ctx.fillStyle=bg;ctx.fillRect(0,0,1000,560);
- ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle='#89948b';ctx.lineWidth=1;for(let x=18;x<1000;x+=25){ln(x,82,x,540,'#89948b',.7);}for(let y=90;y<550;y+=25){ln(0,y,1000,y,'#89948b',.7);}ctx.restore();
- // A soft laboratory floor shadow anchors the apparatus without a decorative frame.
- ctx.fillStyle='rgba(36,47,40,.09)';ctx.beginPath();ctx.ellipse(505,466,390,34,0,0,Math.PI*2);ctx.fill();
- if(type==='friction'){
-  const m=values.mf,mu=values.mu,F=values.pull,frMax=mu*m*10,moving=frictionVel>.001;
-  const friction=moving?frMax:Math.min(F,frMax),net=moving?F-frMax:0,a=moving?net/m:Math.max(0,F-frMax)/m;
-  const x=Math.max(205,Math.min(690,245+frictionPos*4.8)),railY=408;
-  // Precision twin-rail dynamics track, cross braces and scale.
-  metal(92,424,816,18,4);metal(108,412,784,7,2);
-  for(let i=0;i<17;i++){const xx=125+i*47;metal(xx,431,5,12,1);}
-  for(let i=0;i<17;i++){const xx=125+i*47;ln(xx,443,xx, i%4===0?462:451,'#718077',i%4===0?2:1);}
-  // Empty aluminium trolley: chassis, open deck, axles and four visible wheels.
-  ctx.fillStyle='rgba(20,30,25,.18)';ctx.beginPath();ctx.ellipse(x,414,76,12,0,0,Math.PI*2);ctx.fill();
-  wheel(x-43,railY,17);wheel(x+43,railY,17);
-  metal(x-66,railY-37,132,13,3);metal(x-58,railY-49,116,12,2);
-  rr(x-51,railY-47,102,3,1,'rgba(255,255,255,.8)',null);
-  for(const xx of [x-54,x+54]){bolt(xx,railY-42,3);ln(xx,railY-31,xx,railY-22,'#58665d',2);}
-  // Towing eye and an actual inline spring dynamometer at the right.
-  const hookX=x+68,hookY=railY-43;
-  ctx.beginPath();ctx.arc(hookX+5,hookY,6,Math.PI*.5,Math.PI*1.5);ctx.strokeStyle='#526158';ctx.lineWidth=3;ctx.stroke();
-  const dynX=835,dynY=railY-44;
-  ln(hookX+10,hookY,dynX-84,dynY,'#6b7770',2.4);
-  rr(dynX-88,dynY-14,142,28,13,'#6c7770','#35443c',1.5);
-  rr(dynX-82,dynY-10,130,20,9,'#d9dfd8','#69766d',1);
-  const dial=ctx.createLinearGradient(dynX-75,0,dynX+40,0);dial.addColorStop(0,'#f7f8f2');dial.addColorStop(.5,'#cbd4cc');dial.addColorStop(1,'#7f8c83');rr(dynX-74,dynY-7,112,14,6,dial,'#849087',.8);
-  for(let i=0;i<9;i++)ln(dynX-65+i*12,dynY-5,dynX-65+i*12,dynY+(i%2?1:4),'#59675e',.8);
-  const needleX=dynX-65+Math.min(8,F/5)*12;ln(needleX,dynY-8,needleX,dynY+6,'#bd5147',2);
-  metal(dynX+53,dynY-19,13,38,3);bolt(dynX+59,dynY,3);
-  // Force vectors are attached to the cart's centre of mass.
-  const sc= Math.min(4.1,Math.max(1.7,F>0?260/F:3)),fy=railY-84;
-  drawArrow(x,fy,F*sc,0,'#d65d50',1,0);tx('F тяги',x+Math.min(210,F*sc)+8,fy-8,14,'#b34c43',true);
-  drawArrow(x,fy-30,friction*sc,0,'#d28b38',-1,0);tx('F трения',x-Math.min(210,friction*sc)-72,fy-36,13,'#aa762e',true);
-  tx('ЛАБОРАТОРНАЯ ТЕЛЕЖКА · ИЗМЕРЕНИЕ СИЛЫ ТРЕНИЯ',72,112,16,'#56645b',true);
-  tx('Fтр,max = '+frMax.toFixed(1)+' Н',82,500,14,'#718b3e',true);
-  tx(moving?'ТЕЛЕЖКА ДВИЖЕТСЯ':'ПОКОЙ: СИЛА ТРЕНИЯ УРАВНОВЕШИВАЕТ ТЯГУ',82,525,13,moving?'#718b3e':'#68746d',true);
-  tx('ΣFₓ = '+(moving?net:0).toFixed(1)+' Н     a = '+(moving?a:0).toFixed(2)+' м/с²',710,500,13,'#46534b',true);
- }else if(type==='buoyancy'){
-  const V=values.vol,rho=values.rho,rb=values.rbody,m=rb*V,subFrac=Math.min(1,rb/rho),fa=rho*10*V*subFrac,P=m*10,floating=rb<=rho;
-  const cx=500,top=185,bottom=444,left=280,right=720,bodySize=Math.max(48,Math.min(86,60*Math.cbrt(V/.008))),bh=bodySize,bw=bodySize,cy=floating?top+(subFrac-.5)*bh:bottom-bh/2;
-  tx('ОПЫТ ПО ОПРЕДЕЛЕНИЮ ВЫТАЛКИВАЮЩЕЙ СИЛЫ',72,112,16,'#56645b',true);
-  // Thick glass tank with side walls, base, rim highlights and graduated marks.
-  ctx.save();ctx.shadowColor='rgba(40,55,49,.16)';ctx.shadowBlur=15;ctx.shadowOffsetY=8;rr(left,top,right-left,bottom-top,8,'rgba(228,239,237,.22)','#819a98',3);ctx.restore();
-  const water=ctx.createLinearGradient(0,top,0,bottom);water.addColorStop(0,'rgba(172,211,213,.62)');water.addColorStop(.45,'rgba(119,173,181,.54)');water.addColorStop(1,'rgba(73,132,146,.66)');rr(left+5,top+3,right-left-10,bottom-top-8,4,water,null);
-  // Visible depth and light caustics.
-  ctx.save();ctx.globalAlpha=.32;for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(left+18,top+34+j*29);ctx.bezierCurveTo(390,top+22+j*29,610,top+48+j*29,right-18,top+34+j*29);ctx.strokeStyle='#efffff';ctx.lineWidth=2;ctx.stroke();}ctx.restore();
-  metal(left-8,top-12,right-left+16,16,4);metal(left-8,bottom-5,right-left+16,18,4);
-  for(let i=0;i<=10;i++){const yy=top+18+i*22;ln(right+8,yy,right+(i%2?18:27),yy,'#64776f',i%2?1:1.6);if(i%2===0)tx(String(i*5),right+32,yy+4,10,'#64766f');}
-  // A machined brass-and-steel specimen, partly submerged; clipping makes the waterline physically clear.
-  const bx=cx-bw/2,by=cy-bh/2;
-  const specimen=ctx.createLinearGradient(bx,by,bx+bw,by+bh);specimen.addColorStop(0,'#f0d7a2');specimen.addColorStop(.25,'#b88b4e');specimen.addColorStop(.52,'#e8c98d');specimen.addColorStop(1,'#725637');
-  rr(bx,by,bw,bh,5,specimen,'#624f34',2);
-  rr(bx+7,by+7,bw-14,bh-14,3,'rgba(255,255,255,.14)','#f0d9a8',1);
-  for(const [xx,yy] of [[bx+7,by+7],[bx+bw-7,by+7],[bx+7,by+bh-7],[bx+bw-7,by+bh-7]])bolt(xx,yy,2.4);
-  ctx.save();ctx.beginPath();ctx.rect(left+5,top,bw+cx-bw/2-(left+5),bottom-top);ctx.clip();ctx.fillStyle='rgba(91,163,180,.55)';ctx.fillRect(bx,top,bw,bottom-top);ctx.restore();
-  ln(bx,top,bx+bw,top,'rgba(247,255,255,.9)',2);
-  // Force vectors use one shared scale and begin at the specimen.
-  const fs=82/Math.max(fa,P,1);
-  drawArrow(cx-bw*.78,cy,fa*fs,0,'#e66c58',0,-1);tx('FА = '+fa.toFixed(1)+' Н',cx-bw*.78+10,cy-fa*fs-12,13,'#b94d42',true);
-  drawArrow(cx+bw*.78,cy,P*fs,0,'#d18b38',0,1);tx('P = '+P.toFixed(1)+' Н',cx+bw*.78+9,cy+P*fs+18,13,'#a8752e',true);
-  tx('ρ жидкости = '+rho+' кг/м³',82,493,14,'#4e777c',true);tx('ρ тела = '+rb+' кг/м³',82,518,14,'#59665b',true);
-  tx(floating?'УСЛОВИЕ ПЛАВАНИЯ: FА = P':'УСЛОВИЕ ПОГРУЖЕНИЯ: P > FА',690,512,13,floating?'#668c50':'#b77732',true);
- }else if(type==='incline'){
-  const alpha=values.incl*Math.PI/180,m=values.mi,mg=m*10,N=mg*Math.cos(alpha),parallel=mg*Math.sin(alpha);
-  const left=165,base=430,L=650,topX=left+L*Math.cos(alpha),topY=base-L*Math.sin(alpha);
-  tx('НАКЛОННАЯ ПЛОСКОСТЬ · РАЗЛОЖЕНИЕ СИЛ',72,112,16,'#56645b',true);
-  // Solid adjustable aluminium ramp with triangular side frame and pivot hardware.
-  ctx.fillStyle='#cbd3cc';ctx.beginPath();ctx.moveTo(left,base);ctx.lineTo(topX,topY);ctx.lineTo(topX,base);ctx.closePath();ctx.fill();ctx.strokeStyle='#59685f';ctx.lineWidth=2;ctx.stroke();
-  const ramp=ctx.createLinearGradient(left,base-25,topX,topY);ramp.addColorStop(0,'#7d8b82');ramp.addColorStop(.25,'#e2e7e0');ramp.addColorStop(.55,'#aeb9b0');ramp.addColorStop(1,'#68766e');
-  ctx.beginPath();ctx.moveTo(left,base);ctx.lineTo(topX,topY);ctx.lineTo(topX,topY+18);ctx.lineTo(left,base+18);ctx.closePath();ctx.fillStyle=ramp;ctx.fill();ctx.strokeStyle='#536159';ctx.lineWidth=2;ctx.stroke();
-  for(let i=0;i<13;i++){const p=.08+i*.065,xx=left+(topX-left)*p,yy=base+(topY-base)*p;ln(xx,yy+10,xx+9,yy+18,'rgba(255,255,255,.55)',1);}
-  // Adjustable support strut and hinge.
-  const supportX=topX-28,supportY=base-18;ln(supportX,supportY,topX-28,topY+24,'#59665e',12);ln(supportX-8,supportY,supportX-8,topY+24,'#d5ddd6',3);metal(left-24,base+15,78,18,4);bolt(left+12,base+24,5);bolt(left+38,base+24,5);
-  ctx.beginPath();ctx.arc(left,base,12,0,Math.PI*2);ctx.fillStyle='#b9c3ba';ctx.fill();ctx.strokeStyle='#536159';ctx.lineWidth=3;ctx.stroke();bolt(left,base,4);
-  // Block aligned to the ramp surface, with a top face and bevelled side.
-  const dist=L*.49,cx=left+dist*Math.cos(alpha),cy=base-dist*Math.sin(alpha),bw=84,bh=56;
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(-alpha);
-  ctx.fillStyle='rgba(25,35,29,.18)';ctx.beginPath();ctx.ellipse(0,8,bw*.65,12,0,0,Math.PI*2);ctx.fill();
-  const block=ctx.createLinearGradient(-bw/2,-bh/2,bw/2,bh/2);block.addColorStop(0,'#e8eee8');block.addColorStop(.3,'#9eaaa2');block.addColorStop(.72,'#64736a');block.addColorStop(1,'#35433b');
-  rr(-bw/2,-bh/2,bw,bh,7,block,'#3e4c44',2);rr(-bw/2+7,-bh/2+7,bw-14,8,3,'rgba(255,255,255,.5)',null);
-  for(const xx of [-bw/2+9,bw/2-9])for(const yy of [-bh/2+9,bh/2-9])bolt(xx,yy,3);
-  ctx.restore();
-  const unit=76/Math.max(mg,1),mgLen=mg*unit,nLen=N*unit,pLen=parallel*unit;
-  drawArrow(cx,cy,mgLen,0,'#d18b38',0,1);tx('mg',cx+9,cy+mgLen+14,13,'#a8752e',true);
-  drawArrow(cx,cy,nLen,0,'#e46d58',-Math.sin(alpha),-Math.cos(alpha));tx('N',cx-Math.sin(alpha)*(nLen+15)-12,cy-Math.cos(alpha)*(nLen+15)-4,13,'#b94d42',true);
-  drawArrow(cx,cy,pLen,0,'#9a668e',-Math.cos(alpha),Math.sin(alpha));tx('mg sin α',cx-Math.cos(alpha)*(pLen+14)-25,cy+Math.sin(alpha)*(pLen+14)+8,12,'#805577',true);
-  tx('α = '+values.incl+'°',left+32,base-15,14,'#718b3e',true);
-  tx('N = '+N.toFixed(1)+' Н',80,500,14,'#b94d42',true);tx('mg sin α = '+parallel.toFixed(1)+' Н',80,526,14,'#805577',true);
- }else{
-  const F1=values.f1,F2=values.f2,F5=values.f5,F3=values.f3,F4=values.fres,F6=values.f6,m=values.massN,g=10;
-  const net=F1+F2+F5-F3-F4-F6,a=net/m,trackY=422,x=Math.max(235,Math.min(760,500+newtonPos*3.1));
-  tx('ВТОРОЙ ЗАКОН НЬЮТОНА · РАВНОДЕЙСТВУЮЩАЯ СИЛА',72,112,16,'#56645b',true);
-  // Precision optical rail with a low-profile instrument trolley.
-  metal(100,438,800,17,4);metal(118,426,764,7,2);for(let i=0;i<19;i++){const xx=130+i*41;ln(xx,444,xx, i%3===0?462:452,'#738078',1.2);}
-  wheel(x-40,422,15);wheel(x+40,422,15);metal(x-64,383,128,18,4);metal(x-52,369,104,14,3);
-  for(const xx of [x-49,x+49])bolt(xx,377,3);
-  // Sensor mast and a small load cell mounted above the cart.
-  metal(x-9,333,18,35,3);rr(x-29,318,58,18,5,'#59675f','#35433b',1.5);rr(x-23,322,46,10,3,'#dce4dc','#65736a',1);
-  tx('m = '+m+' кг',x-36,305,12,'#4f5c54',true);
-  // Force arrows start at the trolley and are spaced to remain legible.
-  const maxF=Math.max(F1,F2,F5,F3,F4,F6,1),scale=Math.min(5.2,Math.max(2.5,240/maxF));
-  const forces=[[F1,'F₁','#e46d58',1,-76],[F2,'F₂','#718b3e',1,-104],[F5,'F₅','#4e91a0',1,-132],[F3,'F₃','#d18b38',-1,-76],[F4,'F₄','#9a668e',-1,-104],[F6,'F₆','#65736b',-1,-132]];
-  for(const [v,n,c,d,dy] of forces){if(v<=0)continue;const len=Math.min(230,v*scale);drawArrow(x,dy+370,len,0,c,d,0);tx(n,x+d*(len+8)-(d<0?22:0),dy+365,13,c,true);}
-  const vScale=60/Math.max(m*g,1);drawArrow(x,365,m*g*vScale,0,'#d18b38',0,1);tx('mg',x+9,365+m*g*vScale+14,12,'#a8752e',true);
-  drawArrow(x,365,m*g*vScale,0,'#e46d58',0,-1);tx('N',x+9,365-m*g*vScale-8,12,'#b94d42',true);
-  if(Math.abs(net)>.01){const nlen=Math.min(150,Math.abs(net)*3.2);drawArrow(x,222,nlen,0,'#273b34',Math.sign(net),0);tx('ΣFₓ',x+Math.sign(net)*(nlen+8)-(net<0?28:0),216,14,'#273b34',true);}
-  tx('ΣFₓ = '+net.toFixed(1)+' Н',82,500,14,'#4d5b52',true);tx('a = '+a.toFixed(2)+' м/с²',82,526,14,'#4d5b52',true);
+
+let dynamics3D={renderer:null,scene:null,camera:null,group:null,model:null,spring:null,cart:null,body:null,water:null,rope:null,signature:''};
+function dynMat(color,metalness=.35,roughness=.32,transparent=false,opacity=1){return new THREE.MeshStandardMaterial({color,metalness,roughness,transparent,opacity});}
+function dynBox(g,x,y,z,sx,sy,sz,mat,bevel=0){const mesh=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);return mesh;}
+function dynCylinder(g,x,y,z,r1,r2,len,mat,segments=32,axis='y'){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,segments),mat);m.position.set(x,y,z);if(axis==='x')m.rotation.z=Math.PI/2;if(axis==='z')m.rotation.x=Math.PI/2;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
+function dynLine(g,a,b,r,mat){const d=new THREE.Vector3().subVectors(b,a),mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),12),mat);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;g.add(mesh);return mesh;}
+function dynSpring(g,x1,x2,y,z,mat){const pts=[],turns=13,steps=turns*18;for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(x1+(x2-x1)*t,y+Math.sin(t*turns*Math.PI*2)*.13,z+Math.cos(t*turns*Math.PI*2)*.13));}const curve=new THREE.CatmullRomCurve3(pts);const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.035,8,false),mat);mesh.castShadow=true;g.add(mesh);return mesh;}
+function setupDynamics3D(){
+ if(!window.THREE)return;
+ const sim=document.querySelector('.sim');if(!sim)return;
+ let layer=document.getElementById('dynamics3DCanvas');
+ if(!layer){layer=document.createElement('canvas');layer.id='dynamics3DCanvas';layer.setAttribute('aria-hidden','true');sim.insertBefore(layer,canvas);}
+ if(!dynamics3D.renderer){dynamics3D.renderer=new THREE.WebGLRenderer({canvas:layer,antialias:true,alpha:true});dynamics3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));dynamics3D.renderer.shadowMap.enabled=true;dynamics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;dynamics3D.renderer.outputEncoding=THREE.sRGBEncoding;dynamics3D.renderer.toneMapping=THREE.ACESFilmicToneMapping;dynamics3D.renderer.toneMappingExposure=1.15;}
+ const scene=new THREE.Scene();scene.background=new THREE.Color('#f5f4ed');scene.fog=new THREE.Fog('#f5f4ed',10,24);
+ const camera=new THREE.PerspectiveCamera(34,1,.1,80);camera.position.set(0,5.5,10.8);camera.lookAt(0,1.15,0);
+ scene.add(new THREE.HemisphereLight(0xeaf2ff,0x697267,2.1));
+ const key=new THREE.DirectionalLight(0xfff2dc,3.2);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-8;key.shadow.camera.right=8;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;scene.add(key);
+ const fill=new THREE.DirectionalLight(0xc8dfff,1.15);fill.position.set(5,4,-5);scene.add(fill);
+ const floorMat=dynMat('#d9ddd5',.12,.78);const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+ const group=new THREE.Group();scene.add(group);
+ dynamics3D.scene=scene;dynamics3D.camera=camera;dynamics3D.group=group;dynamics3D.model=null;dynamics3D.signature='';
+ const steel=dynMat('#9ba8a1',.88,.23),darkSteel=dynMat('#35423c',.82,.3),rubber=dynMat('#202925',.05,.82),white=dynMat('#e8ece6',.3,.28),red=dynMat('#c95d50',.2,.35),brass=dynMat('#b58a4e',.78,.24),glass=dynMat('#b9e2e8',.08,.1,true,.2),waterMat=dynMat('#4b9eaf',.12,.14,true,.56);
+ const floorLine=dynMat('#aeb6ad',.1,.7);
+ dynamics3D.materials={steel,darkSteel,rubber,white,red,brass,glass,waterMat,floorLine};
+ const m=active;
+ if(m==='spring'){
+  dynBox(group,0,.12,0,6.4,.22,2.3,darkSteel);dynBox(group,-2.35,1.9,0,.16,3.45,.16,steel);dynBox(group,-2.35,3.58,0,2.5,.16,.2,steel);
+  dynBox(group,-1.2,3.43,0,.12,.42,.3,darkSteel);
+  for(let i=0;i<8;i++)dynBox(group,-2.2+i*.28,3.48,.13,.025,.18,.025,brass);
+  dynamics3D.spring=dynSpring(group,-1.2,1.0,2.0,0,steel);
+  dynamics3D.body=dynBox(group,1,1.3,0,.92,1.0,.8,brass);
+  dynBox(group,1,1.3,.42,.64,.68,.025,dynMat('#8d6a3e',.7,.32));
+  for(let i=0;i<16;i++){const x=-1.85+i*.25;dynBox(group,x,.25,-.68,.012,.16,.02,floorLine);}
+  dynBox(group,2.15,1.8,0,.07,2.7,.12,white);
+ }else if(m==='friction'||m==='newton'){
+  for(let z of [-.42,.42]){dynBox(group,0,.36,z,7.2,.12,.13,steel);for(let x=-3.3;x<=3.3;x+=.42)dynBox(group,x,.25,z,.08,.14,.22,darkSteel);}
+  for(let x=-3.2;x<=3.2;x+=.4)dynBox(group,x,.16,0,.035,.04,1.0,darkSteel);
+  const cart=new THREE.Group();group.add(cart);dynamics3D.cart=cart;
+  dynBox(cart,0,.82,0,1.55,.18,.92,steel);dynBox(cart,0,.99,0,1.28,.08,.76,white);
+  for(const x of [-.52,.52])for(const z of [-.48,.48]){dynCylinder(cart,x,.55,z,.22,.22,.13,rubber,32,'z');dynCylinder(cart,x,.55,z+.075,.12,.12,.025,steel,24,'z');}
+  dynBox(group,3.25,1.05,0,.32,.65,.45,darkSteel);
+  dynBox(group,3.25,1.42,0,.42,.12,.52,steel);
+  dynLine(group,new THREE.Vector3(.78,.93,0),new THREE.Vector3(3.05,1.1,0),.035,brass);
+  if(m==='newton'){dynBox(group,-3.3,1.2,0,.22,1.6,.22,steel);dynBox(group,-3.3,2.1,0,.72,.28,.52,darkSteel);}
+ }else if(m==='buoyancy'){
+  dynBox(group,0,.12,0,4.7,.18,2.5,darkSteel);
+  const tank=new THREE.Mesh(new THREE.BoxGeometry(3.4,3.25,1.8),glass);tank.position.set(0,1.8,0);tank.castShadow=false;group.add(tank);
+  const water=new THREE.Mesh(new THREE.BoxGeometry(3.26,2.42,1.66),waterMat);water.position.set(0,1.38,0);group.add(water);dynamics3D.water=water;
+  for(let i=0;i<13;i++)dynBox(group,1.78, .35+i*.22,.05,.22,.018,.025,white);
+  dynamics3D.body=dynBox(group,0,1.5,.08,.82,.82,.72,brass);
+  dynBox(group,0,1.5,.45,.52,.52,.025,dynMat('#e3c18b',.7,.25));
+ }else if(m==='incline'){
+  dynBox(group,0,.08,0,6.2,.16,2.2,darkSteel);
+  const ramp=new THREE.Group();ramp.position.set(-2.45,.24,0);group.add(ramp);dynamics3D.ramp=ramp;
+  dynBox(ramp,2.4,.12,0,4.9,.2,1.55,steel);
+  for(let i=0;i<16;i++)dynBox(ramp,.2+i*.28,.23,.79,.018,.025,.025,white);
+  dynLine(group,new THREE.Vector3(1.7,.2,0),new THREE.Vector3(1.7,1.9,0),.09,darkSteel);
+  dynCylinder(group,-2.45,.28,0,.22,.22,.22,brass,32,'z');
+  dynamics3D.body=dynBox(ramp,2.4,.58,0,.9,.72,.82,brass);
+  dynBox(ramp,2.4,.97,0,.62,.06,.65,white);
  }
- ctx.restore();
+ dynamics3D.model=m;
 }
+function renderDynamics3D(){
+ if(!window.THREE)return;
+ if(!dynamics3D.renderer||dynamics3D.model!==active)setupDynamics3D();
+ const d=dynamics3D;if(!d.renderer||!d.scene)return;
+ const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+ d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();
+ const v=values;
+ if(active==='spring'&&d.body){const x=Math.max(-.8,Math.min(.8,v.dx*.9));d.body.position.x=1+x;d.spring.visible=false;const pts=[],turns=13,steps=234;for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(-1.2+(2.2+x)*t,2+Math.sin(t*turns*Math.PI*2)*.13,Math.cos(t*turns*Math.PI*2)*.13));}const curve=new THREE.CatmullRomCurve3(pts);const old=d.spring;d.group.remove(old);old.geometry.dispose();d.spring=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.035,8,false),d.materials.steel);d.spring.castShadow=true;d.group.add(d.spring);}
+ if((active==='friction'||active==='newton')&&d.cart){const pos=active==='friction'?Math.max(-2.1,Math.min(2.1,frictionPos*.025)):Math.max(-2.1,Math.min(2.1,newtonPos*.025));d.cart.position.x=pos;}
+ if(active==='buoyancy'&&d.body){const V=v.vol,rb=v.rbody,rho=v.rho,sub=Math.min(1,rb/rho),size=Math.max(.48,Math.min(1.15,.82*Math.cbrt(V/.008)));d.body.scale.set(size,size,size);d.body.position.y=1.38+(1-sub)*.62;d.water.scale.y=Math.max(.55,Math.min(1.25,Math.sqrt(V/.008)));}
+ if(active==='incline'&&d.ramp&&d.body){const a=v.incl*Math.PI/180;d.ramp.rotation.z=-a;d.body.position.set(2.4,.58,0);}
+ d.renderer.render(d.scene,d.camera);
+}
+function drawDynamics(type,w,h){
+ ctx.clearRect(0,0,w,h);renderDynamics3D();
+ const tx=(v,x,y,z=13,c='#465047',b=false)=>text(v,x,y,z,c,b);
+ if(type==='spring'){const F=-values.k*values.dx;const len=Math.min(95,Math.abs(F)*1.25);drawArrow(w*.51,h*.43,len,0,'#c95149',Math.sign(F)||1,0);tx('Fупр = '+F.toFixed(1)+' Н',w*.07,h*.24,14,'#a9433d',true);tx('Fупр = −kx',w*.07,h*.29,13,'#465047',true);}
+ if(type==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull,actual=F<=fr?F:fr;const y=h*.64,x=w*.47,scale=Math.min(3.2,w*.23/Math.max(F,fr,1));drawArrow(x,y,F*scale,0,'#d65d50',1,0);drawArrow(x,y+24,actual*scale,0,'#d28b38',-1,0);tx('F тяги = '+F.toFixed(1)+' Н',w*.08,h*.79,13,'#b34c43',true);tx('F трения = '+actual.toFixed(1)+' Н',w*.08,h*.85,13,'#aa762e',true);}
+ if(type==='buoyancy'){const V=values.vol,rho=values.rho,rb=values.rbody,sub=Math.min(1,rb/rho),m=rb*V,fa=rho*10*V*sub,P=m*10,x=w*.49,y=h*.5,scale=Math.min(3.5,w*.22/Math.max(fa,P,1));drawArrow(x,y,fa*scale,0,'#e66c58',0,-1);drawArrow(x+18,y,P*scale,0,'#d18b38',0,1);tx('FА = '+fa.toFixed(2)+' Н',w*.08,h*.79,13,'#b94d42',true);tx('P = '+P.toFixed(2)+' Н',w*.08,h*.85,13,'#a8752e',true);}
+ if(type==='incline'){const a=values.incl*Math.PI/180,m=values.mi,mg=m*10,N=mg*Math.cos(a),parallel=mg*Math.sin(a),x=w*.51,y=h*.54,scale=Math.min(3,w*.22/Math.max(mg,1));drawArrow(x,y,mg*scale,0,'#d18b38',0,1);drawArrow(x,y,N*scale,0,'#e46d58',-Math.sin(a),-Math.cos(a));drawArrow(x,y,parallel*scale,0,'#9a668e',-Math.cos(a),Math.sin(a));tx('α = '+values.incl+'°',w*.08,h*.79,13,'#718b3e',true);tx('N = '+N.toFixed(1)+' Н · mg sin α = '+parallel.toFixed(1)+' Н',w*.08,h*.85,13,'#4d5b52',true);}
+ if(type==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6,m=values.massN,a=net/m,x=w*.5,y=h*.54,scale=Math.min(2.4,w*.16/Math.max(Math.abs(net),1));const fs=[[values.f1,'F₁','#e46d58',1],[values.f2,'F₂','#718b3e',1],[values.f5,'F₅','#4e91a0',1],[values.f3,'F₃','#d18b38',-1],[values.fres,'F₄','#9a668e',-1],[values.f6,'F₆','#65736b',-1]];fs.forEach((f,i)=>{if(f[0]>0)drawArrow(x,y-35+i*14,Math.min(w*.17,f[0]*scale),0,f[2],f[3],0);});tx('ΣFₓ = '+net.toFixed(1)+' Н',w*.08,h*.79,13,'#4d5b52',true);tx('a = '+a.toFixed(2)+' м/с²',w*.08,h*.85,13,'#4d5b52',true);}
+}
+
 function drawStatics(w,h){grid(w,h);const g=10;
  if(active==='staticsForces'){
   const m=values.mS,alpha=values.aS*Math.PI/180,beta=values.bS*Math.PI/180,den=Math.sin(alpha+beta),T1=m*g*Math.cos(beta)/den,T2=m*g*Math.cos(alpha)/den;
