@@ -249,3 +249,11 @@ button,input,select,textarea{font-family:inherit}.param-input-row{display:grid;g
 
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
+
+/* Real-time 3D dynamics apparatus; the 2D layer is reserved for live physics vectors/readouts. */
+.sim{position:relative;isolation:isolate}
+#dynamics3DCanvas{position:absolute;inset:0;width:100%;height:370px;display:block;z-index:0;pointer-events:none}
+#labCanvas{position:relative;z-index:1;background:transparent!important}
+.sim-head,.sim-tools,.buttons,#graphCanvas{position:relative;z-index:2}
+@media(max-width:800px){#dynamics3DCanvas{height:290px}}
+@media(max-width:560px){#dynamics3DCanvas{height:260px}}
