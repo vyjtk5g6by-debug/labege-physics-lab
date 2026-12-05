@@ -1282,17 +1282,30 @@ function setupDynamics3D(){
  const floorMat=dynMat('#d9ddd5',.12,.78);const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
  const group=new THREE.Group();scene.add(group);
  dynamics3D.scene=scene;dynamics3D.camera=camera;dynamics3D.group=group;dynamics3D.model=null;dynamics3D.signature='';
- const steel=dynMat('#9ba8a1',.88,.23),darkSteel=dynMat('#35423c',.82,.3),rubber=dynMat('#202925',.05,.82),white=dynMat('#e8ece6',.3,.28),red=dynMat('#c95d50',.2,.35),brass=dynMat('#b58a4e',.78,.24),glass=dynMat('#b9e2e8',.08,.1,true,.2),waterMat=dynMat('#079bc8',.02,.16,false,1);
+ const steel=dynMat('#9ba8a1',.88,.23),darkSteel=dynMat('#35423c',.82,.3),rubber=dynMat('#202925',.05,.82),white=dynMat('#e8ece6',.3,.28),red=dynMat('#c95d50',.2,.35),brass=dynMat('#b58a4e',.78,.24),glass=new THREE.MeshStandardMaterial({color:'#b9e2e8',metalness:.04,roughness:.16,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide}),waterMat=new THREE.MeshStandardMaterial({color:'#168fc8',metalness:.02,roughness:.22,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide});
  const floorLine=dynMat('#aeb6ad',.1,.7);
  dynamics3D.materials={steel,darkSteel,rubber,white,red,brass,glass,waterMat,floorLine};
  const m=active;
  if(m==='spring'){
-  dynBox(group,0,.12,0,6.4,.22,2.3,darkSteel);dynBox(group,-2.35,1.9,0,.16,3.45,.16,steel);dynBox(group,-2.35,3.58,0,2.5,.16,.2,steel);
-  dynBox(group,-1.2,3.43,0,.12,.42,.3,darkSteel);
-  for(let i=0;i<8;i++)dynBox(group,-2.2+i*.28,3.48,.13,.025,.18,.025,brass);
-  dynamics3D.spring=dynSpring(group,-1.2,.54,2.0,0,steel);
-  dynamics3D.body=dynBox(group,1,2.0,0,.92,.92,.8,brass);
-  dynBox(group,1,2.0,.42,.64,.62,.025,dynMat('#8d6a3e',.7,.32));
+  // Horizontal Hooke-law rig: rigid stand, fixed spring clamp, guide rail and a single moving mass.
+  dynBox(group,0,.12,0,6.4,.22,2.3,darkSteel);
+  dynBox(group,-2.35,1.9,0,.16,3.45,.16,steel);
+  dynBox(group,-1.72,3.58,0,1.42,.16,.22,steel);
+  dynBox(group,-1.12,3.35,0,.16,.48,.34,darkSteel);
+  dynBox(group,-1.12,2.02,0,.18,.34,.34,darkSteel);
+  dynCylinder(group,-1.12,2.02,.20,.12,.12,.08,brass,32,'z');
+  // Twin polished guide rods keep the moving carriage aligned.
+  for(const z of [-.34,.34])dynCylinder(group,.25,.92,z,.035,.035,3.15,steel,20,'x');
+  dynBox(group,.25,.78,0,3.35,.10,.95,darkSteel);
+  dynamics3D.spring=dynSpring(group,-1.02,.54,2.02,0,steel);
+  dynamics3D.body=dynBox(group,1,2.02,0,.92,.92,.82,brass);
+  dynBox(group,1,2.02,.423,.66,.66,.025,dynMat('#8d6a3e',.7,.32));
+  // Carriage rollers and retaining brackets under the test mass.
+  for(const x of [.63,1.37])for(const z of [-.36,.36]){
+   dynCylinder(group,x,1.02,z,.13,.13,.10,rubber,28,'z');
+   dynCylinder(group,x,1.02,z+.06,.065,.065,.025,steel,24,'z');
+  }
+  dynBox(group,1,1.18,0,1.08,.12,.94,steel);
   for(let i=0;i<16;i++){const x=-1.85+i*.25;dynBox(group,x,.25,-.68,.012,.16,.02,floorLine);}
   dynBox(group,2.15,1.8,0,.07,2.7,.12,white);
  }else if(m==='friction'||m==='newton'){
@@ -1300,7 +1313,7 @@ function setupDynamics3D(){
   for(let x=-3.2;x<=3.2;x+=.4)dynBox(group,x,.16,0,.035,.04,1.0,darkSteel);
   const cart=new THREE.Group();group.add(cart);dynamics3D.cart=cart;
   dynBox(cart,0,.82,0,1.55,.18,.92,steel);dynBox(cart,0,.99,0,1.28,.08,.76,white);
-  if(m==='friction'){dynBox(cart,0,1.30,0,.88,.52,.68,brass);dynBox(cart,0,1.31,.35,.58,.29,.025,dynMat('#d9b477',.68,.27));dynBox(cart,-.62,1.08,0,.13,.10,.13,red);dynBox(cart,.62,1.08,0,.13,.10,.13,red);}
+  if(m==='friction'){dynBox(cart,0,1.30,0,.88,.52,.68,brass);dynBox(cart,0,1.31,.35,.58,.29,.025,dynMat('#d9b477',.68,.27));for(let j=0;j<3;j++){dynCylinder(cart,0,1.59+j*.105,0,.25,.25,.085,darkSteel,32,'y');dynCylinder(cart,0,1.59+j*.105,.018,.17,.17,.088,brass,32,'y');}dynCylinder(cart,0,1.80,0,.09,.09,.16,steel,24,'y');dynBox(cart,-.62,1.08,0,.13,.10,.13,red);dynBox(cart,.62,1.08,0,.13,.10,.13,red);}
   if(m==='newton'){dynBox(cart,0,1.28,0,.88,.48,.68,brass);dynBox(cart,0,1.29,.35,.56,.27,.025,dynMat('#d9b477',.68,.27));dynBox(cart,-.62,1.1,0,.16,.12,.16,red);dynBox(cart,.62,1.1,0,.16,.12,.16,red);}
   for(const x of [-.52,.52])for(const z of [-.48,.48]){dynCylinder(cart,x,.55,z,.22,.22,.13,rubber,32,'z');dynCylinder(cart,x,.55,z+.075,.12,.12,.025,steel,24,'z');}
   dynBox(group,3.25,1.05,0,.32,.65,.45,darkSteel);
