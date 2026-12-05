@@ -1282,7 +1282,7 @@ function setupDynamics3D(){
  const floorMat=dynMat('#d9ddd5',.12,.78);const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
  const group=new THREE.Group();scene.add(group);
  dynamics3D.scene=scene;dynamics3D.camera=camera;dynamics3D.group=group;dynamics3D.model=null;dynamics3D.signature='';
- const steel=dynMat('#9ba8a1',.88,.23),darkSteel=dynMat('#35423c',.82,.3),rubber=dynMat('#202925',.05,.82),white=dynMat('#e8ece6',.3,.28),red=dynMat('#c95d50',.2,.35),brass=dynMat('#b58a4e',.78,.24),glass=dynMat('#b9e2e8',.08,.1,true,.2),waterMat=dynMat('#4b9eaf',.12,.14,true,.56);
+ const steel=dynMat('#9ba8a1',.88,.23),darkSteel=dynMat('#35423c',.82,.3),rubber=dynMat('#202925',.05,.82),white=dynMat('#e8ece6',.3,.28),red=dynMat('#c95d50',.2,.35),brass=dynMat('#b58a4e',.78,.24),glass=dynMat('#b9e2e8',.08,.1,true,.2),waterMat=dynMat('#079bc8',.02,.16,false,1);
  const floorLine=dynMat('#aeb6ad',.1,.7);
  dynamics3D.materials={steel,darkSteel,rubber,white,red,brass,glass,waterMat,floorLine};
  const m=active;
@@ -1290,9 +1290,9 @@ function setupDynamics3D(){
   dynBox(group,0,.12,0,6.4,.22,2.3,darkSteel);dynBox(group,-2.35,1.9,0,.16,3.45,.16,steel);dynBox(group,-2.35,3.58,0,2.5,.16,.2,steel);
   dynBox(group,-1.2,3.43,0,.12,.42,.3,darkSteel);
   for(let i=0;i<8;i++)dynBox(group,-2.2+i*.28,3.48,.13,.025,.18,.025,brass);
-  dynamics3D.spring=dynSpring(group,-1.2,1.0,2.0,0,steel);
-  dynamics3D.body=dynBox(group,1,1.3,0,.92,1.0,.8,brass);
-  dynBox(group,1,1.3,.42,.64,.68,.025,dynMat('#8d6a3e',.7,.32));
+  dynamics3D.spring=dynSpring(group,-1.2,.54,2.0,0,steel);
+  dynamics3D.body=dynBox(group,1,2.0,0,.92,.92,.8,brass);
+  dynBox(group,1,2.0,.42,.64,.62,.025,dynMat('#8d6a3e',.7,.32));
   for(let i=0;i<16;i++){const x=-1.85+i*.25;dynBox(group,x,.25,-.68,.012,.16,.02,floorLine);}
   dynBox(group,2.15,1.8,0,.07,2.7,.12,white);
  }else if(m==='friction'||m==='newton'){
@@ -1300,6 +1300,7 @@ function setupDynamics3D(){
   for(let x=-3.2;x<=3.2;x+=.4)dynBox(group,x,.16,0,.035,.04,1.0,darkSteel);
   const cart=new THREE.Group();group.add(cart);dynamics3D.cart=cart;
   dynBox(cart,0,.82,0,1.55,.18,.92,steel);dynBox(cart,0,.99,0,1.28,.08,.76,white);
+  if(m==='friction'){dynBox(cart,0,1.30,0,.88,.52,.68,brass);dynBox(cart,0,1.31,.35,.58,.29,.025,dynMat('#d9b477',.68,.27));dynBox(cart,-.62,1.08,0,.13,.10,.13,red);dynBox(cart,.62,1.08,0,.13,.10,.13,red);}
   if(m==='newton'){dynBox(cart,0,1.28,0,.88,.48,.68,brass);dynBox(cart,0,1.29,.35,.56,.27,.025,dynMat('#d9b477',.68,.27));dynBox(cart,-.62,1.1,0,.16,.12,.16,red);dynBox(cart,.62,1.1,0,.16,.12,.16,red);}
   for(const x of [-.52,.52])for(const z of [-.48,.48]){dynCylinder(cart,x,.55,z,.22,.22,.13,rubber,32,'z');dynCylinder(cart,x,.55,z+.075,.12,.12,.025,steel,24,'z');}
   dynBox(group,3.25,1.05,0,.32,.65,.45,darkSteel);
@@ -1334,7 +1335,7 @@ function renderDynamics3D(){
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();
  const v=values;
- if(active==='spring'&&d.body){const x=Math.max(-.8,Math.min(.8,v.dx*.9));d.body.position.x=1+x;const sig='spring:'+v.dx;if(d.signature!==sig){d.signature=sig;const pts=[],turns=13,steps=234;for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(-1.2+(2.2+x)*t,2+Math.sin(t*turns*Math.PI*2)*.13,Math.cos(t*turns*Math.PI*2)*.13));}const curve=new THREE.CatmullRomCurve3(pts);const old=d.spring;d.group.remove(old);old.geometry.dispose();d.spring=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.035,8,false),d.materials.steel);d.spring.castShadow=true;d.group.add(d.spring);}}
+ if(active==='spring'&&d.body){const x=Math.max(-.8,Math.min(.8,v.dx*.9));d.body.position.x=1+x;d.body.position.y=2;const sig='spring:'+v.dx;if(d.signature!==sig){d.signature=sig;const pts=[],turns=13,steps=234;for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(-1.2+(1.74+x)*t,2+Math.sin(t*turns*Math.PI*2)*.13,Math.cos(t*turns*Math.PI*2)*.13));}const curve=new THREE.CatmullRomCurve3(pts);const old=d.spring;d.group.remove(old);old.geometry.dispose();d.spring=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.035,8,false),d.materials.steel);d.spring.castShadow=true;d.group.add(d.spring);}}
  if((active==='friction'||active==='newton')&&d.cart){const pos=active==='friction'?Math.max(-2.1,Math.min(2.1,frictionPos*.025)):Math.max(-2.1,Math.min(2.1,newtonPos*.025));d.cart.position.x=pos;d.cart.position.y=active==='newton'?0:0;}
  if(active==='buoyancy'&&d.body){const V=v.vol,rb=v.rbody,rho=v.rho,sub=Math.min(1,rb/rho),size=Math.max(.48,Math.min(1.15,.82*Math.cbrt(V/.008)));d.body.scale.set(size,size,size);d.body.position.y=rb<=rho?2.59-size*sub*.5:.175+size*.5;d.water.scale.y=Math.max(.92,Math.min(1.08,1+(V-.008)*2));if(d.waterSurface){d.waterSurface.position.y=2.59;d.waterSurface.scale.y=d.water.scale.y;}}
  if(active==='incline'&&d.ramp&&d.body){const a=v.incl*Math.PI/180;d.ramp.rotation.z=a;d.body.position.set(2.4,.58,0);d.body.rotation.z=0;}
