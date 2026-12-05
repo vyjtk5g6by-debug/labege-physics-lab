@@ -1306,7 +1306,7 @@ function setupDynamics3D(){
   dynCylinder(mass,0,-.45,0,.045,.045,.12,darkSteel,24,'y');
   dynCylinder(mass,0,-.57,0,.10,.10,.045,brass,24,'z');
   for(let i=0;i<5;i++){const label=dynBox(group,-.64,3.34-i*.41,.43,.20,.018,.025,red);}
- }}else if(m==='friction'||m==='newton'){
+ }else if(m==='friction'||m==='newton'){
   for(let z of [-.42,.42]){dynBox(group,0,.36,z,7.2,.12,.13,steel);for(let x=-3.3;x<=3.3;x+=.42)dynBox(group,x,.25,z,.08,.14,.22,darkSteel);}
   for(let x=-3.2;x<=3.2;x+=.4)dynBox(group,x,.16,0,.035,.04,1.0,darkSteel);
   const cart=new THREE.Group();group.add(cart);dynamics3D.cart=cart;
