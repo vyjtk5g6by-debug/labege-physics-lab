@@ -1217,13 +1217,32 @@ function drawSpringBench(w,h){
  round(55,488,890,30,7,"#e3e7dc","#b8c0b5",1);t("Fупр = −kx  ·  направление силы — к положению равновесия",78,509,14,"#405044",true);
 }
 
+
+function drawDynamicsBackdrop(w,h,title){
+ const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#f7f6ef");g.addColorStop(1,"#e3e6dc");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // Subtle engineering-grid background, matching the spring experiment.
+ ctx.save();ctx.globalAlpha=.16;ctx.strokeStyle="#8d9990";ctx.lineWidth=1;
+ for(let x=0;x<w;x+=Math.max(22,w*.034)){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+ for(let y=0;y<h;y+=Math.max(22,h*.043)){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+ ctx.restore();
+ const pad=Math.max(12,w*.025),headH=Math.max(38,h*.082);
+ ctx.save();ctx.shadowColor="rgba(35,45,38,.18)";ctx.shadowBlur=14;ctx.shadowOffsetY=5;ctx.beginPath();ctx.roundRect(pad,pad,w-pad*2,h-pad*2,12);ctx.fillStyle="#f2f1e8";ctx.fill();ctx.strokeStyle="#aab2a7";ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
+ ctx.beginPath();ctx.roundRect(pad+1,pad+1,w-pad*2-2,headH,8);ctx.fillStyle="#34413b";ctx.fill();
+ ctx.fillStyle="#f2f1e8";ctx.font="600 "+Math.max(10,Math.min(15,w*.019))+"px system-ui";ctx.textBaseline="middle";ctx.fillText(title.toLocaleUpperCase("ru"),pad+16,pad+headH/2);
+ // A consistent metal work surface anchors the apparatus.
+ const benchY=h*.82,bench=ctx.createLinearGradient(0,benchY,0,benchY+24);bench.addColorStop(0,"#dce1d9");bench.addColorStop(.28,"#89968d");bench.addColorStop(1,"#536158");
+ ctx.fillStyle=bench;ctx.fillRect(pad+8,benchY,w-(pad+8)*2,Math.max(7,h*.025));
+ ctx.fillStyle="rgba(255,255,255,.55)";ctx.fillRect(pad+8,benchY,w-(pad+8)*2,2);
+}
+
 function drawDynamics(type,w,h){
- grid(w,h);
+ if(type==='spring')drawSpringBench(w,h);
+ else drawDynamicsBackdrop(w,h,({friction:'Исследование силы трения',buoyancy:'Действие выталкивающей силы',incline:'Силы на наклонной плоскости',newton:'Второй закон Ньютона'})[type]||'Лабораторный эксперимент');
  const ground=h*.72;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const label=(t,x,y,c='#66716a',size=11)=>text(t,x,y,size,c,true);
  if(type==='spring'){
-  drawSpringBench(w,h);
+  // The spring scene is rendered by its dedicated laboratory illustration above.
  }else if(type==='friction'){
   const m=values.mf,mu=values.mu,F=values.pull,frMax=mu*m*10,moving=frictionVel>.001;
   const friction=moving?frMax:Math.min(F,frMax),net=moving?F-frMax:0,a=moving?net/m:Math.max(0,F-frMax)/m;
