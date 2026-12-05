@@ -1287,29 +1287,26 @@ function setupDynamics3D(){
  dynamics3D.materials={steel,darkSteel,rubber,white,red,brass,glass,waterMat,floorLine};
  const m=active;
  if(m==='spring'){
-  // Horizontal Hooke-law rig: rigid stand, fixed spring clamp, guide rail and a single moving mass.
-  dynBox(group,0,.12,0,6.4,.22,2.3,darkSteel);
-  dynBox(group,-2.35,1.9,0,.16,3.45,.16,steel);
-  dynBox(group,-1.72,3.58,0,1.42,.16,.22,steel);
-  dynBox(group,-1.12,3.35,0,.16,.48,.34,darkSteel);
-  dynBox(group,-1.12,2.02,0,.18,.34,.34,darkSteel);
-  dynCylinder(group,-1.12,2.02,.20,.12,.12,.08,brass,32,'z');
-  // Twin polished guide rods keep the moving carriage aligned.
-  for(const z of [-.34,.34])dynCylinder(group,.25,.92,z,.035,.035,3.15,steel,20,'x');
-  dynBox(group,.25,.78,0,3.35,.10,.95,darkSteel);
-  dynamics3D.spring=dynSpring(group,-1.02,.54,2.02,0,steel);
-  dynamics3D.body=dynBox(group,1,2.02,0,.92,.92,.82,brass);
-  dynBox(group,1,2.02,.423,.66,.66,.025,dynMat('#8d6a3e',.7,.32));
-  // Carriage rollers and retaining brackets under the test mass.
-  const carriage=new THREE.Group();group.add(carriage);dynamics3D.carriage=carriage;
-  for(const x of [-.37,.37])for(const z of [-.36,.36]){
-   dynCylinder(carriage,x,1.02,z,.13,.13,.10,rubber,28,'z');
-   dynCylinder(carriage,x,1.02,z+.06,.065,.065,.025,steel,24,'z');
-  }
-  dynBox(carriage,0,1.18,0,1.08,.12,.94,steel);
-  for(let i=0;i<16;i++){const x=-1.85+i*.25;dynBox(group,x,.25,-.68,.012,.16,.02,floorLine);}
-  dynBox(group,2.15,1.8,0,.07,2.7,.12,white);
- }else if(m==='friction'||m==='newton'){
+  // Vertical laboratory dynamometer: calibrated housing, visible spring, pointer and hanging load.
+  dynBox(group,0,.12,0,3.8,.22,2.1,darkSteel);
+  dynBox(group,0,3.82,0,1.35,.16,.95,steel);
+  dynBox(group,0,2.30,-.04,1.02,2.75,.10,white);
+  const tube=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,2.5,48,1,true),glass);tube.position.set(0,2.28,.05);tube.castShadow=false;group.add(tube);dynamics3D.tube=tube;
+  dynCylinder(group,0,3.48,0,.16,.16,.18,brass,32,'y');
+  dynCylinder(group,0,1.08,0,.13,.13,.16,brass,32,'y');
+  // Graduated Newton scale on the front of the instrument.
+  for(let i=0;i<=10;i++){const y=3.35-i*.205;dynBox(group,.39,y,.43,i%2===0?.28:.15,.018,.025, i%2===0?darkSteel:steel);}
+  for(let i=0;i<=5;i++){const y=3.34-i*.41;dynBox(group,.62,y,.43,.09,.025,.025,red);}
+  const springPts=[];for(let i=0;i<=180;i++){const t=i/180;springPts.push(new THREE.Vector3(.0,3.34-t*1.12+Math.sin(t*13*Math.PI*2)*.07,Math.cos(t*13*Math.PI*2)*.07));}
+  const springCurve=new THREE.CatmullRomCurve3(springPts);const springMesh=new THREE.Mesh(new THREE.TubeGeometry(springCurve,180,.026,8,false),steel);springMesh.castShadow=true;group.add(springMesh);dynamics3D.spring=springMesh;
+  const pointer=dynBox(group,.18,2.05,.48,.46,.045,.035,red);dynamics3D.pointer=pointer;
+  const mass=new THREE.Group();group.add(mass);dynamics3D.mass=mass;
+  dynCylinder(mass,0,.0,0,.25,.25,.12,brass,40,'y');
+  dynBox(mass,0,-.20,0,.42,.40,.42,brass);
+  dynCylinder(mass,0,-.45,0,.045,.045,.12,darkSteel,24,'y');
+  dynCylinder(mass,0,-.57,0,.10,.10,.045,brass,24,'z');
+  for(let i=0;i<5;i++){const label=dynBox(group,-.64,3.34-i*.41,.43,.20,.018,.025,red);}
+ }}else if(m==='friction'||m==='newton'){
   for(let z of [-.42,.42]){dynBox(group,0,.36,z,7.2,.12,.13,steel);for(let x=-3.3;x<=3.3;x+=.42)dynBox(group,x,.25,z,.08,.14,.22,darkSteel);}
   for(let x=-3.2;x<=3.2;x+=.4)dynBox(group,x,.16,0,.035,.04,1.0,darkSteel);
   const cart=new THREE.Group();group.add(cart);dynamics3D.cart=cart;
@@ -1349,7 +1346,16 @@ function renderDynamics3D(){
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();
  const v=values;
- if(active==='spring'&&d.body){const x=Math.max(-.8,Math.min(.8,v.dx*.9));d.body.position.x=1+x;d.body.position.y=2.02;if(d.carriage)d.carriage.position.x=x;const sig='spring:'+v.dx;if(d.signature!==sig){d.signature=sig;const pts=[],turns=13,steps=234;for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(-1.02+(1.56+x)*t,2.02+Math.sin(t*turns*Math.PI*2)*.13,Math.cos(t*turns*Math.PI*2)*.13));}const curve=new THREE.CatmullRomCurve3(pts);const old=d.spring;d.group.remove(old);old.geometry.dispose();d.spring=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.035,8,false),d.materials.steel);d.spring.castShadow=true;d.group.add(d.spring);}}
+ if(active==='spring'&&d.spring&&d.mass){
+  const extension=Math.max(0,Math.min(1.0,Number(v.dx)||0));
+  const stretch=.42+extension*.72;
+  const top=3.34,bottom=top-stretch,turns=13,steps=208,pts=[];
+  for(let i=0;i<=steps;i++){const t=i/steps;pts.push(new THREE.Vector3(Math.sin(t*turns*Math.PI*2)*.075,top-(top-bottom)*t,Math.cos(t*turns*Math.PI*2)*.075));}
+  const curve=new THREE.CatmullRomCurve3(pts),old=d.spring;
+  d.group.remove(old);old.geometry.dispose();d.spring=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.026,8,false),d.materials.steel);d.spring.castShadow=true;d.group.add(d.spring);
+  d.mass.position.set(0,bottom-.03,.02);
+  if(d.pointer)d.pointer.position.y=(top+bottom)*.5;
+ }
  if((active==='friction'||active==='newton')&&d.cart){const pos=active==='friction'?Math.max(-2.1,Math.min(2.1,frictionPos*.025)):Math.max(-2.1,Math.min(2.1,newtonPos*.025));d.cart.position.x=pos;d.cart.position.y=active==='newton'?0:0;}
  if(active==='buoyancy'&&d.body){const V=v.vol,rb=v.rbody,rho=v.rho,sub=Math.min(1,rb/rho),size=Math.max(.48,Math.min(1.15,.82*Math.cbrt(V/.008)));d.body.scale.set(size,size,size);d.body.position.y=rb<=rho?2.59-size*sub*.5:.175+size*.5;d.water.scale.y=Math.max(.92,Math.min(1.08,1+(V-.008)*2));if(d.waterSurface){d.waterSurface.position.y=2.59;d.waterSurface.scale.y=d.water.scale.y;}}
  if(active==='incline'&&d.ramp&&d.body){const a=v.incl*Math.PI/180;d.ramp.rotation.z=a;d.body.position.set(2.4,.58,0);d.body.rotation.z=0;}
@@ -1358,7 +1364,7 @@ function renderDynamics3D(){
 function drawDynamics(type,w,h){
  ctx.clearRect(0,0,w,h);renderDynamics3D();
  const tx=(v,x,y,z=13,c='#465047',b=false)=>text(v,x,y,z,c,b);
- if(type==='spring'){const F=-values.k*values.dx;const len=Math.min(95,Math.abs(F)*1.25);drawArrow(w*.51,h*.43,len,0,'#c95149',Math.sign(F)||1,0);tx('Fупр = '+F.toFixed(1)+' Н',w*.07,h*.24,14,'#a9433d',true);tx('Fупр = −kx',w*.07,h*.29,13,'#465047',true);}
+ if(type==='spring'){const F=-values.k*values.dx;const len=Math.min(72,Math.abs(F)*.85);drawArrow(w*.69,h*.49,len,0,'#c95149',0,Math.sign(F)||1);tx('Fупр = '+F.toFixed(1)+' Н',w*.07,h*.24,14,'#a9433d',true);tx('Динамометр · шкала в ньютонах',w*.07,h*.29,13,'#465047',true);}
  if(type==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull,actual=F<=fr?F:fr;const y=h*.64,x=w*.47,scale=Math.min(3.2,w*.23/Math.max(F,fr,1));drawArrow(x,y,F*scale,0,'#d65d50',1,0);drawArrow(x,y+24,actual*scale,0,'#d28b38',-1,0);tx('F тяги = '+F.toFixed(1)+' Н',w*.08,h*.79,13,'#b34c43',true);tx('F трения = '+actual.toFixed(1)+' Н',w*.08,h*.85,13,'#aa762e',true);}
  if(type==='buoyancy'){const V=values.vol,rho=values.rho,rb=values.rbody,sub=Math.min(1,rb/rho),m=rb*V,fa=rho*10*V*sub,P=m*10,x=w*.49,y=h*.5,scale=Math.min(3.5,w*.22/Math.max(fa,P,1));drawArrow(x,y,fa*scale,0,'#e66c58',0,-1);drawArrow(x+18,y,P*scale,0,'#d18b38',0,1);tx('FА = '+fa.toFixed(2)+' Н',w*.08,h*.79,13,'#b94d42',true);tx('P = '+P.toFixed(2)+' Н',w*.08,h*.85,13,'#a8752e',true);}
  if(type==='incline'){const a=values.incl*Math.PI/180,m=values.mi,mg=m*10,N=mg*Math.cos(a),parallel=mg*Math.sin(a),x=w*.51,y=h*.54,scale=Math.min(3,w*.22/Math.max(mg,1));drawArrow(x,y,mg*scale,0,'#d18b38',0,1);drawArrow(x,y,N*scale,0,'#e46d58',-Math.sin(a),-Math.cos(a));drawArrow(x,y,parallel*scale,0,'#9a668e',-Math.cos(a),Math.sin(a));tx('α = '+values.incl+'°',w*.08,h*.79,13,'#718b3e',true);tx('N = '+N.toFixed(1)+' Н · mg sin α = '+parallel.toFixed(1)+' Н',w*.08,h*.85,13,'#4d5b52',true);}
