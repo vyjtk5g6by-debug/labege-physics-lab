@@ -1426,7 +1426,10 @@ function drawStatics(w,h){grid(w,h);const g=10;
 }
 
 function renderOsc3D(){
- const waveMode=['oscWave','oscStanding','oscSound'].includes(active);\n const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=waveMode?'hidden':'visible';\n if(waveMode)return;\n if(!window.THREE)return;
+ const waveMode=['oscWave','oscStanding','oscSound'].includes(active);
+ const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=waveMode?'hidden':'visible';
+ if(waveMode)return;
+ if(!window.THREE)return;
  if(!dynamics3D.renderer||dynamics3D.model!==active)setupDynamics3D();
  const d=dynamics3D;if(!d.renderer||!d.scene)return;
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
@@ -1456,9 +1459,33 @@ function drawOsc(w,h){
  else if(active==='oscHarm'){T=v.Th;A=v.Ah;extra='Гармонические колебания · x = A cos(ωt)';}
  else if(active==='oscDamped'){T=v.Td;A=v.Ad*Math.exp(-v.bd*t);extra='Затухающие колебания · A(t) = A₀e⁻ᵝᵗ';}
  else if(active==='oscRes'){T=2*Math.PI/v.wr;A=Math.min(1.5,v.Fr/Math.max(.1,Math.sqrt((4-v.wr*v.wr)**2+(2*v.br*v.wr)**2)));extra='Резонанс · амплитуда зависит от частоты воздействия';}
- else if(active==='oscWave'){T=v.lw/v.vw;A=v.Aw;extra='Бегущая волна · v = λf';}
+ else if(active==='oscWave'){T=v.lw/v.vw;A=v.Aw;extra='Бегущая механическая волна · v = λf';}
  else if(active==='oscStanding'){T=2*v.Ls/(v.ns*v.vst);A=v.As;extra='Стоячая волна · узлы и пучности';}
  else{T=1/v.Fs;A=1;extra='Звуковая волна · продольные колебания частиц среды';}
+ if(['oscWave','oscStanding','oscSound'].includes(active)){
+  const left=w*.09,right=w*.91,mid=h*.47,span=right-left;
+  if(active==='oscWave'){
+   ctx.strokeStyle='#9aa49a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(left,mid);ctx.lineTo(right,mid);ctx.stroke();
+   ctx.strokeStyle='#b94f45';ctx.lineWidth=4;ctx.beginPath();
+   for(let i=0;i<=300;i++){const u=i/300,x=left+u*span,y=mid-A*Math.sin(2*Math.PI*(u*12/v.lw)-2*Math.PI*t/T)*h*.22;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+   text('НАПРАВЛЕНИЕ РАСПРОСТРАНЕНИЯ  →',left,mid+h*.29,12,'#465047',true);
+  }else if(active==='oscStanding'){
+   ctx.strokeStyle='#9aa49a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(left,mid);ctx.lineTo(right,mid);ctx.stroke();
+   ctx.strokeStyle='#b94f45';ctx.lineWidth=4;ctx.beginPath();
+   for(let i=0;i<=300;i++){const u=i/300,x=left+u*span,y=mid-A*Math.sin(v.ns*Math.PI*u)*Math.cos(2*Math.PI*t/T)*h*.22;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+   for(let n=0;n<=v.ns;n++){const x=left+span*n/v.ns;ctx.fillStyle='#35423c';ctx.beginPath();ctx.arc(x,mid,4,0,Math.PI*2);ctx.fill();}
+   text('УЗЛЫ  •  ПУЧНОСТИ  •  УЗЛЫ',left,mid+h*.29,12,'#465047',true);
+  }else{
+   const spacing=span/80,shift=9,phaseRate=2*Math.PI*2*t;
+   ctx.strokeStyle='#9aa49a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,mid);ctx.lineTo(right,mid);ctx.stroke();
+   for(let i=0;i<=80;i++){const x=left+i*spacing,phase=2*Math.PI*(i*spacing/w*12)/(v.Vs/v.Fs)-phaseRate;ctx.beginPath();ctx.arc(x+shift*Math.sin(phase),mid,3.8,0,Math.PI*2);ctx.fillStyle=Math.cos(phase)>.55?'#b94f45':'#398fba';ctx.fill();}
+   text('СЖАТИЯ  •  РАЗРЕЖЕНИЯ',left,mid+h*.18,12,'#465047',true);
+  }
+  text('t = '+t.toFixed(2)+' с',left,h*.91,12,'#899c45',true);
+  text('T = '+T.toFixed(2)+' с',w*.42,h*.91,12,'#465047',true);
+  text(active==='oscSound'?'λ = '+(v.Vs/v.Fs).toFixed(2)+' м':'A = '+A.toFixed(2)+' м',w*.72,h*.91,12,'#b94f45',true);
+  return;
+ }
  text(extra,Math.max(18,w*.055),h*.91,12,'#465047',true);
  text('t = '+t.toFixed(2)+' с',Math.max(18,w*.055),h*.96,11,'#899c45',true);
  text('T = '+T.toFixed(2)+' с',w*.42,h*.96,11,'#465047',true);
