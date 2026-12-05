@@ -1426,7 +1426,7 @@ function drawStatics(w,h){grid(w,h);const g=10;
 }
 
 function renderOsc3D(){
- if(!window.THREE)return;
+ const waveMode=['oscWave','oscStanding','oscSound'].includes(active);\n const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=waveMode?'hidden':'visible';\n if(waveMode)return;\n if(!window.THREE)return;
  if(!dynamics3D.renderer||dynamics3D.model!==active)setupDynamics3D();
  const d=dynamics3D;if(!d.renderer||!d.scene)return;
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
