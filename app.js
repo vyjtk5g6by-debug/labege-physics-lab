@@ -1218,6 +1218,38 @@ function drawSpringBench(w,h){
 }
 
 
+
+function drawFrictionTrolley(cx,railY,scale=1){
+ const s=scale,top=railY-31*s,bw=76*s,bh=13*s;
+ ctx.save();
+ // Ground-contact shadow.
+ ctx.fillStyle="rgba(28,38,33,.19)";ctx.beginPath();ctx.ellipse(cx,railY+2*s,52*s,7*s,0,0,Math.PI*2);ctx.fill();
+ // Four wheels in side elevation, with rubber tyres, metal hubs and axle.
+ for(const dx of [-27,27]){
+  const cy=railY-9*s,r=9*s;
+  const tire=ctx.createRadialGradient(cx+dx-2*s,cy-3*s,1*s,cx+dx,cy,r);
+  tire.addColorStop(0,"#707b75");tire.addColorStop(.38,"#27312d");tire.addColorStop(1,"#111916");
+  ctx.fillStyle=tire;ctx.beginPath();ctx.arc(cx+dx,cy,r,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#b8c2bb";ctx.lineWidth=1.7*s;ctx.beginPath();ctx.arc(cx+dx,cy,r*.62,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle="#87948b";ctx.beginPath();ctx.arc(cx+dx,cy,2.4*s,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#e1e6df";ctx.lineWidth=.8*s;for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(cx+dx+Math.cos(a)*3*s,cy+Math.sin(a)*3*s);ctx.lineTo(cx+dx+Math.cos(a)*6*s,cy+Math.sin(a)*6*s);ctx.stroke();}
+ }
+ // Axle and machined chassis.
+ const axle=ctx.createLinearGradient(0,railY-20*s,0,railY-7*s);axle.addColorStop(0,"#dbe1db");axle.addColorStop(.5,"#59675f");axle.addColorStop(1,"#303c35");
+ ctx.fillStyle=axle;ctx.fillRect(cx-34*s,railY-20*s,68*s,5*s);
+ const deck=ctx.createLinearGradient(0,top,0,top+bh);deck.addColorStop(0,"#f0f3ed");deck.addColorStop(.22,"#aeb9b0");deck.addColorStop(.55,"#78877d");deck.addColorStop(1,"#46544c");
+ ctx.beginPath();ctx.roundRect(cx-bw/2,top,bw,bh,3*s);ctx.fillStyle=deck;ctx.fill();ctx.strokeStyle="#39473f";ctx.lineWidth=1.4*s;ctx.stroke();
+ ctx.fillStyle="rgba(255,255,255,.72)";ctx.fillRect(cx-bw/2+5*s,top+2*s,bw-10*s,1.4*s);
+ // End plates, bolts and a central towing eye — no unexplained object on the deck.
+ for(const dx of [-bw/2+6*s,bw/2-6*s]){
+  ctx.beginPath();ctx.arc(cx+dx,top+bh/2,2*s,0,Math.PI*2);ctx.fillStyle="#e4e9e3";ctx.fill();ctx.strokeStyle="#56645b";ctx.lineWidth=.7*s;ctx.stroke();
+ }
+ const hookX=cx+bw/2+4*s,hookY=top+bh/2;
+ ctx.strokeStyle="#53635a";ctx.lineWidth=2.2*s;ctx.beginPath();ctx.moveTo(hookX-3*s,hookY);ctx.lineTo(hookX+5*s,hookY);ctx.stroke();
+ ctx.restore();
+ return {top,hookX,hookY};
+}
+
 function drawDynamicsBackdrop(w,h){
  // Clean open canvas: no decorative header, no fake metal frame, no extra bench.
  // The apparatus itself remains the visual focus; the experiment readouts sit above it.
@@ -1240,18 +1272,20 @@ function drawDynamics(type,w,h){
  }else if(type==='friction'){
   const m=values.mf,mu=values.mu,F=values.pull,frMax=mu*m*10,moving=frictionVel>.001;
   const friction=moving?frMax:Math.min(F,frMax),net=moving?F-frMax:0,a=moving?net/m:Math.max(0,F-frMax)/m;
-  const trackY=ground+25,cartScale=.76+Math.sqrt(m/10)*.38;
+  const trackY=ground+25,cartScale=.82+Math.sqrt(m/10)*.22;
   const x=clamp(w*.18+frictionPos*w*.0065,w*.16,w*.78);
   labTrack(w*.08,w*.92,trackY);
-  // Неподвижная опорная шкала и движущаяся тележка.
-  for(let i=0;i<=10;i++){const xx=w*.1+i*w*.08;ctx.strokeStyle='#aab3ac';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,trackY+13);ctx.lineTo(xx,trackY+(i%2?20:25));ctx.stroke();}
-  labCart(x,trackY+2,cartScale,'#899c45',true);
-  const scale=Math.min(4.2,w*.006),pullLen=F*scale,frLen=friction*scale,originY=ground-60;
-  drawArrow(x,originY,pullLen,0,'#ef795d',1,0);label('Fт',x+pullLen+7,originY-5,'#ef795d',12);
-  drawArrow(x,originY-22,frLen,0,'#e08a32',-1,0);label('Fтр',x-frLen-29,originY-27,'#e08a32',12);
-  label(moving?'ТЕЛЕЖКА ДВИЖЕТСЯ':'ТЕЛЕЖКА В ПОКОЕ',w*.07,h*.91,moving?'#899c45':'#68716a',11);
-  label('Fтр,max = '+frMax.toFixed(1)+' Н',w*.07,ground-110,'#899c45',12);
-  label('ΣFₓ = '+(moving?net:0).toFixed(1)+' Н · a = '+(moving?a:0).toFixed(2)+' м/с²',w*.07,ground-87,'#66716a',11);
+  for(let i=0;i<=20;i++){const xx=w*.08+i*w*.84/20;ctx.strokeStyle="#aab3ac";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,trackY+13);ctx.lineTo(xx,trackY+(i%5===0?25:18));ctx.stroke();}
+  const trolley=drawFrictionTrolley(x,trackY+3,cartScale);
+  // Pulling cord is physically attached to the trolley's towing eye.
+  const cordEnd=x+Math.min(w*.2,Math.max(34,F*2.4));
+  ctx.strokeStyle="#59665f";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(trolley.hookX,trolley.hookY);ctx.lineTo(cordEnd,trolley.hookY);ctx.stroke();
+  const scale=Math.min(3.2,w*.0048),pullLen=F*scale,frLen=friction*scale,originY=trolley.top-27;
+  drawArrow(x,originY,pullLen,0,"#d76550",1,0);label("Fт",x+pullLen+7,originY-5,"#d76550",12);
+  drawArrow(x,originY-22,frLen,0,"#d18b36",-1,0);label("Fтр",x-frLen-29,originY-27,"#b77a2c",12);
+  label(moving?"ТЕЛЕЖКА ДВИЖЕТСЯ":"ТЕЛЕЖКА В ПОКОЕ",w*.07,h*.91,moving?"#718b3e":"#68716a",11);
+  label("Fтр,max = "+frMax.toFixed(1)+" Н",w*.07,ground-110,"#718b3e",12);
+  label("ΣFₓ = "+(moving?net:0).toFixed(1)+" Н · a = "+(moving?a:0).toFixed(2)+" м/с²",w*.07,ground-87,"#66716a",11);
  }else if(type==='buoyancy'){
   const V=values.vol,rho=values.rho,rb=values.rbody,m=rb*V;
   const subFrac=Math.min(1,rb/rho),Vsub=V*subFrac,fa=rho*10*Vsub,P=m*10;
