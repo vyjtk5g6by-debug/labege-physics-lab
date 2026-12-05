@@ -1262,84 +1262,124 @@ function drawDynamicsBackdrop(w,h){
 }
 
 function drawDynamics(type,w,h){
- if(type==='spring')drawSpringBench(w,h);
- else drawDynamicsBackdrop(w,h);
- const ground=h*.72;
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- const label=(t,x,y,c='#66716a',size=11)=>text(t,x,y,size,c,true);
- if(type==='spring'){
-  // The spring scene is rendered by its dedicated laboratory illustration above.
- }else if(type==='friction'){
+ if(type==='spring'){drawSpringBench(w,h);return;}
+ const sx=w/1000,sy=h/560,S=Math.min(sx,sy);
+ ctx.save();ctx.scale(sx,sy);
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}};
+ const ln=(x1,y1,x2,y2,c='#66736b',lw=2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.stroke();};
+ const tx=(v,x,y,z=13,c='#465047',b=false)=>text(v,x,y,z,c,b);
+ const metal=(x,y,ww,hh,r=5)=>{const g=ctx.createLinearGradient(x,y,x+ww,y+hh);g.addColorStop(0,'#f4f6f1');g.addColorStop(.24,'#c7d0c8');g.addColorStop(.55,'#89968d');g.addColorStop(.82,'#dce2dc');g.addColorStop(1,'#66746b');rr(x,y,ww,hh,r,g,'#536159',1.5);ln(x+r,y+2,x+ww-r,y+2,'rgba(255,255,255,.8)',1.2);};
+ const bolt=(x,y,r=4)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#dce2dc';ctx.fill();ctx.strokeStyle='#65736a';ctx.lineWidth=1;ctx.stroke();ln(x-r*.55,y,x+r*.55,y,'#65736a',.8);};
+ const wheel=(x,y,r=18)=>{const g=ctx.createRadialGradient(x-r*.25,y-r*.3,1,x,y,r);g.addColorStop(0,'#59645e');g.addColorStop(.55,'#202925');g.addColorStop(1,'#0e1512');ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#0c1310';ctx.lineWidth=2;ctx.stroke();const rim=ctx.createRadialGradient(x-3,y-4,1,x,y,r*.63);rim.addColorStop(0,'#f0f3ed');rim.addColorStop(.45,'#aab5ad');rim.addColorStop(1,'#56645b');ctx.beginPath();ctx.arc(x,y,r*.58,0,Math.PI*2);ctx.fillStyle=rim;ctx.fill();ctx.strokeStyle='#e3e8e1';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.arc(x,y,r*.18,0,Math.PI*2);ctx.fillStyle='#59665e';ctx.fill();};
+ const bg=ctx.createLinearGradient(0,0,0,560);bg.addColorStop(0,'#faf9f4');bg.addColorStop(.68,'#f0f1eb');bg.addColorStop(1,'#e1e5dc');ctx.fillStyle=bg;ctx.fillRect(0,0,1000,560);
+ ctx.save();ctx.globalAlpha=.12;ctx.strokeStyle='#89948b';ctx.lineWidth=1;for(let x=18;x<1000;x+=25){ln(x,82,x,540,'#89948b',.7);}for(let y=90;y<550;y+=25){ln(0,y,1000,y,'#89948b',.7);}ctx.restore();
+ // A soft laboratory floor shadow anchors the apparatus without a decorative frame.
+ ctx.fillStyle='rgba(36,47,40,.09)';ctx.beginPath();ctx.ellipse(505,466,390,34,0,0,Math.PI*2);ctx.fill();
+ if(type==='friction'){
   const m=values.mf,mu=values.mu,F=values.pull,frMax=mu*m*10,moving=frictionVel>.001;
   const friction=moving?frMax:Math.min(F,frMax),net=moving?F-frMax:0,a=moving?net/m:Math.max(0,F-frMax)/m;
-  const trackY=ground+25,cartScale=.82+Math.sqrt(m/10)*.22;
-  const x=clamp(w*.18+frictionPos*w*.0065,w*.16,w*.78);
-  labTrack(w*.08,w*.92,trackY);
-  for(let i=0;i<=20;i++){const xx=w*.08+i*w*.84/20;ctx.strokeStyle="#aab3ac";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,trackY+13);ctx.lineTo(xx,trackY+(i%5===0?25:18));ctx.stroke();}
-  const trolley=drawFrictionTrolley(x,trackY+3,cartScale);
-  // Pulling cord is physically attached to the trolley's towing eye.
-  const cordEnd=x+Math.min(w*.2,Math.max(34,F*2.4));
-  ctx.strokeStyle="#59665f";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(trolley.hookX,trolley.hookY);ctx.lineTo(cordEnd,trolley.hookY);ctx.stroke();
-  const scale=Math.min(3.2,w*.0048),pullLen=F*scale,frLen=friction*scale,originY=trolley.top-27;
-  drawArrow(x,originY,pullLen,0,"#d76550",1,0);label("Fт",x+pullLen+7,originY-5,"#d76550",12);
-  drawArrow(x,originY-22,frLen,0,"#d18b36",-1,0);label("Fтр",x-frLen-29,originY-27,"#b77a2c",12);
-  label(moving?"ТЕЛЕЖКА ДВИЖЕТСЯ":"ТЕЛЕЖКА В ПОКОЕ",w*.07,h*.91,moving?"#718b3e":"#68716a",11);
-  label("Fтр,max = "+frMax.toFixed(1)+" Н",w*.07,ground-110,"#718b3e",12);
-  label("ΣFₓ = "+(moving?net:0).toFixed(1)+" Н · a = "+(moving?a:0).toFixed(2)+" м/с²",w*.07,ground-87,"#66716a",11);
+  const x=Math.max(205,Math.min(690,245+frictionPos*4.8)),railY=408;
+  // Precision twin-rail dynamics track, cross braces and scale.
+  metal(92,424,816,18,4);metal(108,412,784,7,2);
+  for(let i=0;i<17;i++){const xx=125+i*47;metal(xx,431,5,12,1);}
+  for(let i=0;i<17;i++){const xx=125+i*47;ln(xx,443,xx, i%4===0?462:451,'#718077',i%4===0?2:1);}
+  // Empty aluminium trolley: chassis, open deck, axles and four visible wheels.
+  ctx.fillStyle='rgba(20,30,25,.18)';ctx.beginPath();ctx.ellipse(x,414,76,12,0,0,Math.PI*2);ctx.fill();
+  wheel(x-43,railY,17);wheel(x+43,railY,17);
+  metal(x-66,railY-37,132,13,3);metal(x-58,railY-49,116,12,2);
+  rr(x-51,railY-47,102,3,1,'rgba(255,255,255,.8)',null);
+  for(const xx of [x-54,x+54]){bolt(xx,railY-42,3);ln(xx,railY-31,xx,railY-22,'#58665d',2);}
+  // Towing eye and an actual inline spring dynamometer at the right.
+  const hookX=x+68,hookY=railY-43;
+  ctx.beginPath();ctx.arc(hookX+5,hookY,6,Math.PI*.5,Math.PI*1.5);ctx.strokeStyle='#526158';ctx.lineWidth=3;ctx.stroke();
+  const dynX=835,dynY=railY-44;
+  ln(hookX+10,hookY,dynX-84,dynY,'#6b7770',2.4);
+  rr(dynX-88,dynY-14,142,28,13,'#6c7770','#35443c',1.5);
+  rr(dynX-82,dynY-10,130,20,9,'#d9dfd8','#69766d',1);
+  const dial=ctx.createLinearGradient(dynX-75,0,dynX+40,0);dial.addColorStop(0,'#f7f8f2');dial.addColorStop(.5,'#cbd4cc');dial.addColorStop(1,'#7f8c83');rr(dynX-74,dynY-7,112,14,6,dial,'#849087',.8);
+  for(let i=0;i<9;i++)ln(dynX-65+i*12,dynY-5,dynX-65+i*12,dynY+(i%2?1:4),'#59675e',.8);
+  const needleX=dynX-65+Math.min(8,F/5)*12;ln(needleX,dynY-8,needleX,dynY+6,'#bd5147',2);
+  metal(dynX+53,dynY-19,13,38,3);bolt(dynX+59,dynY,3);
+  // Force vectors are attached to the cart's centre of mass.
+  const sc= Math.min(4.1,Math.max(1.7,F>0?260/F:3)),fy=railY-84;
+  drawArrow(x,fy,F*sc,0,'#d65d50',1,0);tx('F тяги',x+Math.min(210,F*sc)+8,fy-8,14,'#b34c43',true);
+  drawArrow(x,fy-30,friction*sc,0,'#d28b38',-1,0);tx('F трения',x-Math.min(210,friction*sc)-72,fy-36,13,'#aa762e',true);
+  tx('ЛАБОРАТОРНАЯ ТЕЛЕЖКА · ИЗМЕРЕНИЕ СИЛЫ ТРЕНИЯ',72,112,16,'#56645b',true);
+  tx('Fтр,max = '+frMax.toFixed(1)+' Н',82,500,14,'#718b3e',true);
+  tx(moving?'ТЕЛЕЖКА ДВИЖЕТСЯ':'ПОКОЙ: СИЛА ТРЕНИЯ УРАВНОВЕШИВАЕТ ТЯГУ',82,525,13,moving?'#718b3e':'#68746d',true);
+  tx('ΣFₓ = '+(moving?net:0).toFixed(1)+' Н     a = '+(moving?a:0).toFixed(2)+' м/с²',710,500,13,'#46534b',true);
  }else if(type==='buoyancy'){
-  const V=values.vol,rho=values.rho,rb=values.rbody,m=rb*V;
-  const subFrac=Math.min(1,rb/rho),Vsub=V*subFrac,fa=rho*10*Vsub,P=m*10;
-  const tankX=w*.2,tankW=w*.6,waterY=h*.43,tankBottom=h*.82,waterDepth=tankBottom-waterY;
-  const size=Math.cbrt(V/.008),bw=clamp(58*size,36,82),bh=clamp(58*size,36,82),floating=rb<=rho;
-  const cy=floating?waterY+(subFrac-.5)*bh:tankBottom-bh/2;
-  // Прозрачный сосуд с водой, стенками и шкалой уровня.
-  ctx.fillStyle='#edf1eb';ctx.fillRect(tankX,waterY,tankW,waterDepth);
-  const water=ctx.createLinearGradient(0,waterY,0,tankBottom);water.addColorStop(0,'rgba(151,183,190,.42)');water.addColorStop(1,'rgba(91,139,151,.55)');
-  ctx.fillStyle=water;ctx.fillRect(tankX+5,waterY+2,tankW-10,waterDepth-4);
-  ctx.strokeStyle='#8caaa9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tankX,waterY);ctx.lineTo(tankX,tankBottom);ctx.lineTo(tankX+tankW,tankBottom);ctx.lineTo(tankX+tankW,waterY);ctx.stroke();
-  ctx.strokeStyle='#7fa3a0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tankX+4,waterY);for(let i=0;i<=40;i++){const xx=tankX+4+(tankW-8)*i/40;ctx.lineTo(xx,waterY+Math.sin(i*.8+elapsed*2)*2);}ctx.stroke();
-  for(let i=0;i<8;i++){const yy=waterY+25+i*24;ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tankX+12,yy);ctx.lineTo(tankX+tankW-12,yy);ctx.stroke();}
-  // Тело и видимая граница погружённой части.
-  labMetal(w*.5-bw/2,cy-bh/2,bw,bh,5);
-  ctx.save();ctx.beginPath();ctx.rect(w*.5-bw/2,Math.max(waterY,cy-bh/2),bw,Math.max(0,Math.min(cy+bh/2,tankBottom)-Math.max(waterY,cy-bh/2)));ctx.clip();
-  ctx.fillStyle='rgba(106,155,164,.48)';ctx.fillRect(w*.5-bw/2,waterY,bw,tankBottom-waterY);ctx.restore();
-  ctx.strokeStyle='#53665f';ctx.lineWidth=1.5;ctx.strokeRect(w*.5-bw/2,cy-bh/2,bw,bh);
-  // Длины сил пропорциональны их модулям и используют общую шкалу.
-  const forceScale=72/Math.max(fa,P,1),up=fa*forceScale,down=P*forceScale;
-  drawArrow(w*.5-bw*.62,cy,up,0,'#ef795d',0,-1);label('FА = '+fa.toFixed(1)+' Н',w*.5-bw*.62+10,cy-up-7,'#ef795d',11);
-  drawArrow(w*.5+bw*.62,cy,down,0,'#e08a32',0,1);label('P = '+P.toFixed(1)+' Н',w*.5+bw*.62+10,cy+down+14,'#e08a32',11);
-  label('ρт = '+rb+' кг/м³',w*.07,waterY-26,'#899c45',12);
-  label(floating?'ТЕЛО ПЛАВАЕТ':'ТЕЛО ТОНЕТ',w*.07,h*.91,floating?'#899c45':'#e08a32',11);
+  const V=values.vol,rho=values.rho,rb=values.rbody,m=rb*V,subFrac=Math.min(1,rb/rho),fa=rho*10*V*subFrac,P=m*10,floating=rb<=rho;
+  const cx=500,top=185,bottom=444,left=280,right=720,bodySize=Math.max(48,Math.min(86,60*Math.cbrt(V/.008))),bh=bodySize,bw=bodySize,cy=floating?top+(subFrac-.5)*bh:bottom-bh/2;
+  tx('ОПЫТ ПО ОПРЕДЕЛЕНИЮ ВЫТАЛКИВАЮЩЕЙ СИЛЫ',72,112,16,'#56645b',true);
+  // Thick glass tank with side walls, base, rim highlights and graduated marks.
+  ctx.save();ctx.shadowColor='rgba(40,55,49,.16)';ctx.shadowBlur=15;ctx.shadowOffsetY=8;rr(left,top,right-left,bottom-top,8,'rgba(228,239,237,.22)','#819a98',3);ctx.restore();
+  const water=ctx.createLinearGradient(0,top,0,bottom);water.addColorStop(0,'rgba(172,211,213,.62)');water.addColorStop(.45,'rgba(119,173,181,.54)');water.addColorStop(1,'rgba(73,132,146,.66)');rr(left+5,top+3,right-left-10,bottom-top-8,4,water,null);
+  // Visible depth and light caustics.
+  ctx.save();ctx.globalAlpha=.32;for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(left+18,top+34+j*29);ctx.bezierCurveTo(390,top+22+j*29,610,top+48+j*29,right-18,top+34+j*29);ctx.strokeStyle='#efffff';ctx.lineWidth=2;ctx.stroke();}ctx.restore();
+  metal(left-8,top-12,right-left+16,16,4);metal(left-8,bottom-5,right-left+16,18,4);
+  for(let i=0;i<=10;i++){const yy=top+18+i*22;ln(right+8,yy,right+(i%2?18:27),yy,'#64776f',i%2?1:1.6);if(i%2===0)tx(String(i*5),right+32,yy+4,10,'#64766f');}
+  // A machined brass-and-steel specimen, partly submerged; clipping makes the waterline physically clear.
+  const bx=cx-bw/2,by=cy-bh/2;
+  const specimen=ctx.createLinearGradient(bx,by,bx+bw,by+bh);specimen.addColorStop(0,'#f0d7a2');specimen.addColorStop(.25,'#b88b4e');specimen.addColorStop(.52,'#e8c98d');specimen.addColorStop(1,'#725637');
+  rr(bx,by,bw,bh,5,specimen,'#624f34',2);
+  rr(bx+7,by+7,bw-14,bh-14,3,'rgba(255,255,255,.14)','#f0d9a8',1);
+  for(const [xx,yy] of [[bx+7,by+7],[bx+bw-7,by+7],[bx+7,by+bh-7],[bx+bw-7,by+bh-7]])bolt(xx,yy,2.4);
+  ctx.save();ctx.beginPath();ctx.rect(left+5,top,bw+cx-bw/2-(left+5),bottom-top);ctx.clip();ctx.fillStyle='rgba(91,163,180,.55)';ctx.fillRect(bx,top,bw,bottom-top);ctx.restore();
+  ln(bx,top,bx+bw,top,'rgba(247,255,255,.9)',2);
+  // Force vectors use one shared scale and begin at the specimen.
+  const fs=82/Math.max(fa,P,1);
+  drawArrow(cx-bw*.78,cy,fa*fs,0,'#e66c58',0,-1);tx('FА = '+fa.toFixed(1)+' Н',cx-bw*.78+10,cy-fa*fs-12,13,'#b94d42',true);
+  drawArrow(cx+bw*.78,cy,P*fs,0,'#d18b38',0,1);tx('P = '+P.toFixed(1)+' Н',cx+bw*.78+9,cy+P*fs+18,13,'#a8752e',true);
+  tx('ρ жидкости = '+rho+' кг/м³',82,493,14,'#4e777c',true);tx('ρ тела = '+rb+' кг/м³',82,518,14,'#59665b',true);
+  tx(floating?'УСЛОВИЕ ПЛАВАНИЯ: FА = P':'УСЛОВИЕ ПОГРУЖЕНИЯ: P > FА',690,512,13,floating?'#668c50':'#b77732',true);
  }else if(type==='incline'){
   const alpha=values.incl*Math.PI/180,m=values.mi,mg=m*10,N=mg*Math.cos(alpha),parallel=mg*Math.sin(alpha);
-  const bx=w*.25,by=ground+25,L=w*.61,topX=bx+L*Math.cos(alpha),topY=by-L*Math.sin(alpha);
-  // Опора с штриховкой и корпусом наклонной плоскости.
-  ctx.fillStyle='#d9dfd9';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(topX,topY);ctx.lineTo(topX,by);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#64736b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(topX,topY);ctx.lineTo(topX,by);ctx.stroke();
-  ctx.strokeStyle='#aab3ac';ctx.lineWidth=1;for(let i=0;i<12;i++){const xx=bx+i*L/12;ctx.beginPath();ctx.moveTo(xx,by);ctx.lineTo(xx+12,by-12);ctx.stroke();}
-  const dist=L*.48,cx=bx+dist*Math.cos(alpha),cy=by-dist*Math.sin(alpha),bs=.8+Math.sqrt(m/10)*.35;
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(-alpha);labMetal(-25*bs,-38*bs,50*bs,38*bs,5);ctx.restore();
-  const maxF=Math.max(mg,1),unit=76/maxF,mgLen=mg*unit,nLen=N*unit,pLen=parallel*unit;
-  // Вектор тяжести вертикален; N строго нормальна плоскости; компонент вдоль склона.
-  drawArrow(cx,cy,mgLen,0,'#e08a32',0,1);label('mg',cx+8,cy+mgLen+14,'#e08a32',12);
-  drawArrow(cx,cy,nLen,0,'#ef795d',-Math.sin(alpha),-Math.cos(alpha));label('N',cx-Math.sin(alpha)*(nLen+12)-10,cy-Math.cos(alpha)*(nLen+12)-5,'#ef795d',12);
-  drawArrow(cx,cy,pLen,0,'#c24d64',-Math.cos(alpha),Math.sin(alpha));label('mg sinα',cx-Math.cos(alpha)*(pLen+10)-25,cy+Math.sin(alpha)*(pLen+10)+4,'#c24d64',11);
-  label('α = '+values.incl+'°',bx+30,by-15,'#899c45',12);
-  label('N = '+N.toFixed(1)+' Н · mg sinα = '+parallel.toFixed(1)+' Н',w*.07,h*.91,'#899c45',11);
+  const left=165,base=430,L=650,topX=left+L*Math.cos(alpha),topY=base-L*Math.sin(alpha);
+  tx('НАКЛОННАЯ ПЛОСКОСТЬ · РАЗЛОЖЕНИЕ СИЛ',72,112,16,'#56645b',true);
+  // Solid adjustable aluminium ramp with triangular side frame and pivot hardware.
+  ctx.fillStyle='#cbd3cc';ctx.beginPath();ctx.moveTo(left,base);ctx.lineTo(topX,topY);ctx.lineTo(topX,base);ctx.closePath();ctx.fill();ctx.strokeStyle='#59685f';ctx.lineWidth=2;ctx.stroke();
+  const ramp=ctx.createLinearGradient(left,base-25,topX,topY);ramp.addColorStop(0,'#7d8b82');ramp.addColorStop(.25,'#e2e7e0');ramp.addColorStop(.55,'#aeb9b0');ramp.addColorStop(1,'#68766e');
+  ctx.beginPath();ctx.moveTo(left,base);ctx.lineTo(topX,topY);ctx.lineTo(topX,topY+18);ctx.lineTo(left,base+18);ctx.closePath();ctx.fillStyle=ramp;ctx.fill();ctx.strokeStyle='#536159';ctx.lineWidth=2;ctx.stroke();
+  for(let i=0;i<13;i++){const p=.08+i*.065,xx=left+(topX-left)*p,yy=base+(topY-base)*p;ln(xx,yy+10,xx+9,yy+18,'rgba(255,255,255,.55)',1);}
+  // Adjustable support strut and hinge.
+  const supportX=topX-28,supportY=base-18;ln(supportX,supportY,topX-28,topY+24,'#59665e',12);ln(supportX-8,supportY,supportX-8,topY+24,'#d5ddd6',3);metal(left-24,base+15,78,18,4);bolt(left+12,base+24,5);bolt(left+38,base+24,5);
+  ctx.beginPath();ctx.arc(left,base,12,0,Math.PI*2);ctx.fillStyle='#b9c3ba';ctx.fill();ctx.strokeStyle='#536159';ctx.lineWidth=3;ctx.stroke();bolt(left,base,4);
+  // Block aligned to the ramp surface, with a top face and bevelled side.
+  const dist=L*.49,cx=left+dist*Math.cos(alpha),cy=base-dist*Math.sin(alpha),bw=84,bh=56;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-alpha);
+  ctx.fillStyle='rgba(25,35,29,.18)';ctx.beginPath();ctx.ellipse(0,8,bw*.65,12,0,0,Math.PI*2);ctx.fill();
+  const block=ctx.createLinearGradient(-bw/2,-bh/2,bw/2,bh/2);block.addColorStop(0,'#e8eee8');block.addColorStop(.3,'#9eaaa2');block.addColorStop(.72,'#64736a');block.addColorStop(1,'#35433b');
+  rr(-bw/2,-bh/2,bw,bh,7,block,'#3e4c44',2);rr(-bw/2+7,-bh/2+7,bw-14,8,3,'rgba(255,255,255,.5)',null);
+  for(const xx of [-bw/2+9,bw/2-9])for(const yy of [-bh/2+9,bh/2-9])bolt(xx,yy,3);
+  ctx.restore();
+  const unit=76/Math.max(mg,1),mgLen=mg*unit,nLen=N*unit,pLen=parallel*unit;
+  drawArrow(cx,cy,mgLen,0,'#d18b38',0,1);tx('mg',cx+9,cy+mgLen+14,13,'#a8752e',true);
+  drawArrow(cx,cy,nLen,0,'#e46d58',-Math.sin(alpha),-Math.cos(alpha));tx('N',cx-Math.sin(alpha)*(nLen+15)-12,cy-Math.cos(alpha)*(nLen+15)-4,13,'#b94d42',true);
+  drawArrow(cx,cy,pLen,0,'#9a668e',-Math.cos(alpha),Math.sin(alpha));tx('mg sin α',cx-Math.cos(alpha)*(pLen+14)-25,cy+Math.sin(alpha)*(pLen+14)+8,12,'#805577',true);
+  tx('α = '+values.incl+'°',left+32,base-15,14,'#718b3e',true);
+  tx('N = '+N.toFixed(1)+' Н',80,500,14,'#b94d42',true);tx('mg sin α = '+parallel.toFixed(1)+' Н',80,526,14,'#805577',true);
  }else{
   const F1=values.f1,F2=values.f2,F5=values.f5,F3=values.f3,F4=values.fres,F6=values.f6,m=values.massN,g=10;
-  const net=F1+F2+F5-F3-F4-F6,a=net/m,trackY=ground+20,trackL=w*.08,trackR=w*.92;
-  const x=clamp(w*.5+newtonPos*w*.0025,trackL+36,trackR-36),scale=74/Math.max(F1,F2,F5,F3,F4,F6,1);
-  labTrack(trackL,trackR,trackY);labCart(x,trackY+2,.92+Math.sqrt(m/12)*.28,'#899c45',true);
-  const forces=[[F1,'F₁','#ef795d',1,-62],[F2,'F₂','#899c45',1,-82],[F5,'F₅','#879c45',1,-102],[F3,'F₃','#e08a32',-1,-62],[F4,'F₄','#c24d64',-1,-82],[F6,'F₆','#8d68c4',-1,-102]];
-  forces.forEach(([val,name,color,dir,dy])=>{if(val<=0)return;const len=val*scale;drawArrow(x,ground+dy,len,0,color,dir,0);label(name,x+dir*(len+7)-(dir<0?22:0),ground+dy-5,color,11);});
-  const vertical=48;
-  drawArrow(x,ground-25,vertical,0,'#e08a32',0,1);label('mg',x+8,ground+vertical-13,'#e08a32',11);
-  drawArrow(x,ground-25,vertical,0,'#ef795d',0,-1);label('N',x+8,ground-vertical-30,'#ef795d',11);
-  const netLen=Math.min(95,Math.abs(net)*3);
-  if(net!==0){drawArrow(x,ground-132,netLen,0,'#263b37',Math.sign(net),0);label('ΣFₓ',x+Math.sign(net)*(netLen+7)-(net<0?28:0),ground-137,'#263b37',11);}
-  label('ΣFₓ = '+net.toFixed(1)+' Н · a = '+a.toFixed(2)+' м/с²',w*.07,h*.91,'#899c45',11);
+  const net=F1+F2+F5-F3-F4-F6,a=net/m,trackY=422,x=Math.max(235,Math.min(760,500+newtonPos*3.1));
+  tx('ВТОРОЙ ЗАКОН НЬЮТОНА · РАВНОДЕЙСТВУЮЩАЯ СИЛА',72,112,16,'#56645b',true);
+  // Precision optical rail with a low-profile instrument trolley.
+  metal(100,438,800,17,4);metal(118,426,764,7,2);for(let i=0;i<19;i++){const xx=130+i*41;ln(xx,444,xx, i%3===0?462:452,'#738078',1.2);}
+  wheel(x-40,422,15);wheel(x+40,422,15);metal(x-64,383,128,18,4);metal(x-52,369,104,14,3);
+  for(const xx of [x-49,x+49])bolt(xx,377,3);
+  // Sensor mast and a small load cell mounted above the cart.
+  metal(x-9,333,18,35,3);rr(x-29,318,58,18,5,'#59675f','#35433b',1.5);rr(x-23,322,46,10,3,'#dce4dc','#65736a',1);
+  tx('m = '+m+' кг',x-36,305,12,'#4f5c54',true);
+  // Force arrows start at the trolley and are spaced to remain legible.
+  const maxF=Math.max(F1,F2,F5,F3,F4,F6,1),scale=Math.min(5.2,Math.max(2.5,240/maxF));
+  const forces=[[F1,'F₁','#e46d58',1,-76],[F2,'F₂','#718b3e',1,-104],[F5,'F₅','#4e91a0',1,-132],[F3,'F₃','#d18b38',-1,-76],[F4,'F₄','#9a668e',-1,-104],[F6,'F₆','#65736b',-1,-132]];
+  for(const [v,n,c,d,dy] of forces){if(v<=0)continue;const len=Math.min(230,v*scale);drawArrow(x,dy+370,len,0,c,d,0);tx(n,x+d*(len+8)-(d<0?22:0),dy+365,13,c,true);}
+  const vScale=60/Math.max(m*g,1);drawArrow(x,365,m*g*vScale,0,'#d18b38',0,1);tx('mg',x+9,365+m*g*vScale+14,12,'#a8752e',true);
+  drawArrow(x,365,m*g*vScale,0,'#e46d58',0,-1);tx('N',x+9,365-m*g*vScale-8,12,'#b94d42',true);
+  if(Math.abs(net)>.01){const nlen=Math.min(150,Math.abs(net)*3.2);drawArrow(x,222,nlen,0,'#273b34',Math.sign(net),0);tx('ΣFₓ',x+Math.sign(net)*(nlen+8)-(net<0?28:0),216,14,'#273b34',true);}
+  tx('ΣFₓ = '+net.toFixed(1)+' Н',82,500,14,'#4d5b52',true);tx('a = '+a.toFixed(2)+' м/с²',82,526,14,'#4d5b52',true);
  }
+ ctx.restore();
 }
 function drawStatics(w,h){grid(w,h);const g=10;
  if(active==='staticsForces'){
