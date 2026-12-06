@@ -10,7 +10,7 @@ const catalog={
  projectile:{area:'mechanics',tag:'МЕХАНИКА · КИНЕМАТИКА',title:'Баллистика · движение тела под углом',desc:'Измени начальную скорость, угол броска и высоту. Модель без сопротивления воздуха; принято g = 10 м/с².',params:[{key:'vp',label:'Начальная скорость v₀',min:1,max:30,step:.5,val:15,unit:'м/с'},{key:'angle',label:'Угол броска θ',min:10,max:80,step:1,val:45,unit:'°'},{key:'h0',label:'Начальная высота h₀',min:0,max:10,step:.5,val:0,unit:'м'}],formula:'x = v₀cosθ · t · y = h₀ + v₀sinθ · t − gt²/2',explain:'Без сопротивления воздуха горизонтальная скорость постоянна, а вертикальная меняется под действием ускорения свободного падения g.'},
  energy:{area:'mechanics',tag:'МЕХАНИКА · ЭНЕРГИЯ',title:'Кинетическая и потенциальная энергия',desc:'Шар скользит по наклонной без трения. Принято g = 10 м/с².',params:[{key:'m',label:'Масса m',min:.2,max:5,step:.1,val:1,unit:'кг'},{key:'h',label:'Высота h',min:1,max:10,step:.1,val:5,unit:'м'}],formula:'Eₖ = mv²/2 · Eₚ = mgh · E = Eₖ + Eₚ',explain:'В модели без трения полная механическая энергия сохраняется: Eₖ + Eₚ = const.'},energyPend:{area:'mechanics',tag:'МЕХАНИКА · ЭНЕРГИЯ',title:'Маятник: превращение энергии',desc:'Шар маятника переходит из крайнего положения к нижней точке; потенциальная энергия превращается в кинетическую.',params:[{key:'m',label:'Масса m',min:.2,max:5,step:.1,val:1,unit:'кг'},{key:'h',label:'Высота подъёма h',min:1,max:6,step:.1,val:3,unit:'м'}],formula:'mgh = mv²/2 + mghₙ · E = const',explain:'Без сопротивления воздуха энергия сохраняется. Длина маятника фиксирована (12 м); высота h задаёт амплитуду, период приближённо скорректирован для конечного угла.'},
 energyFall:{area:'mechanics',tag:'МЕХАНИКА · ЭНЕРГИЯ',title:'Падение шара: энергия',desc:'Шар падает с высоты; потенциальная энергия превращается в кинетическую.',params:[{key:'m',label:'Масса m',min:.2,max:5,step:.1,val:1,unit:'кг'},{key:'h',label:'Высота h',min:1,max:10,step:.1,val:5,unit:'м'}],formula:'Eₚ = mgh · Eₖ = mv²/2 · E = const',explain:'В свободном падении без сопротивления воздуха сумма кинетической и потенциальной энергии постоянна.'},
-oscPend:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Математический маятник",desc:"Меняй длину маятника и начальное отклонение.",params:[{"key":"lp","label":"Длина l","min":0.2,"max":3,"step":0.05,"val":1,"unit":"м"},{"key":"ap","label":"Угол θ₀","min":5,"max":40,"step":1,"val":25,"unit":"°"}],formula:"T = 2π√(l/g)",explain:"Модель малых углов; принято g = 10 м/с²."},oscSpring:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Пружинный маятник",desc:"Колебания груза на пружине.",params:[{"key":"ms","label":"Масса m","min":0.2,"max":5,"step":0.1,"val":1,"unit":"кг"},{"key":"ks","label":"Жёсткость k","min":5,"max":100,"step":1,"val":25,"unit":"Н/м"},{"key":"xs","label":"Амплитуда A","min":0.1,"max":1,"step":0.05,"val":0.5,"unit":"м"}],formula:"T = 2π√(m/k)",explain:"Период зависит от массы и жёсткости пружины."},oscHarm:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Гармонические колебания",desc:"Изменяй амплитуду и период синусоидального движения.",params:[{"key":"Ah","label":"Амплитуда A","min":0.1,"max":2,"step":0.1,"val":1,"unit":"м"},{"key":"Th","label":"Период T","min":0.5,"max":5,"step":0.1,"val":2,"unit":"с"}],formula:"x(t) = A cos(2πt/T)",explain:"Гармоническое движение описывается синусоидальной функцией."},oscDamped:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Затухающие колебания",desc:"Смотри, как сопротивление уменьшает амплитуду.",params:[{"key":"Ad","label":"A₀","min":0.1,"max":2,"step":0.1,"val":1,"unit":"м"},{"key":"Td","label":"Период T","min":0.5,"max":4,"step":0.1,"val":2,"unit":"с"},{"key":"bd","label":"Затухание β","min":0,"max":1,"step":0.05,"val":0.25,"unit":"1/с"}],formula:"x(t) = A₀e^(−βt) cos(ωt)",explain:"Амплитуда уменьшается во времени из-за потерь энергии."},oscRes:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Резонанс",desc:"Меняй частоту внешнего воздействия и наблюдай амплитудный отклик.",params:[{"key":"Fr","label":"Воздействие F₀","min":0.1,"max":5,"step":0.1,"val":1,"unit":"усл."},{"key":"wr","label":"Частота ω","min":0.2,"max":5,"step":0.1,"val":2,"unit":"рад/с"},{"key":"br","label":"Затухание β","min":0.1,"max":1,"step":0.05,"val":0.3,"unit":"1/с"}],formula:"A(ω) ∝ 1/√((ω₀²−ω²)² + (2βω)²)",explain:"Отклик усиливается около собственной частоты; затухание ограничивает амплитуду."},oscWave:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Бегущая механическая волна",desc:"Измени амплитуду, длину волны и скорость распространения.",params:[{"key":"Aw","label":"Амплитуда A","min":0.1,"max":1,"step":0.05,"val":0.5,"unit":"м"},{"key":"lw","label":"Длина λ","min":1,"max":8,"step":0.1,"val":4,"unit":"м"},{"key":"vw","label":"Скорость v","min":1,"max":10,"step":0.1,"val":3,"unit":"м/с"}],formula:"v = λf · T = 1/f",explain:"Механическая волна переносит энергию в среде."},oscStanding:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Стоячая волна",desc:"Наблюдай узлы и пучности на струне.",params:[{"key":"As","label":"Амплитуда A","min":0.1,"max":1,"step":0.05,"val":0.5,"unit":"м"},{"key":"Ls","label":"Длина L","min":2,"max":10,"step":0.1,"val":6,"unit":"м"},{"key":"ns","label":"Гармоника n","min":1,"max":5,"step":1,"val":2,"unit":""},{"key":"vst","label":"Скорость волны v","min":1,"max":10,"step":0.1,"val":3,"unit":"м/с"}],formula:"λₙ = 2L/n",explain:"Стоячая волна возникает при наложении встречных волн; узлы неподвижны."},oscSound:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Звуковая волна",desc:"Схематическая модель звука с управлением частотой.",params:[{"key":"Fs","label":"Частота f","min":100,"max":1000,"step":10,"val":440,"unit":"Гц"},{"key":"Vs","label":"Скорость v","min":300,"max":360,"step":1,"val":343,"unit":"м/с"}],formula:"λ = v/f",explain:"Звук — продольная механическая волна; скорость задана параметром, ориентир для воздуха 343 м/с."}, collision:{area:'mechanics',tag:'МЕХАНИКА · ЗАКОНЫ СОХРАНЕНИЯ',title:'Столкновения тел',desc:'Выбери упругое или абсолютно неупругое столкновение и сравни результаты.',params:[{key:'m1',label:'Масса m₁',min:.5,max:10,step:.1,val:2,unit:'кг'},{key:'v1',label:'Скорость v₁',min:-8,max:8,step:.1,val:3,unit:'м/с'},{key:'m2',label:'Масса m₂',min:.5,max:10,step:.1,val:3,unit:'кг'},{key:'v2',label:'Скорость v₂',min:-8,max:8,step:.1,val:-2,unit:'м/с'}],formula:'p₁ + p₂ = p₁′ + p₂′',explain:'При упругом столкновении сохраняются импульс и кинетическая энергия. При абсолютно неупругом тела после столкновения движутся вместе, импульс сохраняется, кинетическая энергия уменьшается.'},impulse:{area:'mechanics',tag:'МЕХАНИКА · ЗАКОНЫ СОХРАНЕНИЯ',title:'Импульс силы',desc:'Измени силу, длительность воздействия и начальную скорость.',params:[{key:'mi',label:'Масса m',min:.5,max:10,step:.1,val:2,unit:'кг'},{key:'Fi',label:'Сила F',min:0,max:50,step:1,val:10,unit:'Н'},{key:'ti',label:'Время Δt',min:.1,max:5,step:.1,val:1,unit:'с'},{key:'v0i',label:'Начальная скорость v₀',min:-8,max:8,step:.1,val:0,unit:'м/с'}],formula:'J = FΔt = Δp',explain:'Импульс силы равен изменению импульса тела при постоянной силе.'}, ohm:{area:'electricity',tag:'ЭЛЕКТРОДИНАМИКА · ЦЕПИ',title:'Закон Ома',desc:'Измени напряжение и сопротивление, следи за током и движением зарядов в цепи.',params:[{key:'U',label:'Напряжение U',min:1,max:24,step:1,val:12,unit:'В'},{key:'R',label:'Сопротивление R',min:1,max:24,step:1,val:6,unit:'Ом'}],formula:'I = U/R',explain:'Реальная последовательная цепь: источник, ключ, амперметр и резистор. Вольтметр подключён параллельно резистору.'},
+oscPend:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Математический маятник",desc:"Меняй длину маятника и начальное отклонение.",params:[{"key":"lp","label":"Длина l","min":0.2,"max":3,"step":0.05,"val":1,"unit":"м"},{"key":"ap","label":"Угол θ₀","min":5,"max":40,"step":1,"val":25,"unit":"°"}],formula:"T = 2π√(l/g)",explain:"Модель малых углов; принято g = 10 м/с²."},oscSpring:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Пружинный маятник",desc:"Колебания груза на пружине.",params:[{"key":"ms","label":"Масса m","min":0.2,"max":5,"step":0.1,"val":1,"unit":"кг"},{"key":"ks","label":"Жёсткость k","min":5,"max":100,"step":1,"val":25,"unit":"Н/м"},{"key":"xs","label":"Амплитуда A","min":0.1,"max":1,"step":0.05,"val":0.5,"unit":"м"}],formula:"T = 2π√(m/k)",explain:"Период зависит от массы и жёсткости пружины."},oscHarm:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Гармонические колебания",desc:"Сравни математический и пружинный маятники: оба совершают гармонические колебания.",params:[{"key":"Ah","label":"Амплитуда A","min":0.1,"max":2,"step":0.1,"val":1,"unit":"м"},{"key":"Th","label":"Период T","min":0.5,"max":5,"step":0.1,"val":2,"unit":"с"}],formula:"x(t) = A cos(2πt/T)",explain:"Оба осциллятора движутся по гармоническому закону: сравни угловое движение маятника и вертикальное движение груза на пружине."},oscDamped:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Затухающие колебания",desc:"Наблюдай затухание одновременно на математическом и пружинном маятниках.",params:[{"key":"Ad","label":"A₀","min":0.1,"max":2,"step":0.1,"val":1,"unit":"м"},{"key":"Td","label":"Период T","min":0.5,"max":4,"step":0.1,"val":2,"unit":"с"},{"key":"bd","label":"Затухание β","min":0,"max":1,"step":0.05,"val":0.25,"unit":"1/с"}],formula:"x(t) = A₀e^(−βt) cos(ωt)",explain:"Сопротивление уменьшает амплитуду обоих осцилляторов по экспоненциальному закону; энергия механических колебаний рассеивается."},oscRes:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Резонанс",desc:"Меняй частоту внешнего воздействия и наблюдай амплитудный отклик.",params:[{"key":"Fr","label":"Воздействие F₀","min":0.1,"max":5,"step":0.1,"val":1,"unit":"усл."},{"key":"wr","label":"Частота ω","min":0.2,"max":5,"step":0.1,"val":2,"unit":"рад/с"},{"key":"br","label":"Затухание β","min":0.1,"max":1,"step":0.05,"val":0.3,"unit":"1/с"}],formula:"A(ω) ∝ 1/√((ω₀²−ω²)² + (2βω)²)",explain:"Отклик усиливается около собственной частоты; затухание ограничивает амплитуду."},oscWave:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Бегущая механическая волна",desc:"Измени амплитуду, длину волны и скорость распространения.",params:[{"key":"Aw","label":"Амплитуда A","min":0.1,"max":1,"step":0.05,"val":0.5,"unit":"м"},{"key":"lw","label":"Длина λ","min":1,"max":8,"step":0.1,"val":4,"unit":"м"},{"key":"vw","label":"Скорость v","min":1,"max":10,"step":0.1,"val":3,"unit":"м/с"}],formula:"v = λf · T = 1/f",explain:"Механическая волна переносит энергию в среде."},oscStanding:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Стоячая волна",desc:"Наблюдай узлы и пучности на струне.",params:[{"key":"As","label":"Амплитуда A","min":0.1,"max":1,"step":0.05,"val":0.5,"unit":"м"},{"key":"Ls","label":"Длина L","min":2,"max":10,"step":0.1,"val":6,"unit":"м"},{"key":"ns","label":"Гармоника n","min":1,"max":5,"step":1,"val":2,"unit":""},{"key":"vst","label":"Скорость волны v","min":1,"max":10,"step":0.1,"val":3,"unit":"м/с"}],formula:"λₙ = 2L/n",explain:"Стоячая волна возникает при наложении встречных волн; узлы неподвижны."},oscSound:{area:'mechanics',tag:'МЕХАНИКА · КОЛЕБАНИЯ И ВОЛНЫ',title:"Звуковая волна",desc:"Схематическая модель звука с управлением частотой.",params:[{"key":"Fs","label":"Частота f","min":100,"max":1000,"step":10,"val":440,"unit":"Гц"},{"key":"Vs","label":"Скорость v","min":300,"max":360,"step":1,"val":343,"unit":"м/с"}],formula:"λ = v/f",explain:"Звук — продольная механическая волна; скорость задана параметром, ориентир для воздуха 343 м/с."}, collision:{area:'mechanics',tag:'МЕХАНИКА · ЗАКОНЫ СОХРАНЕНИЯ',title:'Столкновения тел',desc:'Выбери упругое или абсолютно неупругое столкновение и сравни результаты.',params:[{key:'m1',label:'Масса m₁',min:.5,max:10,step:.1,val:2,unit:'кг'},{key:'v1',label:'Скорость v₁',min:-8,max:8,step:.1,val:3,unit:'м/с'},{key:'m2',label:'Масса m₂',min:.5,max:10,step:.1,val:3,unit:'кг'},{key:'v2',label:'Скорость v₂',min:-8,max:8,step:.1,val:-2,unit:'м/с'}],formula:'p₁ + p₂ = p₁′ + p₂′',explain:'При упругом столкновении сохраняются импульс и кинетическая энергия. При абсолютно неупругом тела после столкновения движутся вместе, импульс сохраняется, кинетическая энергия уменьшается.'},impulse:{area:'mechanics',tag:'МЕХАНИКА · ЗАКОНЫ СОХРАНЕНИЯ',title:'Импульс силы',desc:'Измени силу, длительность воздействия и начальную скорость.',params:[{key:'mi',label:'Масса m',min:.5,max:10,step:.1,val:2,unit:'кг'},{key:'Fi',label:'Сила F',min:0,max:50,step:1,val:10,unit:'Н'},{key:'ti',label:'Время Δt',min:.1,max:5,step:.1,val:1,unit:'с'},{key:'v0i',label:'Начальная скорость v₀',min:-8,max:8,step:.1,val:0,unit:'м/с'}],formula:'J = FΔt = Δp',explain:'Импульс силы равен изменению импульса тела при постоянной силе.'}, ohm:{area:'electricity',tag:'ЭЛЕКТРОДИНАМИКА · ЦЕПИ',title:'Закон Ома',desc:'Измени напряжение и сопротивление, следи за током и движением зарядов в цепи.',params:[{key:'U',label:'Напряжение U',min:1,max:24,step:1,val:12,unit:'В'},{key:'R',label:'Сопротивление R',min:1,max:24,step:1,val:6,unit:'Ом'}],formula:'I = U/R',explain:'Реальная последовательная цепь: источник, ключ, амперметр и резистор. Вольтметр подключён параллельно резистору.'},
  series:{area:'electricity',tag:'ЭЛЕКТРОДИНАМИКА · ЦЕПИ',title:'Последовательное соединение',desc:'Два резистора в одной цепи: ток одинаков, напряжения складываются.',params:[{key:'Us',label:'Напряжение U',min:1,max:24,step:1,val:12,unit:'В'},{key:'R1s',label:'R₁',min:1,max:20,step:1,val:4,unit:'Ом'},{key:'R2s',label:'R₂',min:1,max:20,step:1,val:8,unit:'Ом'}],formula:'Rобщ = R₁ + R₂ · I = U/Rобщ',explain:'Последовательно соединённые элементы пропускают одинаковый ток. Сумма падений напряжения равна напряжению источника.'},
 parallel:{area:'electricity',tag:'ЭЛЕКТРОДИНАМИКА · ЦЕПИ',title:'Параллельное соединение',desc:'Две ветви: напряжение одинаковое, ток разделяется.',params:[{key:'Up',label:'Напряжение U',min:1,max:24,step:1,val:12,unit:'В'},{key:'R1p',label:'R₁',min:1,max:20,step:1,val:6,unit:'Ом'},{key:'R2p',label:'R₂',min:1,max:20,step:1,val:12,unit:'Ом'}],formula:'1/Rобщ = 1/R₁ + 1/R₂',explain:'В параллельных ветвях напряжение одинаково. Общий ток равен сумме токов ветвей.'},
 power:{area:'electricity',tag:'ЭЛЕКТРОДИНАМИКА · МОЩНОСТЬ',title:'Мощность электрического тока',desc:'Влияние напряжения и сопротивления на мощность.',params:[{key:'Uw',label:'Напряжение U',min:1,max:24,step:1,val:12,unit:'В'},{key:'Rw',label:'Сопротивление R',min:1,max:30,step:1,val:6,unit:'Ом'}],formula:'P = UI = U²/R',explain:'Мощность показывает, сколько энергии передаётся или преобразуется за единицу времени.'},
@@ -1336,41 +1336,49 @@ function setupDynamics3D(){
   dynCylinder(group,-2.45,.28,0,.22,.22,.22,brass,32,'z');
   dynamics3D.body=dynBox(ramp,2.4,.58,0,.9,.72,.82,brass);
   dynBox(ramp,2.4,.97,0,.62,.06,.65,white);
- }else if(m.startsWith('osc')){
+  }else if(m.startsWith('osc')){
   dynamics3D.oscBeads=[];dynamics3D.oscParticles=[];
-  // Shared precision oscillation rig: brushed aluminium frame, calibrated rail and replaceable apparatus.
+  // Precision laboratory base shared by all oscillation experiments.
   dynBox(group,0,.12,0,6.8,.22,2.2,darkSteel);
   dynBox(group,0,.25,0,6.45,.08,1.85,steel);
   const scaleMat=dynMat('#35423c',.4,.5);
   for(let i=0;i<=24;i++)dynBox(group,-2.8+i*.233,.32,-.78,i%4===0?.12:.055,.018,.018,scaleMat);
+  const addPendulum=(cx,width)=>{
+   dynBox(group,cx,3.48,0,width,.15,.25,steel);
+   dynBox(group,cx-width/2,1.82,0,.13,3.45,.2,darkSteel);
+   dynBox(group,cx+width/2,1.82,0,.13,3.45,.2,darkSteel);
+   dynCylinder(group,cx,3.38,.05,.12,.12,.2,brass,32,'z');
+   const anchor=new THREE.Vector3(cx,3.30,.05);
+   const bob=new THREE.Mesh(new THREE.SphereGeometry(.235,48,36),dynMat('#b58a4e',.84,.18));
+   bob.castShadow=true;group.add(bob);
+   const rope=dynLine(group,anchor,new THREE.Vector3(cx,1.8,.05),.024,darkSteel);
+   return {anchor,bob,rope,length:1.5,cx};
+  };
+  const addSpring=(cx,width)=>{
+   dynBox(group,cx-width/2,1.82,0,.13,3.35,.2,darkSteel);
+   dynBox(group,cx,3.45,0,width,.15,.48,steel);
+   dynBox(group,cx,.43,0,width+.18,.16,.82,darkSteel);
+   dynBox(group,cx,.535,.43,width-.12,.035,.035,white);
+   const mass=new THREE.Group();mass.position.set(cx,1.2,0);group.add(mass);
+   dynBox(mass,0,0,0,.76,.58,.72,brass);
+   dynBox(mass,0,.12,.38,.42,.12,.035,dynMat('#e4d4ad',.55,.25));
+   dynBox(mass,0,-.31,0,.22,.07,.24,darkSteel);
+   return {mass,cx,eqY:1.2,coil:null};
+  };
   if(m==='oscPend'){
-   dynBox(group,0,3.55,0,3.4,.16,.22,steel);dynBox(group,-1.55,1.85,0,.14,3.4,.16,darkSteel);dynBox(group,1.55,1.85,0,.14,3.4,.16,darkSteel);
-   dynCylinder(group,0,3.43,.04,.11,.11,.18,brass,32,'z');
-   const bob=new THREE.Mesh(new THREE.SphereGeometry(.24,40,32),dynMat('#b58a4e',.82,.2));bob.castShadow=true;group.add(bob);dynamics3D.oscBob=bob;
-   dynamics3D.oscAnchor=new THREE.Vector3(0,3.35,.04);
-   dynamics3D.oscRope=dynLine(group,dynamics3D.oscAnchor,new THREE.Vector3(0,2,.04),.025,darkSteel);
-  }else if(m==='oscWave'||m==='oscStanding'){
-   for(const x of [-2.9,2.9]){dynBox(group,x,1.45,0,.16,2.35,.25,darkSteel);dynBox(group,x,2.64,0,.45,.12,.5,steel);dynCylinder(group,x,2.48,.2,.08,.08,.42,brass,24,'z');}
-   const points=[];for(let i=0;i<=180;i++)points.push(new THREE.Vector3(-2.85+i*5.7/180,1.72,0));
-   const geo=new THREE.BufferGeometry().setFromPoints(points);const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:'#b94f45',linewidth:3}));group.add(line);dynamics3D.oscString=line;
-   for(let i=0;i<11;i++){const bead=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),dynMat('#b58a4e',.8,.25));bead.position.set(-2.8+i*.56,1.72,.05);group.add(bead);(dynamics3D.oscBeads||(dynamics3D.oscBeads=[])).push(bead);}
-  }else if(m==='oscSound'){
-   const tubeMat=new THREE.MeshStandardMaterial({color:'#a9dce8',metalness:.05,roughness:.16,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
-   const tube=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,5.8,48,1,true),tubeMat);tube.rotation.z=Math.PI/2;tube.position.set(0,1.65,0);group.add(tube);
-   for(const x of [-2.95,2.95]){dynCylinder(group,x,1.65,0,.48,.48,.12,steel,48,'x');}
-   dynamics3D.oscParticles=[];for(let i=0;i<38;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),dynMat(i%3===0?'#c65e50':'#b58a4e',.55,.28));group.add(p);dynamics3D.oscParticles.push(p);}
-  }else{
-   // Mass-spring oscillator for harmonic, damped and forced-resonance experiments.
-   dynBox(group,-2.55,1.55,0,.18,2.65,.24,darkSteel);dynBox(group,-2.55,2.88,0,.7,.14,.48,steel);
-   for(const z of [-.43,.43])dynCylinder(group,0,.62,z,.045,.045,5.5,steel,20,'x');
-   const cart=new THREE.Group();group.add(cart);dynamics3D.oscCart=cart;
-   dynBox(cart,0,1.52,0,.92,.72,.82,brass);dynBox(cart,0,1.9,.42,.55,.06,.025,white);
-   for(const x of [-.32,.32])for(const z of [-.42,.42])dynCylinder(cart,x,1.12,z,.13,.13,.09,rubber,24,'z');
-   dynamics3D.oscSpring=dynSpring(group,-2.42,-.45,1.55,0,steel);
-   dynBox(group,2.8,1.25,0,.16,2.0,.22,darkSteel);dynBox(group,2.8,2.3,0,.5,.12,.4,steel);
-   if(m==='oscRes'){dynCylinder(group,-2.8,2.95,0,.13,.13,.15,red,24,'z');dynLine(group,new THREE.Vector3(-2.8,2.95,0),new THREE.Vector3(-2.42,2.95,0),.035,red);}
+   dynamics3D.oscPendulum=addPendulum(0,2.75);
+  }else if(m==='oscSpring'){
+   dynamics3D.oscVerticalSpring=addSpring(0,1.8);
+  }else if(m==='oscHarm'||m==='oscDamped'){
+   // Two equivalent oscillators side by side: a mathematical pendulum and a vertical spring oscillator.
+   dynamics3D.oscPairedPendulum=addPendulum(-1.62,2.05);
+   dynamics3D.oscPairedSpring=addSpring(1.62,1.75);
+  }else if(m==='oscRes'){
+   dynamics3D.oscVerticalSpring=addSpring(0,1.8);
+   dynCylinder(group,-1.55,2.9,0,.22,.22,.25,red,32,'z');
+   dynBox(group,-1.55,2.55,0,.62,.12,.48,darkSteel);
   }
- } dynamics3D.model=m;
+} dynamics3D.model=m;
 }
 function renderDynamics3D(){
  if(!window.THREE)return;
@@ -1427,69 +1435,181 @@ function drawStatics(w,h){grid(w,h);const g=10;
 
 function renderOsc3D(){
  const waveMode=['oscWave','oscStanding','oscSound'].includes(active);
- const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=waveMode?'hidden':'visible';
- if(waveMode)return;
- if(!window.THREE)return;
+ const layer=document.getElementById('dynamics3DCanvas');
+ if(layer)layer.style.visibility=waveMode?'hidden':'visible';
+ if(waveMode||!window.THREE)return;
  if(!dynamics3D.renderer||dynamics3D.model!==active)setupDynamics3D();
  const d=dynamics3D;if(!d.renderer||!d.scene)return;
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();
- const v=values,t=elapsed;let A,T,om,b=0;
- if(active==='oscPend'){A=v.ap*Math.PI/180;T=2*Math.PI*Math.sqrt(v.lp/10);om=2*Math.PI/T;const len=Math.max(.6,Math.min(2.5,v.lp*.72)),ang=A*Math.cos(om*t),p=new THREE.Vector3(d.oscAnchor.x+len*Math.sin(ang),d.oscAnchor.y-len*Math.cos(ang),.04);d.oscBob.position.copy(p);const old=d.oscRope;d.group.remove(old);old.geometry.dispose();d.oscRope=dynLine(d.group,d.oscAnchor,p,.025,d.materials.darkSteel);
- }else if(active==='oscSpring'||active==='oscHarm'||active==='oscDamped'||active==='oscRes'){
-  if(active==='oscSpring'){A=v.xs;T=2*Math.PI*Math.sqrt(v.ms/v.ks);om=2*Math.PI/T;}else if(active==='oscHarm'){A=v.Ah;T=v.Th;om=2*Math.PI/T;}else if(active==='oscDamped'){A=v.Ad;T=v.Td;om=2*Math.PI/T;b=v.bd;}else{om=v.wr;T=2*Math.PI/om;A=Math.min(1.5,v.Fr/Math.max(.1,Math.sqrt((4-om*om)**2+(2*v.br*om)**2)));}
-  const x=A*Math.exp(-b*t)*Math.cos(om*t),offset=Math.max(-1.35,Math.min(1.35,x*.95));
-  d.oscCart.position.x=offset;
-  const old=d.oscSpring;d.group.remove(old);old.geometry.dispose();d.oscSpring=dynSpring(d.group,-2.42,-.45+offset,1.55,0,d.materials.steel);
- }else if(active==='oscWave'||active==='oscStanding'){
-  A=active==='oscWave'?v.Aw:v.As;T=active==='oscWave'?v.lw/v.vw:2*v.Ls/(v.ns*v.vst);om=2*Math.PI/T;
-  const attr=d.oscString.geometry.attributes.position;for(let i=0;i<=180;i++){const x=-2.85+i*5.7/180,phase=active==='oscStanding'?v.ns*Math.PI*(i/180):2*Math.PI*(i/180)*5.7/v.lw,yy=active==='oscStanding'?A*Math.sin(phase)*Math.cos(om*t):A*Math.sin(phase-om*t);attr.setXYZ(i,x,1.72+yy,.02);}attr.needsUpdate=true;d.oscString.geometry.computeVertexNormals?.();
-  if(d.oscBeads)d.oscBeads.forEach((p,i)=>{const u=i/10,phase=active==='oscStanding'?v.ns*Math.PI*u:2*Math.PI*u*5.7/v.lw,yy=active==='oscStanding'?A*Math.sin(phase)*Math.cos(om*t):A*Math.sin(phase-om*t);p.position.y=1.72+yy;});
- }else if(active==='oscSound'){
-  const f=v.Fs,lambda=v.Vs/f,shift=.12;d.oscParticles.forEach((p,i)=>{const x=-2.78+i*(5.56/37),phase=2*Math.PI*(x+2.78)/lambda-2*Math.PI*1.5*t;p.position.set(x+shift*Math.sin(phase),1.65,.02);});
+ const v=values,t=elapsed;
+ const removeLine=(line)=>{if(line){d.group.remove(line);line.geometry.dispose();}};
+ const setRope=(rig,point)=>{
+  removeLine(rig.rope);
+  rig.rope=dynLine(d.group,rig.anchor,point,.024,d.materials.darkSteel);
+  rig.bob.position.copy(point);
+ };
+ const setVerticalCoil=(rig,displacement)=>{
+  rig.mass.position.y=rig.eqY-displacement;
+  removeLine(rig.coil);
+  const top=3.22,bottom=Math.max(top-.2,rig.mass.position.y+.30),turns=12,steps=192,pts=[];
+  for(let i=0;i<=steps;i++){
+   const q=i/steps,angle=q*turns*Math.PI*2;
+   pts.push(new THREE.Vector3(rig.cx+Math.cos(angle)*.095,top-(top-bottom)*q,Math.sin(angle)*.095));
+  }
+  const curve=new THREE.CatmullRomCurve3(pts);
+  rig.coil=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.027,8,false),d.materials.steel);
+  rig.coil.castShadow=true;d.group.add(rig.coil);
+ };
+ let T,A,beta=0,omega=0;
+ if(active==='oscPend'){
+  T=2*Math.PI*Math.sqrt(v.lp/10);A=v.ap*Math.PI/180;omega=2*Math.PI/T;
+  const rig=d.oscPendulum,len=Math.max(.65,Math.min(2.35,v.lp*.72)),angle=A*Math.cos(omega*t);
+  const p=new THREE.Vector3(rig.anchor.x+len*Math.sin(angle),rig.anchor.y-len*Math.cos(angle),.05);
+  setRope(rig,p);
+ }else if(active==='oscSpring'){
+  T=2*Math.PI*Math.sqrt(v.ms/v.ks);A=v.xs;omega=2*Math.PI/T;
+  const x=A*Math.exp(-beta*t)*Math.cos(omega*t);
+  setVerticalCoil(d.oscVerticalSpring,Math.max(-.55,Math.min(.55,x*.58)));
+ }else if(active==='oscHarm'||active==='oscDamped'){
+  T=active==='oscHarm'?v.Th:v.Td;A=active==='oscHarm'?v.Ah:v.Ad;beta=active==='oscDamped'?v.bd:0;omega=2*Math.PI/T;
+  const envelope=Math.exp(-beta*t),x=A*envelope*Math.cos(omega*t);
+  const pRig=d.oscPairedPendulum,sRig=d.oscPairedSpring;
+  const angle=Math.max(-.58,Math.min(.58,x*.32));
+  const len=1.58,p=new THREE.Vector3(pRig.anchor.x+len*Math.sin(angle),pRig.anchor.y-len*Math.cos(angle),.05);
+  setRope(pRig,p);
+  setVerticalCoil(sRig,Math.max(-.58,Math.min(.58,x*.34)));
+ }else if(active==='oscRes'){
+  omega=v.wr;T=2*Math.PI/omega;
+  A=Math.min(1.5,v.Fr/Math.max(.1,Math.sqrt((4-omega*omega)**2+(2*v.br*omega)**2)));
+  const x=A*Math.cos(omega*t);
+  setVerticalCoil(d.oscVerticalSpring,Math.max(-.55,Math.min(.55,x*.38)));
  }
  d.renderer.render(d.scene,d.camera);
 }
 function drawOsc(w,h){
  renderOsc3D();
  ctx.clearRect(0,0,w,h);
- const v=values,t=elapsed;let T=1,A=1,extra='';
- if(active==='oscPend'){T=2*Math.PI*Math.sqrt(v.lp/10);A=v.ap;extra='Математический маятник · T = 2π√(l/g)';}
- else if(active==='oscSpring'){T=2*Math.PI*Math.sqrt(v.ms/v.ks);A=v.xs;extra='Пружинный маятник · T = 2π√(m/k)';}
- else if(active==='oscHarm'){T=v.Th;A=v.Ah;extra='Гармонические колебания · x = A cos(ωt)';}
- else if(active==='oscDamped'){T=v.Td;A=v.Ad*Math.exp(-v.bd*t);extra='Затухающие колебания · A(t) = A₀e⁻ᵝᵗ';}
- else if(active==='oscRes'){T=2*Math.PI/v.wr;A=Math.min(1.5,v.Fr/Math.max(.1,Math.sqrt((4-v.wr*v.wr)**2+(2*v.br*v.wr)**2)));extra='Резонанс · амплитуда зависит от частоты воздействия';}
- else if(active==='oscWave'){T=v.lw/v.vw;A=v.Aw;extra='Бегущая механическая волна · v = λf';}
- else if(active==='oscStanding'){T=2*v.Ls/(v.ns*v.vst);A=v.As;extra='Стоячая волна · узлы и пучности';}
- else{T=1/v.Fs;A=1;extra='Звуковая волна · продольные колебания частиц среды';}
+ const v=values,t=elapsed;
+ const round=(x,y,ww,hh,r,fill,stroke)=>{
+  ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+ };
+ const label=(str,x,y,color='#34423a',size=11,weight=600)=>{
+  ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial, sans-serif';ctx.fillText(str,x,y);
+ };
+ const arrow=(x1,y1,x2,y2,color='#65745e',width=2)=>{
+  const a=Math.atan2(y2-y1,x2-x1);
+  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a-.45),y2-9*Math.sin(a-.45));ctx.lineTo(x2-9*Math.cos(a+.45),y2-9*Math.sin(a+.45));ctx.closePath();ctx.fill();
+ };
+ const grid=(bg='#f1f3ed')=>{
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);ctx.save();ctx.strokeStyle='rgba(94,110,97,.09)';ctx.lineWidth=1;
+  for(let x=0;x<w;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  ctx.restore();
+ };
+ let T=1,A=1,extra='';
+ if(active==='oscPend'){T=2*Math.PI*Math.sqrt(v.lp/10);A=v.ap;extra='МАТЕМАТИЧЕСКИЙ МАЯТНИК';}
+ else if(active==='oscSpring'){T=2*Math.PI*Math.sqrt(v.ms/v.ks);A=v.xs;extra='ПРУЖИННЫЙ МАЯТНИК';}
+ else if(active==='oscHarm'){T=v.Th;A=v.Ah;extra='ГАРМОНИЧЕСКИЕ КОЛЕБАНИЯ';}
+ else if(active==='oscDamped'){T=v.Td;A=v.Ad*Math.exp(-v.bd*t);extra='ЗАТУХАЮЩИЕ КОЛЕБАНИЯ';}
+ else if(active==='oscRes'){T=2*Math.PI/v.wr;A=Math.min(1.5,v.Fr/Math.max(.1,Math.sqrt((4-v.wr*v.wr)**2+(2*v.br*v.wr)**2)));extra='РЕЗОНАНС';}
+ else if(active==='oscWave'){T=v.lw/v.vw;A=v.Aw;extra='БЕГУЩАЯ МЕХАНИЧЕСКАЯ ВОЛНА';}
+ else if(active==='oscStanding'){T=2*v.Ls/(v.ns*v.vst);A=v.As;extra='СТОЯЧАЯ ВОЛНА';}
+ else{T=1/v.Fs;A=1;extra='ЗВУКОВАЯ ВОЛНА';}
  if(['oscWave','oscStanding','oscSound'].includes(active)){
-  const left=w*.09,right=w*.91,mid=h*.47,span=right-left;
+  grid('#f1f3ed');
+  round(14,12,w-28,h-24,18,'rgba(255,255,255,.62)','#dfe4da');
+  label(extra,28,34,'#35443a',11,700);
+  label('ФИЗИЧЕСКАЯ МОДЕЛЬ · ДВИЖЕНИЕ СРЕДЫ',28,51,'#7a867b',8,600);
+  const left=w*.105,right=w*.91,span=right-left;
   if(active==='oscWave'){
-   ctx.strokeStyle='#9aa49a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(left,mid);ctx.lineTo(right,mid);ctx.stroke();
-   ctx.strokeStyle='#b94f45';ctx.lineWidth=4;ctx.beginPath();
-   for(let i=0;i<=300;i++){const u=i/300,x=left+u*span,y=mid-A*Math.sin(2*Math.PI*(u*12/v.lw)-2*Math.PI*t/T)*h*.22;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
-   text('НАПРАВЛЕНИЕ РАСПРОСТРАНЕНИЯ  →',left,mid+h*.29,12,'#465047',true);
+   const base=h*.56,amp=Math.min(h*.17,Math.max(9,v.Aw*65)),cycles=12/v.lw;
+   const sourceX=left-22,clampX=right+10;
+   // Optical bench and mechanical vibrator.
+   const deckY=base+h*.19;
+   const deck=ctx.createLinearGradient(0,deckY-8,0,deckY+26);deck.addColorStop(0,'#aeb8ad');deck.addColorStop(.35,'#e1e5dc');deck.addColorStop(1,'#87958a');
+   round(left-35,deckY,span+78,25,6,deck,'#7f8b80');
+   round(sourceX-24,base-37,34,74,7,'#46554a','#29362f');
+   ctx.fillStyle='#d4a65c';ctx.beginPath();ctx.arc(sourceX-7,base,14,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#fff0c8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sourceX-7,base,8,0,Math.PI*2);ctx.stroke();
+   round(clampX-5,base-33,22,66,4,'#58665b','#354239');
+   // Equilibrium line and travelling string.
+   ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#9da99c';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(left,base);ctx.lineTo(right,base);ctx.stroke();ctx.restore();
+   const phase=(u)=>2*Math.PI*(u*cycles)-2*Math.PI*t/T;
+   const yAt=(u)=>base-amp*Math.sin(phase(u));
+   ctx.save();ctx.shadowColor='rgba(43,117,132,.35)';ctx.shadowBlur=10;ctx.strokeStyle='#3b91a0';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();
+   for(let i=0;i<=320;i++){const u=i/320,x=left+u*span,y=yAt(u);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.restore();
+   ctx.strokeStyle='#d6f1e9';ctx.lineWidth=1.2;ctx.beginPath();for(let i=0;i<=320;i++){const u=i/320,x=left+u*span,y=yAt(u)-1.4;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+   // Material points move vertically while the wave travels horizontally.
+   for(let i=0;i<=24;i++){const u=i/24,x=left+u*span,y=yAt(u);ctx.fillStyle='#c38d45';ctx.beginPath();ctx.arc(x,y,3.4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff5d8';ctx.lineWidth=1;ctx.stroke();}
+   arrow(left+span*.43,base+amp+28,left+span*.63,base+amp+28,'#b36c4f',2);
+   label('НАПРАВЛЕНИЕ ПЕРЕНОСА ЭНЕРГИИ',left+span*.34,base+amp+48,'#8a604c',8,700);
+   // One-wavelength ruler and amplitude marker.
+   const lambdaPx=Math.min(span,span*v.lw/12),bx=left+Math.min(span*.08,18),by=base-amp-19;
+   ctx.strokeStyle='#b88a43';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+lambdaPx,by);ctx.moveTo(bx,by-5);ctx.lineTo(bx,by+5);ctx.moveTo(bx+lambdaPx,by-5);ctx.lineTo(bx+lambdaPx,by+5);ctx.stroke();
+   label('λ = '+v.lw.toFixed(1)+' м',bx+Math.max(8,lambdaPx*.5-25),by-7,'#9b7134',10,700);
+   const crestX=left+span*(.25/Math.max(.25,cycles)),crestY=yAt(.25/Math.max(.25,cycles));
+   ctx.strokeStyle='#c46a58';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(crestX,base);ctx.lineTo(crestX,crestY);ctx.stroke();ctx.setLineDash([]);
+   label('A',crestX+7,(base+crestY)/2,'#b85c4c',11,700);
+   label('ВИБРАТОР',sourceX-29,base-49,'#657268',8,700);label('ЗАКРЕПЛЕНИЕ',clampX-22,base-45,'#657268',8,700);
+   label('t = '+t.toFixed(2)+' с',28,h-20,'#68776b',10,600);
+   label('T = '+T.toFixed(2)+' с  ·  f = '+(1/T).toFixed(2)+' Гц',w*.42,h-20,'#68776b',10,600);
   }else if(active==='oscStanding'){
-   ctx.strokeStyle='#9aa49a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(left,mid);ctx.lineTo(right,mid);ctx.stroke();
-   ctx.strokeStyle='#b94f45';ctx.lineWidth=4;ctx.beginPath();
-   for(let i=0;i<=300;i++){const u=i/300,x=left+u*span,y=mid-A*Math.sin(v.ns*Math.PI*u)*Math.cos(2*Math.PI*t/T)*h*.22;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
-   for(let n=0;n<=v.ns;n++){const x=left+span*n/v.ns;ctx.fillStyle='#35423c';ctx.beginPath();ctx.arc(x,mid,4,0,Math.PI*2);ctx.fill();}
-   text('УЗЛЫ  •  ПУЧНОСТИ  •  УЗЛЫ',left,mid+h*.29,12,'#465047',true);
+   const base=h*.56,amp=Math.min(h*.15,Math.max(9,v.As*37)),n=Math.max(1,Math.round(v.ns)),omega=2*Math.PI/T,k=n*Math.PI;
+   const y1=(u)=>base-amp*Math.sin(k*u-omega*t),y2=(u)=>base-amp*Math.sin(k*u+omega*t),yr=(u)=>base-2*amp*Math.sin(k*u)*Math.cos(omega*t);
+   const deckY=base+h*.18;round(left-30,deckY,span+60,22,5,'#cbd2c8','#8e9b90');
+   for(const x of [left-5,right-5]){round(x,base-43,12,86,3,'#48564c','#2d3932');round(x-7,base-46,26,9,3,'#d1a35a','#8e6d3e');}
+   ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle='#a5afa4';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,base);ctx.lineTo(right,base);ctx.stroke();ctx.restore();
+   const path=(fn,color,width,dash)=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash||[]);ctx.lineCap='round';ctx.beginPath();for(let i=0;i<=280;i++){const u=i/280,x=left+u*span,y=fn(u);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.restore();};
+   path(y1,'rgba(47,145,164,.65)',1.8,[5,4]);path(y2,'rgba(206,116,82,.7)',1.8,[5,4]);path(yr,'#355d70',4,[]);
+   for(let j=0;j<=n;j++){const u=j/n,x=left+u*span;ctx.fillStyle='#c49a50';ctx.beginPath();ctx.arc(x,base,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff5d8';ctx.lineWidth=1.2;ctx.stroke();label('УЗЕЛ',x-13,base+20,'#8c6b37',7,700);}
+   for(let j=0;j<n;j++){const u=(j+.5)/n,x=left+u*span,y=yr(u);ctx.fillStyle='#e07b61';ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fill();}
+   label('ПАДАЮЩАЯ',left+8,base-amp-18,'#2f91a4',8,700);label('ОТРАЖЁННАЯ',left+span*.36,base-amp-18,'#ce7452',8,700);label('РЕЗУЛЬТАТ',right-75,base-amp-18,'#355d70',8,700);
+   label('Узлы неподвижны · пучности колеблются с максимальной амплитудой',28,h-20,'#68776b',9,600);
   }else{
-   const spacing=span/80,shift=9,phaseRate=2*Math.PI*2*t;
-   ctx.strokeStyle='#9aa49a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,mid);ctx.lineTo(right,mid);ctx.stroke();
-   for(let i=0;i<=80;i++){const x=left+i*spacing,phase=2*Math.PI*(i*spacing/w*12)/(v.Vs/v.Fs)-phaseRate;ctx.beginPath();ctx.arc(x+shift*Math.sin(phase),mid,3.8,0,Math.PI*2);ctx.fillStyle=Math.cos(phase)>.55?'#b94f45':'#398fba';ctx.fill();}
-   text('СЖАТИЯ  •  РАЗРЕЖЕНИЯ',left,mid+h*.18,12,'#465047',true);
+   const tubeY=h*.47,tubeH=74,tubeTop=tubeY-tubeH/2,tubeBottom=tubeY+tubeH/2,physicalLength=2,lambda=v.Vs/v.Fs,shiftPx=span/physicalLength*.035;
+   // Acoustic tube with speaker, transparent wall and end sensor.
+   const tubeGrad=ctx.createLinearGradient(0,tubeTop,0,tubeBottom);tubeGrad.addColorStop(0,'rgba(177,211,211,.10)');tubeGrad.addColorStop(.5,'rgba(196,225,222,.48)');tubeGrad.addColorStop(1,'rgba(139,179,174,.16)');
+   round(left-12,tubeTop,span+24,tubeH,15,tubeGrad,'#849b91');
+   round(left-42,tubeTop-12,34,tubeH+24,7,'#46554a','#2e3b34');
+   ctx.fillStyle='#d2a35a';ctx.beginPath();ctx.arc(left-25,tubeY,18,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0c8';ctx.lineWidth=2;ctx.stroke();
+   round(right+8,tubeTop-8,17,tubeH+16,4,'#64776b','#344239');
+   // Pressure zones and moving air molecules; displacement is magnified for visibility.
+   const count=96,phaseAt=(u)=>2*Math.PI*(u*physicalLength/lambda)-2*Math.PI*t/T;
+   for(let i=0;i<count;i++){
+    const u=i/(count-1),phase=phaseAt(u),x=left+u*span+shiftPx*Math.sin(phase),y=tubeY+Math.sin(i*2.399)*tubeH*.19;
+    const compression=Math.cos(phase)<0,rad=2.5+(compression?1.1:0);
+    ctx.fillStyle=compression?'#c86d58':'#4b91a0';ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();
+   }
+   label('ИСТОЧНИК ЗВУКА',left-45,tubeTop-22,'#657268',8,700);label('СРЕДА: ВОЗДУХ',left+span*.43,tubeTop-15,'#657268',8,700);
+   label('СЖАТИЕ',left+span*.16,tubeBottom+19,'#b45f4e',9,700);label('РАЗРЕЖЕНИЕ',left+span*.55,tubeBottom+19,'#3f8290',9,700);
+   arrow(left+span*.25,tubeBottom+34,left+span*.7,tubeBottom+34,'#718477',1.8);
+   // Pressure variation is graphed separately: sound itself is longitudinal.
+   const graphY=h*.79,graphAmp=17;ctx.strokeStyle='#c4cbc1';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,graphY);ctx.lineTo(right,graphY);ctx.stroke();
+   ctx.strokeStyle='#c86d58';ctx.lineWidth=2.4;ctx.beginPath();
+   for(let i=0;i<=260;i++){const u=i/260,x=left+u*span,y=graphY-graphAmp*Math.cos(phaseAt(u));i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+   label('ИЗМЕНЕНИЕ ДАВЛЕНИЯ ВДОЛЬ ТРУБЫ',left,graphY+31,'#68776b',8,700);
+   label('λ = '+lambda.toFixed(2)+' м  ·  f = '+v.Fs.toFixed(0)+' Гц',left,h-17,'#68776b',10,600);
+   label('Частицы колеблются вдоль направления распространения →',w*.43,h-17,'#68776b',8,600);
   }
-  text('t = '+t.toFixed(2)+' с',left,h*.91,12,'#899c45',true);
-  text('T = '+T.toFixed(2)+' с',w*.42,h*.91,12,'#465047',true);
-  text(active==='oscSound'?'λ = '+(v.Vs/v.Fs).toFixed(2)+' м':'A = '+A.toFixed(2)+' м',w*.72,h*.91,12,'#b94f45',true);
   return;
  }
- text(extra,Math.max(18,w*.055),h*.91,12,'#465047',true);
- text('t = '+t.toFixed(2)+' с',Math.max(18,w*.055),h*.96,11,'#899c45',true);
- text('T = '+T.toFixed(2)+' с',w*.42,h*.96,11,'#465047',true);
- text('A = '+A.toFixed(2),w*.75,h*.96,11,'#b94f45',true);
+ // 3D apparatus labels: one pendulum, one spring, or a side-by-side comparison.
+ if(active==='oscHarm'||active==='oscDamped'){
+  round(18,16,w*.43,29,8,'rgba(248,250,244,.9)','#d9dfd4');label('МАТЕМАТИЧЕСКИЙ МАЯТНИК',28,35,'#425348',9,700);
+  round(w*.52,16,w*.34,29,8,'rgba(248,250,244,.9)','#d9dfd4');label('ПРУЖИННЫЙ МАЯТНИК',w*.54,35,'#425348',9,700);
+  const envelope=active==='oscDamped'?Math.exp(-v.bd*t):1;
+  label('x(t) = '+(A*envelope*Math.cos(2*Math.PI*t/T)).toFixed(2)+' м',28,h-18,'#536451',10,700);
+  label('T = '+T.toFixed(2)+' с',w*.72,h-18,'#536451',10,700);
+ }else{
+  round(18,16,Math.min(w*.55,260),29,8,'rgba(248,250,244,.9)','#d9dfd4');label(extra,28,35,'#425348',9,700);
+  label('t = '+t.toFixed(2)+' с',28,h-18,'#536451',10,700);
+  label('T = '+T.toFixed(2)+' с',w*.42,h-18,'#536451',10,700);
+  label('A = '+A.toFixed(2),w*.75,h-18,'#a65d4e',10,700);
+ }
 }
 function updateResults(){if(active==='staticsForces'){const g=10,a=values.aS*Math.PI/180,b=values.bS*Math.PI/180,den=Math.sin(a+b),T1=values.mS*g*Math.cos(b)/den,T2=values.mS*g*Math.cos(a)/den;$('#result').textContent='T₁ = '+T1.toFixed(2)+' Н · T₂ = '+T2.toFixed(2)+' Н · mg = '+(values.mS*g).toFixed(2)+' Н';}else if(active==='staticsLever'){const P=values.mL*10,F=P*values.aL/values.bL,M=P*values.aL;$('#result').textContent='P = '+P.toFixed(2)+' Н · F = '+F.toFixed(2)+' Н · M = '+M.toFixed(2)+' Н·м';}else if(active==='staticsBeam'){const RA=10*(values.mB/2+values.mP*(1-values.xP)),RB=10*(values.mB/2+values.mP*values.xP);$('#result').textContent='Rₐ = '+RA.toFixed(2)+' Н · Rᵦ = '+RB.toFixed(2)+' Н · Rₐ+Rᵦ = '+(RA+RB).toFixed(2)+' Н';}else if(active==='circular'){const R=values.r,v=values.vc,omega=v/R,T=2*Math.PI/omega,an=v*v/R;$('#result').textContent=`ω = ${omega.toFixed(2)} рад/с · aₙ = ${an.toFixed(2)} м/с² · T = ${T.toFixed(2)} с`;}else if(active==='projectile'){const v=values.vp,theta=values.angle*Math.PI/180,h0=values.h0,g=10,vy=v*Math.sin(theta),vx=v*Math.cos(theta),flight=(vy+Math.sqrt(vy*vy+2*g*h0))/g,range=vx*flight,maxY=h0+vy*vy/(2*g);$('#result').textContent=`Время полёта = ${flight.toFixed(2)} с · дальность = ${range.toFixed(2)} м · Hmax = ${maxY.toFixed(2)} м`;}else if(['energy','energyPend','energyFall'].includes(active)){const m=values.m,h=values.h,g=10;let ep,ek,total;if(active==='energy'){const L=12,hh=Math.min(h,L*.95),a=g*hh/L,tEnd=Math.sqrt(2*L/a),t=elapsed%(tEnd+1.15),sNow=Math.min(L,.5*a*Math.min(t,tEnd)**2),hNow=Math.max(0,hh*(1-sNow/L)),v=Math.sqrt(Math.max(0,2*g*(hh-hNow)));ek=.5*m*v*v;ep=m*g*hNow;}else if(active==='energyFall'){const tEnd=Math.sqrt(2*h/g),t=elapsed%(tEnd+1),drop=Math.min(h,.5*g*t*t),v=Math.sqrt(2*g*drop);ep=m*g*(h-drop);ek=.5*m*v*v;}else{const Lp=12,theta0=Math.acos(Math.max(-1,Math.min(1,1-h/Lp))),correction=1+theta0**2/16+11*theta0**4/3072+173*theta0**6/737280,T=2*Math.PI*Math.sqrt(Lp/g)*correction,angle=theta0*Math.cos(2*Math.PI*elapsed/T),height=Lp*(1-Math.cos(angle));ep=m*g*height;ek=.5*m*Math.max(0,2*g*(h-height));}total=ep+ek;$('#result').textContent=`Eₖ = ${ek.toFixed(2)} Дж · Eₚ = ${ep.toFixed(2)} Дж · E = ${total.toFixed(2)} Дж`;}else if(active==='uniform'){const v=values.vu,t=elapsed%Math.max(1,75/Math.max(v,.01)),s=Math.min(75,v*t);$('#result').textContent='v = '+v.toFixed(2)+' м/с · s = '+s.toFixed(2)+' м';}else if(active==='freefall'){const g=10,h0=values.hf,tEnd=Math.sqrt(2*h0/g),t=Math.min(elapsed%(tEnd+1.2),tEnd),v=g*t,s=.5*g*t*t;$('#result').textContent='v = '+v.toFixed(2)+' м/с · h = '+Math.max(0,h0-s).toFixed(2)+' м · tпад = '+tEnd.toFixed(2)+' с';}else if(active==='motion'){const v0=values.v0,a=values.a,limit=50,tEnd=a>0?(-v0+Math.sqrt(v0*v0+2*a*limit))/a:limit/Math.max(v0,.1),simT=Math.min(elapsed%(tEnd+1),tEnd),v=v0+a*simT,s=v0*simT+.5*a*simT*simT;$('#result').textContent='v(t) = '+v.toFixed(2)+' м/с · s(t) = '+s.toFixed(2)+' м'}else if(active.startsWith('osc')){let T,A,om,b=0,extra='';if(active==='oscPend'){T=2*Math.PI*Math.sqrt(values.lp/10);A=values.ap*Math.PI/180;om=2*Math.PI/T;extra='g=10 м/с²';}else if(active==='oscSpring'){T=2*Math.PI*Math.sqrt(values.ms/values.ks);A=values.xs;om=2*Math.PI/T;}else if(active==='oscHarm'){T=values.Th;A=values.Ah;om=2*Math.PI/T;}else if(active==='oscDamped'){T=values.Td;A=values.Ad;om=2*Math.PI/T;b=values.bd;extra='A(t)='+ (A*Math.exp(-b*elapsed)).toFixed(2)+' м';}else if(active==='oscRes'){om=values.wr;T=2*Math.PI/om;A=Math.min(1.5,values.Fr/Math.max(.1,Math.sqrt((4-om*om)**2+(2*values.br*om)**2)));extra='Амплитуда отклика ≈'+A.toFixed(2)+' усл.';}else if(active==='oscWave'){A=values.Aw;T=values.lw/values.vw;om=2*Math.PI/T;extra='f='+ (1/T).toFixed(2)+' Гц · λ='+values.lw+' м';}else if(active==='oscStanding'){A=values.As;T=2*values.Ls/(values.ns*values.vst);om=2*Math.PI/T;extra='λₙ='+ (2*values.Ls/values.ns).toFixed(2)+' м · v='+values.vst+' м/с';}else{A=1;T=1/values.Fs;om=2*Math.PI/T;extra='λ='+ (values.Vs/values.Fs).toFixed(2)+' м';}$('#result').textContent='T='+T.toFixed(2)+' с · x(t)='+(A*Math.exp(-b*elapsed)*Math.cos(om*elapsed)).toFixed(2)+' · '+extra;}else if(active==='momentum'||active==='collision'){const [v1f,v2f]=calcCollision(),p0=values.m1*values.v1+values.m2*values.v2,pf=values.m1*v1f+values.m2*v2f,k0=.5*values.m1*values.v1**2+.5*values.m2*values.v2**2,kf=.5*values.m1*v1f**2+.5*values.m2*v2f**2;$('#result').textContent='p до = '+p0.toFixed(2)+' · p после = '+pf.toFixed(2)+' кг·м/с · Eк до = '+k0.toFixed(2)+' Дж · Eк после = '+kf.toFixed(2)+' Дж';}else if(active==='impulse'){const J=values.Fi*values.ti;$('#result').textContent='J = '+J.toFixed(2)+' Н·с · Δp = '+J.toFixed(2)+' кг·м/с · v = '+(values.v0i+J/values.mi).toFixed(2)+' м/с';}else if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active)){let r='';if(active==='electroCharges'){const F=9e9*Math.abs(values.q1*values.q2)*1e-12/(values.rq*1e-2)**2;r='F = '+F.toFixed(3)+' Н · '+(values.q1===0||values.q2===0?'взаимодействия нет':values.q1*values.q2>0?'отталкиваются':'притягиваются');}else if(active==='electroField'){const E=9e9*Math.abs(values.qE)*1e-6/(values.rE*1e-2)**2;r='E = '+E.toExponential(3)+' Н/Кл';}else if(active==='electroVoltage'){r='E = '+(values.Vpl/(values.dpl/100)).toFixed(2)+' В/м';}else if(active==='capacitor'){const Q=values.Ccap*values.Ucap,W=.5*values.Ccap*1e-6*values.Ucap**2;r='Q = '+Q.toFixed(2)+' мкКл · W = '+W.toFixed(4)+' Дж';}else if(active==='magWire'){r='B = '+(2e-7*values.Iw/(values.rw/100)).toExponential(3)+' Тл';}else if(active==='magCoil'){r='B = '+(4*Math.PI*1e-7*values.Ncoil*values.Icoil/(values.Lcoil/100)).toExponential(3)+' Тл · '+(values.Icoil===0?'тока нет':values.Icoil>0?'N справа':'N слева');}else if(active==='magAmpere'){r='F = '+(values.Ia*values.Ba*(values.La/100)*Math.sin(values.angA*Math.PI/180)).toFixed(3)+' Н';}else if(active==='magLorentz'){r='F = '+Math.abs(values.qL*1e-6*values.vL*values.BL*Math.sin(values.angL*Math.PI/180)).toExponential(3)+' Н';}else if(active==='magCurrents'){r='F/L = '+(2e-7*values.Ic1*values.Ic2/(values.dc/100)).toExponential(3)+' Н/м · '+(values.dirC===0?'притяжение':'отталкивание');}else if(active==='indFlux'){r='Φ = '+(values.Bind*values.Aind*1e-4*Math.cos(values.phiAng*Math.PI/180)).toFixed(5)+' Вб';}else if(active==='indFaraday'||active==='indLenz'){const N=values.Nind,z=Math.max(-.2,Math.min(.2,values.zind/100+values.vind*elapsed)),v=(paused||(z===.2&&values.vind>0)||(z===-.2&&values.vind<0))?0:values.vind,a=values.aind/100,R=values.Rind,B0=.2,phi0=B0*Math.PI*a*a,den=1+z*z/(a*a),dPhidz=-3*z*phi0/(a*a*Math.pow(den,2.5)),emf=-N*dPhidz*v,current=emf/R;r='Φ₁ = '+(phi0/Math.pow(den,1.5)).toExponential(3)+' Вб · ε = '+emf.toExponential(3)+' В · I = '+current.toExponential(3)+' А';}else if(active==='indTransformer'){r='U₂ = '+(values.Utr*values.N2tr/values.N1tr).toFixed(2)+' В';}$('#result').textContent=r;}else if(active==='ohm'){$('#result').textContent=`I = ${(values.U/values.R).toFixed(3)} А`}else if(['spring','friction','buoyancy','incline','newton'].includes(active)){let r='';if(active==='spring')r=`Fупр=${(-values.k*values.dx).toFixed(2)} Н`;if(active==='friction'){const fr=values.mu*values.mf*10,actual=Math.min(values.pull,fr),net=Math.max(0,values.pull-fr);r=`Fтр=${actual.toFixed(2)} Н · ΣFₓ=${net.toFixed(2)} Н · a=${(net/values.mf).toFixed(2)} м/с²`;}if(active==='buoyancy'){const V=values.vol,rho=values.rho,rb=values.rbody,Vsub=V*Math.min(1,rb/rho),fa=rho*10*Vsub,P=rb*V*10;r=`Vпогр=${Vsub.toFixed(4)} м³ · FА=${fa.toFixed(2)} Н · P=${P.toFixed(2)} Н`;}if(active==='incline')r=`mg=${(values.mi*10).toFixed(2)} Н · N=${(values.mi*10*Math.cos(values.incl*Math.PI/180)).toFixed(2)} Н`;if(active==='newton')r='ΣFₓ='+(values.f1+values.f2+values.f5-values.f3-values.fres-values.f6).toFixed(2)+' Н · a=ΣF/m='+((values.f1+values.f2+values.f5-values.f3-values.fres-values.f6)/values.massN).toFixed(2)+' м/с² · N=mg='+(values.massN*10).toFixed(2)+' Н';$('#result').textContent=r;}else if(active==='optics'){const b=values.beta*Math.PI/180,sa=values.n*Math.sin(b),a=sa<=1?Math.asin(sa)*180/Math.PI:null;$('#result').textContent=a===null?'Выбранные β и n₂ приводят к невозможному преломлению':`β = ${values.beta.toFixed(1)}° · α = ${a.toFixed(2)}°`}}
 const oldUpdateResults=updateResults;updateResults=function(){if(['ohm','series','parallel','power','heating'].includes(active)){let R,I,P,Q;if(active==='ohm'){I=values.U/values.R;P=values.U*I;$('#result').textContent='I = '+I.toFixed(2)+' А · P = '+P.toFixed(2)+' Вт';}else if(active==='series'){R=values.R1s+values.R2s;I=values.Us/R;$('#result').textContent='Rобщ = '+R.toFixed(2)+' Ом · I = '+I.toFixed(2)+' А · U₁ = '+(I*values.R1s).toFixed(2)+' В · U₂ = '+(I*values.R2s).toFixed(2)+' В';}else if(active==='parallel'){R=1/(1/values.R1p+1/values.R2p);const i1=values.Up/values.R1p,i2=values.Up/values.R2p;$('#result').textContent='Rобщ = '+R.toFixed(2)+' Ом · I₁ = '+i1.toFixed(2)+' А · I₂ = '+i2.toFixed(2)+' А · Iобщ = '+(i1+i2).toFixed(2)+' А';}else if(active==='power'){I=values.Uw/values.Rw;P=values.Uw*I;$('#result').textContent='I = '+I.toFixed(2)+' А · P = '+P.toFixed(2)+' Вт · W за 1 с = '+P.toFixed(2)+' Дж';}else{Q=values.Ih*values.Ih*values.Rh*values.th;$('#result').textContent='Q = '+Q.toFixed(2)+' Дж · P = '+(Q/values.th).toFixed(2)+' Вт';}return;}if(['reflection','lens','diverging','prism','mirrors'].includes(active)){if(active==='reflection')$('#result').textContent='Угол отражения β = '+values.ar.toFixed(1)+'°';if(active==='lens'||active==='diverging'){const collecting=active==='lens',f=collecting?values.fl:-values.fd,d=collecting?values.do:values.dd,den=1/f-1/d,di=Math.abs(den)<1e-9?Infinity:1/den;$('#result').textContent=Number.isFinite(di)?'F′ = '+di.toFixed(2)+' см · увеличение Γ = '+(-di/d).toFixed(2)+'×':'Предмет в фокусе: изображение на бесконечности';}if(active==='prism')$('#result').textContent='Угол призмы = '+values.dp+'° · направление спектра изменяется';if(active==='mirrors')$('#result').textContent='d = '+values.dm+' см · y = '+values.my+' см';return;}oldUpdateResults();};
