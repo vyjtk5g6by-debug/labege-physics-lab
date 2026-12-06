@@ -1096,20 +1096,150 @@ function drawElectricConcept(w,h){
  label('СХЕМА: ИСТОЧНИК → КЛЮЧ → АМПЕРМЕТР → РЕЗИСТОР',500,542,10,'#8a938b',false);
 }
 function drawOptics(w,h){
- grid(w,h);const cx=w*.5,cy=h*.48,len=Math.min(w,h)*.38;
- if(active==='reflection'){const a=values.ar*Math.PI/180;ctx.strokeStyle='#68716a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(cx-len,cy);ctx.lineTo(cx+len,cy);ctx.stroke();ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(cx,cy-len);ctx.lineTo(cx,cy+len);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#ef795d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-len*Math.sin(a),cy-len*Math.cos(a));ctx.lineTo(cx,cy);ctx.stroke();ctx.strokeStyle='#ef795d';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+len*Math.sin(a),cy-len*Math.cos(a));ctx.stroke();text('α = β = '+values.ar+'°',w*.07,h*.13,15,'#899c45',true);text('Падающий луч',w*.07,h*.18,12,'#b77a28');text('Отражённый луч',w*.07,h*.22,12,'#ef795d');text('Зеркало',cx+len*.4,cy+20,12);return;}
- if(active==='mirrors'){const d=values.dm,scale=len/80,mirrorX=cx,ox=mirrorX-d*scale,oy=cy-values.my*scale,ix=mirrorX+d*scale,iy=oy;ctx.strokeStyle='#92978e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(mirrorX,cy-len*.8);ctx.lineTo(mirrorX,cy+len*.8);ctx.stroke();ctx.strokeStyle='#899c45';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ox,oy+len*.22);ctx.lineTo(ox,oy-len*.22);ctx.stroke();ctx.fillStyle='#899c45';ctx.beginPath();ctx.moveTo(ox,oy-len*.22);ctx.lineTo(ox-7,oy-len*.22+12);ctx.lineTo(ox+7,oy-len*.22+12);ctx.closePath();ctx.fill();ctx.strokeStyle='#ef795d';ctx.setLineDash([5,4]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ix,iy+len*.22);ctx.lineTo(ix,iy-len*.22);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ef795d';ctx.beginPath();ctx.moveTo(ix,iy-len*.22);ctx.lineTo(ix-7,iy-len*.22+12);ctx.lineTo(ix+7,iy-len*.22+12);ctx.closePath();ctx.fill();text('Предмет',ox-30,oy+len*.3,12,'#899c45',true);text('Виртуальное изображение',ix-65,iy-len*.32,12,'#ef795d',true);text('Зеркало',mirrorX+8,cy+10,12);text('d = dизобр = '+d+' см',w*.06,30,14,'#899c45',true);text('y = '+values.my+' см',w*.06,55,13,'#ef795d',true);return;}
- if(active==='lens'||active==='diverging'){const collecting=active==='lens',focal=collecting?values.fl:-values.fd,d=collecting?values.do:values.dd,den=1/focal-1/d,di=Math.abs(den)<1e-9?Infinity:1/den,mag=Number.isFinite(di)?-di/d:Infinity,scale=len/90,objectX=cx-d*scale,imageX=cx+Math.max(-len*1.7,Math.min(len*1.7,(Number.isFinite(di)?di:len*2)*scale));ctx.strokeStyle='#92978e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(w*.08,cy);ctx.lineTo(w*.92,cy);ctx.stroke();
- ctx.strokeStyle='#ef795d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy-len*.52);ctx.lineTo(cx,cy+len*.52);ctx.stroke();ctx.fillStyle='#ef795d';for(const sign of [-1,1]){const y=cy+sign*len*.52,dir=collecting?sign:-sign;ctx.beginPath();ctx.moveTo(cx,y);ctx.lineTo(cx-7,y-dir*12);ctx.lineTo(cx+7,y-dir*12);ctx.closePath();ctx.fill();}
- const fx=Math.abs(focal)*scale;for(const sign of [-1,1]){const x=cx+sign*fx;ctx.strokeStyle='#d18b2b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,cy-7);ctx.lineTo(x,cy+7);ctx.stroke();text('F',x-4,cy+22,12,'#b77a28',true);}
- const objH=len*.18;ctx.strokeStyle='#899c45';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(objectX,cy);ctx.lineTo(objectX,cy-objH);ctx.stroke();ctx.fillStyle='#899c45';ctx.beginPath();ctx.moveTo(objectX,cy-objH);ctx.lineTo(objectX-6,cy-objH+10);ctx.lineTo(objectX+6,cy-objH+10);ctx.closePath();ctx.fill();
- if(Number.isFinite(di)){const imageH=Math.max(5,Math.min(len*.5,objH*Math.abs(mag))),tipY=cy-(mag*objH<0?-imageH:imageH);ctx.strokeStyle='#ef795d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(imageX,cy);ctx.lineTo(imageX,tipY);ctx.stroke();ctx.fillStyle='#ef795d';ctx.beginPath();ctx.moveTo(imageX,tipY);ctx.lineTo(imageX-6,tipY+(tipY<cy?10:-10));ctx.lineTo(imageX+6,tipY+(tipY<cy?10:-10));ctx.closePath();ctx.fill();}
- text((collecting?'Собирающая':'Рассеивающая')+' линза',cx+10,cy-len*.56,12,'#ef795d',true);text('f = '+focal+' см · d = '+d+' см',w*.06,30,14,'#899c45',true);text(Number.isFinite(di)?'F′ = '+di.toFixed(1)+' см · Γ = '+Math.abs(mag).toFixed(2):'Изображение на бесконечности',w*.06,55,14,'#ef795d',true);text(collecting?(di>0?'Действительное изображение':'Виртуальное изображение'):'Виртуальное, прямое, уменьшенное изображение',w*.06,h*.92,12);return;}
- if(active==='prism'){const angle=values.dp,spread=2.5+(angle-20)/40*7,px1=w*.31,px2=w*.69,py=cy,rad=Math.min(w*.105,h*.22),colors=['#d73535','#ef842b','#e8ce30','#35a64a','#2693d1','#4653bc','#8349aa'];ctx.fillStyle='#edf3dc';ctx.strokeStyle='#92978e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px1-rad*.52,py+rad*.42);ctx.lineTo(px1+rad*.52,py+rad*.42);ctx.lineTo(px1,py-rad*.58);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(px2-rad*.52,py-rad*.42);ctx.lineTo(px2+rad*.52,py-rad*.42);ctx.lineTo(px2,py+rad*.58);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#f4d54b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(w*.07,py);ctx.lineTo(px1-rad*.5,py);ctx.stroke();for(let i=0;i<7;i++){const offset=(i-3)*spread,yMid=py+offset,xExit=px1+rad*.25,xEnter=px2-rad*.25,xOut=px2+rad*.25;ctx.strokeStyle=colors[i];ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(xExit,py);ctx.lineTo(xEnter,yMid);ctx.lineTo(xOut,py);ctx.stroke();}ctx.strokeStyle='#f4d54b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(px2+rad*.25,py);ctx.lineTo(w*.92,py);ctx.stroke();text('Белый → спектр → белый',w*.07,30,14,'#899c45',true);text('1-я призма',px1-rad*.45,py+rad*.72,11,'#68716a',true);text('2-я призма',px2-rad*.45,py+rad*.72,11,'#68716a',true);text('Угол призм = '+angle+'°',w*.07,55,13,'#899c45',true);text('Вторая призма собирает цветные лучи обратно',w*.07,h*.92,12);return;}
-grid(w,h);const betaDeg=values.beta,n2=values.n,n1=1,beta=betaDeg*Math.PI/180,sinAlpha=n2*Math.sin(beta);const totalInternal=sinAlpha>1,alpha=totalInternal?Math.PI/2:Math.asin(Math.min(1,sinAlpha));
- ctx.fillStyle='#edf3dc';ctx.fillRect(0,cy,w,h-cy);ctx.fillStyle='#fbfaf6';ctx.fillRect(0,0,w,cy);ctx.strokeStyle='#92978e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.stroke();ctx.strokeStyle='#92978e';ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(cx,12);ctx.lineTo(cx,h-12);ctx.stroke();ctx.setLineDash([]);
- if(!totalInternal){ctx.strokeStyle='#ef795d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-len*Math.sin(alpha),cy-len*Math.cos(alpha));ctx.lineTo(cx,cy);ctx.stroke();ctx.strokeStyle='#ef795d';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+len*Math.sin(beta),cy+len*Math.cos(beta));ctx.stroke();text(`α = ${(alpha*180/Math.PI).toFixed(1)}°`,w*.07,h*.12,15,'#b77a28',true);text(`β = ${betaDeg.toFixed(0)}°`,w*.07,h*.17,15,'#899c45',true);}else{text('Для выбранных β и n₂ преломлённый луч невозможен',w*.07,h*.14,13,'#b54b42',true);}
- text(`n₁ = 1.00 (воздух)`,w*.07,h*.22,12);text(`n₂ = ${n2.toFixed(2)}`,w*.07,h*.27,13);text('Воздух',cx+14,cy-12,12);text('Среда 2',cx+14,cy+25,12);text('β и n₂ изменяются ползунками',w*.07,h*.92,12);
+ const ctx2=ctx,cx=w*.5,cy=h*.49,small=Math.min(w,h),scale=small/720;
+ const px=v=>v*scale;
+ const rounded=(x,y,ww,hh,r,fill,stroke)=>{
+  ctx2.beginPath();ctx2.moveTo(x+r,y);ctx2.arcTo(x+ww,y,x+ww,y+hh,r);ctx2.arcTo(x+ww,y+hh,x,y+hh,r);ctx2.arcTo(x,y+hh,x,y,r);ctx2.arcTo(x,y,x+ww,y,r);
+  if(fill){ctx2.fillStyle=fill;ctx2.fill();}if(stroke){ctx2.strokeStyle=stroke;ctx2.lineWidth=px(1.5);ctx2.stroke();}
+ };
+ const label=(s,x,y,color='#314454',size=12,bold=false)=>text(s,x,y,px(size),color,bold);
+ const ray=(x1,y1,x2,y2,color='#f2b84b',width=3,dash=[])=>{
+  ctx2.save();ctx2.strokeStyle=color;ctx2.lineWidth=px(width);ctx2.lineCap='round';ctx2.setLineDash(dash.map(px));ctx2.shadowColor=color;ctx2.shadowBlur=px(7);ctx2.beginPath();ctx2.moveTo(x1,y1);ctx2.lineTo(x2,y2);ctx2.stroke();ctx2.restore();
+ };
+ const arrow=(x1,y1,x2,y2,color='#f2b84b',width=3)=>{
+  ray(x1,y1,x2,y2,color,width);const a=Math.atan2(y2-y1,x2-x1),q=px(10);
+  ctx2.fillStyle=color;ctx2.beginPath();ctx2.moveTo(x2,y2);ctx2.lineTo(x2-q*Math.cos(a-.48),y2-q*Math.sin(a-.48));ctx2.lineTo(x2-q*Math.cos(a+.48),y2-q*Math.sin(a+.48));ctx2.closePath();ctx2.fill();
+ };
+ const background=(subtitle)=>{
+  const g=ctx2.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f8fafb');g.addColorStop(.72,'#e9eff1');g.addColorStop(1,'#d7e0e3');ctx2.fillStyle=g;ctx2.fillRect(0,0,w,h);
+  ctx2.save();ctx2.globalAlpha=.16;for(let x=px(24);x<w;x+=px(42)){ctx2.strokeStyle='#a8b8c0';ctx2.lineWidth=1;ctx2.beginPath();ctx2.moveTo(x,0);ctx2.lineTo(x,h);ctx2.stroke();}ctx2.restore();
+  const by=h*.83;const bench=ctx2.createLinearGradient(0,by,0,h);bench.addColorStop(0,'#c7d1d5');bench.addColorStop(1,'#8e9da5');ctx2.fillStyle=bench;ctx2.fillRect(0,by,w,h-by);
+  ctx2.fillStyle='rgba(37,54,66,.12)';ctx2.fillRect(0,by,w,px(4));
+  rounded(px(18),px(16),Math.min(w-px(36),px(270)),px(34),px(8),'rgba(255,255,255,.82)','rgba(117,139,150,.25)');
+  label('LABEGE  /  ОПТИЧЕСКАЯ ЛАБОРАТОРИЯ',px(30),px(38),'#526978',10,true);
+  if(subtitle)label(subtitle,px(30),px(68),'#263e4d',15,true);
+ };
+ const rail=(y)=>{
+  const g=ctx2.createLinearGradient(0,y-px(7),0,y+px(8));g.addColorStop(0,'#f8fbfc');g.addColorStop(.45,'#81939d');g.addColorStop(.55,'#526772');g.addColorStop(1,'#dce4e7');
+  rounded(w*.08,y-px(7),w*.84,px(15),px(5),g,'#71848e');
+  for(let i=0;i<=40;i++){const x=w*.08+w*.84*i/40;ctx2.strokeStyle=i%5===0?'#344c5a':'rgba(52,76,90,.5)';ctx2.lineWidth=px(i%5===0?1.5:1);ctx2.beginPath();ctx2.moveTo(x,y-px(5));ctx2.lineTo(x,y-px(i%5===0?13:9));ctx2.stroke();}
+ };
+ const stand=(x,y)=>{
+  const g=ctx2.createLinearGradient(x-px(10),0,x+px(10),0);g.addColorStop(0,'#526873');g.addColorStop(.45,'#d8e1e4');g.addColorStop(1,'#647985');
+  rounded(x-px(7),y-px(34),px(14),px(34),px(3),g,'#607782');rounded(x-px(22),y-px(3),px(44),px(8),px(3),'#647985','#435965');
+ };
+ const arrowObject=(x,baseY,topY,color='#b45c4a',dashed=false)=>{
+  stand(x,baseY);ray(x,topY,x,baseY-px(3),color,px(2.8),dashed?[5,4]:[]);
+  ctx2.fillStyle=color;ctx2.beginPath();ctx2.moveTo(x,topY-px(2));ctx2.lineTo(x-px(7),topY+px(10));ctx2.lineTo(x+px(7),topY+px(10));ctx2.closePath();ctx2.fill();
+  rounded(x-px(4),baseY-px(38),px(8),px(5),px(2),'#b68b53','#886b45');
+ };
+ const lensShape=(x,y,kind)=>{
+  const hh=px(112),ww=px(kind==='convex'?24:16);
+  const g=ctx2.createLinearGradient(x-ww,0,x+ww,0);g.addColorStop(0,'rgba(91,172,205,.24)');g.addColorStop(.35,'rgba(205,244,255,.78)');g.addColorStop(.65,'rgba(116,194,224,.42)');g.addColorStop(1,'rgba(67,137,176,.25)');
+  ctx2.save();ctx2.shadowColor='rgba(37,85,110,.25)';ctx2.shadowBlur=px(14);ctx2.beginPath();
+  if(kind==='convex'){ctx2.moveTo(x,y-hh/2);ctx2.quadraticCurveTo(x+ww*1.65,y,x,y+hh/2);ctx2.quadraticCurveTo(x-ww*1.65,y,x,y-hh/2);}
+  else{ctx2.moveTo(x-ww,y-hh/2);ctx2.quadraticCurveTo(x+ww*.55,y,x-ww,y+hh/2);ctx2.quadraticCurveTo(x-ww*.45,y,x-ww,y-hh/2);}
+  ctx2.closePath();ctx2.fillStyle=g;ctx2.fill();ctx2.strokeStyle='#4b91b0';ctx2.lineWidth=px(2);ctx2.stroke();ctx2.restore();
+  ray(x-px(2),y-hh*.42,x-px(2),y+hh*.42,'rgba(255,255,255,.9)',1.5);
+ };
+ const prism=(x,y,size,inverted=false)=>{
+  const g=ctx2.createLinearGradient(x-size*.55,y-size*.5,x+size*.5,y+size*.5);g.addColorStop(0,'rgba(200,241,255,.78)');g.addColorStop(.48,'rgba(125,194,224,.42)');g.addColorStop(1,'rgba(230,250,255,.82)');
+  ctx2.save();ctx2.shadowColor='rgba(37,85,110,.24)';ctx2.shadowBlur=px(16);ctx2.beginPath();
+  if(!inverted){ctx2.moveTo(x-size*.58,y+size*.42);ctx2.lineTo(x+size*.58,y+size*.42);ctx2.lineTo(x,y-size*.62);}
+  else{ctx2.moveTo(x-size*.58,y-size*.42);ctx2.lineTo(x+size*.58,y-size*.42);ctx2.lineTo(x,y+size*.62);}
+  ctx2.closePath();ctx2.fillStyle=g;ctx2.fill();ctx2.strokeStyle='#5797b2';ctx2.lineWidth=px(2.2);ctx2.stroke();ctx2.restore();
+ };
+ const colors=['#d94c43','#e88b36','#e6c94b','#55a66c','#398fbd','#5269b7','#8559a7'];
+ // Each experiment uses a photographic-style optical-bench scene with the same physical parameters and calculations.
+ if(active==='reflection'){
+  background('ЗАКОН ОТРАЖЕНИЯ СВЕТА');const mirrorY=cy+px(35),a=values.ar*Math.PI/180,L=Math.min(w*.34,px(230));
+  rail(h*.78);const mg=ctx2.createLinearGradient(0,mirrorY-px(8),0,mirrorY+px(8));mg.addColorStop(0,'#f7fbfd');mg.addColorStop(.35,'#9fb5c0');mg.addColorStop(.55,'#536c79');mg.addColorStop(1,'#dce6e9');
+  rounded(cx-L*.78,mirrorY-px(8),L*1.56,px(16),px(4),mg,'#526a76');ctx2.fillStyle='rgba(45,69,82,.18)';ctx2.fillRect(cx-L*.78,mirrorY+px(9),L*1.56,px(5));
+  // normal and equal incident/reflected angles measured from it
+  ray(cx,mirrorY-L*.82,cx,mirrorY+L*.52,'#8296a0',1.5,[5,5]);
+  const sx=cx-L*Math.sin(a),sy=mirrorY-L*Math.cos(a),ex=cx+L*Math.sin(a),ey=mirrorY-L*Math.cos(a);
+  arrow(sx,sy,cx,mirrorY,'#e2a33d',3.8);arrow(cx,mirrorY,ex,ey,'#39a1bd',3.8);
+  ctx2.strokeStyle='#d5a04b';ctx2.lineWidth=px(1.6);ctx2.beginPath();ctx2.arc(cx,mirrorY,px(38),-Math.PI/2-a,-Math.PI/2);ctx2.stroke();
+  ctx2.strokeStyle='#48a4bd';ctx2.beginPath();ctx2.arc(cx,mirrorY,px(38),-Math.PI/2,-Math.PI/2+a);ctx2.stroke();
+  rounded(px(22),h*.12,px(170),px(72),px(9),'rgba(255,255,255,.88)','rgba(93,123,137,.25)');
+  label('ПАДАЮЩИЙ ЛУЧ',px(34),h*.12+px(20),'#b47a2c',10,true);label('ОТРАЖЁННЫЙ ЛУЧ',px(34),h*.12+px(43),'#2688a4',10,true);label('α = β = '+values.ar+'°',px(34),h*.12+px(62),'#304b5a',12,true);
+  label('НОРМАЛЬ',cx+px(10),mirrorY-L*.66,'#647c88',10,true);label('ПЛОСКОЕ ЗЕРКАЛО',cx+L*.48,mirrorY+px(27),'#3c5664',10,true);return;
+ }
+ if(active==='mirrors'){
+  background('ПЛОСКОЕ ЗЕРКАЛО · ПОСТРОЕНИЕ ИЗОБРАЖЕНИЯ');const d=values.dm,scaleX=Math.min(w*.36,px(245))/80,mirrorX=cx,ox=mirrorX-d*scaleX,oy=cy-values.my*scaleX*.85,ix=mirrorX+d*scaleX,iy=oy,objH=px(100);
+  rail(h*.78);
+  const mg=ctx2.createLinearGradient(mirrorX-px(12),0,mirrorX+px(12),0);mg.addColorStop(0,'#415d6b');mg.addColorStop(.25,'#d8edf4');mg.addColorStop(.5,'#6e9caf');mg.addColorStop(.75,'#e9f5f8');mg.addColorStop(1,'#385563');
+  rounded(mirrorX-px(8),cy-px(155),px(16),px(310),px(5),mg,'#476574');
+  for(let yy=cy-px(145);yy<cy+px(150);yy+=px(14)){ray(mirrorX+px(10),yy,mirrorX+px(20),yy+px(10),'rgba(67,99,114,.55)',1);}
+  arrowObject(ox,oy,objH*.0+oy-objH,'#b66a4f');
+  // virtual image is same size, upright, and equally far behind the mirror
+  ray(ix,iy-objH,ix,iy,'#d46f5d',3,[6,5]);ctx2.fillStyle='rgba(212,111,93,.22)';ctx2.beginPath();ctx2.arc(ix,iy-objH,px(7),0,Math.PI*2);ctx2.fill();
+  ctx2.strokeStyle='#d46f5d';ctx2.lineWidth=px(2);ctx2.beginPath();ctx2.moveTo(ix,iy-objH);ctx2.lineTo(ix-px(8),iy-objH+px(13));ctx2.lineTo(ix+px(8),iy-objH+px(13));ctx2.closePath();ctx2.stroke();
+  ray(ox,oy-objH*.55,mirrorX,oy-objH*.55,'#dca342',2,[5,4]);ray(mirrorX,oy-objH*.55,ix,iy-objH*.55,'#dca342',2,[5,4]);
+  const by=cy+px(155);ray(ox,by,mirrorX,by,'#b16c4e',1.5,[4,4]);ray(mirrorX,by,ix,by,'#b16c4e',1.5,[4,4]);
+  label('ПРЕДМЕТ',ox-px(29),oy-objH-px(12),'#9d573f',10,true);label('МНИМОЕ ИЗОБРАЖЕНИЕ',ix-px(58),iy-objH-px(15),'#b65f50',9,true);label('ЗЕРКАЛО',mirrorX+px(15),cy+px(170),'#355568',10,true);
+  rounded(px(22),px(82),px(174),px(66),px(9),'rgba(255,255,255,.88)','rgba(93,123,137,.25)');label('dпред = dизобр',px(35),px(106),'#344e5c',13,true);label('d = '+d+' см · y = '+values.my+' см',px(35),px(129),'#a65d4e',11,true);return;
+ }
+ if(active==='lens'||active==='diverging'){
+  const collecting=active==='lens',focal=collecting?values.fl:-values.fd,d=collecting?values.do:values.dd,den=1/focal-1/d,di=Math.abs(den)<1e-9?Infinity:1/den,mag=Number.isFinite(di)?-di/d:Infinity;
+  background(collecting?'СОБИРАЮЩАЯ ЛИНЗА':'РАССЕИВАЮЩАЯ ЛИНЗА');const axisY=cy+px(22),worldScale=Math.min(w*.35,px(245))/90,objX=cx-d*worldScale,imgX=cx+(Number.isFinite(di)?di*worldScale:worldScale*2),objH=px(90),F=Math.abs(focal)*worldScale;
+  rail(h*.78);ray(w*.07,axisY,w*.93,axisY,'#627b87',1.5);
+  // principal focal marks
+  for(const sign of [-1,1]){const x=cx+sign*F;ray(x,axisY-px(10),x,axisY+px(10),'#c18a37',2);ctx2.fillStyle='#c18a37';ctx2.beginPath();ctx2.arc(x,axisY,px(4),0,Math.PI*2);ctx2.fill();label('F',x-px(4),axisY+px(25),'#a9762d',12,true);}
+  lensShape(cx,axisY,collecting?'convex':'concave');
+  // principal rays from the top of the object
+  const topX=objX,topY=axisY-objH;
+  if(collecting){
+   ray(topX,topY,cx,topY,'#d99a37',2.4);ray(cx,topY,imgX,axisY-mag*objH,'#d99a37',2.4);
+   ray(topX,topY,cx,axisY,'#3b9ab7',2.4);ray(cx,axisY,imgX,axisY-mag*objH,'#3b9ab7',2.4);
+   if(Number.isFinite(di)&&di<0){ray(cx,topY,cx+F,axisY,'#d99a37',2,[5,4]);}
+  }else{
+   ray(topX,topY,cx,topY,'#d99a37',2.4);ray(cx,topY,w*.91,topY+Math.abs(w*.91-cx)*Math.tan(Math.atan2(objH,Math.max(F,1))),'#d99a37',2.4);
+   ray(cx,topY,cx+F,axisY,'#d99a37',1.8,[5,4]);ray(topX,topY,cx,axisY,'#3b9ab7',2.4);ray(cx,axisY,w*.9,axisY+(w*.9-cx)*((topY-axisY)/(topX-cx)),'#3b9ab7',2.4);
+  }
+  arrowObject(objX,axisY,topY,'#a85e48');
+  if(Number.isFinite(di)){
+   const imageH=Math.max(px(9),Math.min(px(125),objH*Math.abs(mag))),imageTop=mag<0?axisY+imageH:axisY-imageH;
+   ray(imgX,axisY,imgX,imageTop,collecting&&di>0?'#2d8ca6':'#c36a58',3,di<0||!collecting?[6,5]:[]);
+   ctx2.strokeStyle=collecting&&di>0?'#2d8ca6':'#c36a58';ctx2.lineWidth=px(2.5);ctx2.beginPath();ctx2.moveTo(imgX,imageTop);ctx2.lineTo(imgX-px(8),imageTop+(imageTop<axisY?px(12):-px(12)));ctx2.lineTo(imgX+px(8),imageTop+(imageTop<axisY?px(12):-px(12)));ctx2.closePath();ctx2.stroke();
+  }
+  rounded(px(20),px(82),px(190),px(82),px(9),'rgba(255,255,255,.9)','rgba(93,123,137,.25)');
+  label('f = '+focal+' см   d = '+d+' см',px(34),px(106),'#344e5c',12,true);
+  label(Number.isFinite(di)?'F′ = '+di.toFixed(1)+' см · Γ = '+Math.abs(mag).toFixed(2):'Предмет в фокусе',px(34),px(130),'#a65d4e',11,true);
+  label(collecting?(di>0?'Действительное, перевёрнутое':'Мнимое, прямое'):'Мнимое, прямое, уменьшенное',px(34),px(151),'#3c778b',10,true);
+  label('ПРЕДМЕТ',objX-px(27),axisY+px(27),'#9d573f',9,true);if(Number.isFinite(di))label('ИЗОБРАЖЕНИЕ',imgX-px(36),axisY+px(45),'#a65d4e',9,true);return;
+ }
+ if(active==='prism'){
+  background('ДИСПЕРСИЯ БЕЛОГО СВЕТА');const angle=values.dp,spread=px(8+(angle-20)*.42),py=cy+px(12),rad=Math.min(w*.105,px(88)),p1=w*.36,p2=w*.70;
+  rail(h*.78);
+  prism(p1,py,rad*1.65,false);prism(p2,py,rad*1.65,true);
+  ray(w*.07,py,w*.36-rad*.56,py,'#f2c64f',5);
+  const entry=p1+rad*.18,exit=p2-rad*.18;
+  for(let i=0;i<7;i++){
+   const off=(i-3)*spread,midY=py+off*.45,outY=py+off;
+   ray(entry,py,exit,midY,colors[i],2.1);
+   ray(exit,midY,p2+rad*.48,outY,colors[i],2.3);
+   ray(p2+rad*.48,outY,w*.9,py,colors[i],2.1);
+  }
+  ray(p2+rad*.48,py,w*.93,py,'#f2c64f',4);
+  rounded(px(22),px(82),px(178),px(64),px(9),'rgba(255,255,255,.9)','rgba(93,123,137,.25)');
+  label('УГОЛ ПРИЗМЫ',px(35),px(106),'#526978',10,true);label(angle+'°',px(35),px(132),'#344e5c',17,true);
+  label('БЕЛЫЙ СВЕТ',w*.08,py-px(18),'#9b772a',10,true);label('СПЕКТР',w*.49,py+spread*3.9,'#49616e',10,true);label('СОБРАННЫЙ ЛУЧ',w*.78,py-px(18),'#9b772a',9,true);
+  label('Короткие волны отклоняются сильнее длинных',px(24),h*.92,'#415a68',11,true);return;
+ }
+ // Refraction at a flat boundary: air above, denser optical medium below.
+ background('ПРЕЛОМЛЕНИЕ СВЕТА · ЗАКОН СНЕЛЛИУСА');const betaDeg=values.beta,n2=values.n,beta=betaDeg*Math.PI/180,sinAlpha=n2*Math.sin(beta),totalInternal=sinAlpha>1,alpha=totalInternal?Math.PI/2:Math.asin(Math.min(1,sinAlpha)),interfaceY=cy+px(5),L=Math.min(w*.34,px(230));
+ const glass=ctx2.createLinearGradient(0,interfaceY,0,h);glass.addColorStop(0,'rgba(95,173,201,.24)');glass.addColorStop(1,'rgba(46,111,145,.4)');ctx2.fillStyle=glass;ctx2.fillRect(0,interfaceY,w,h-interfaceY);
+ ray(0,interfaceY,w,interfaceY,'#658794',2);ray(cx,px(86),cx,h*.8,'#718b96',1.4,[6,5]);
+ const sx=cx-L*Math.sin(alpha),sy=interfaceY-L*Math.cos(alpha),ex=cx+L*Math.sin(beta),ey=interfaceY+L*Math.cos(beta);
+ arrow(sx,sy,cx,interfaceY,'#d99c3b',3.8);
+ if(!totalInternal)arrow(cx,interfaceY,ex,ey,'#37a0bb',3.8);
+ rounded(px(22),px(82),px(174),px(82),px(9),'rgba(255,255,255,.9)','rgba(93,123,137,.25)');
+ label('ВОЗДУХ  n₁ = 1,00',px(34),px(106),'#526978',10,true);label('СРЕДА  n₂ = '+n2.toFixed(2),px(34),px(130),'#287e9b',11,true);label('β = '+betaDeg+'°',px(34),px(151),'#287e9b',11,true);
+ if(!totalInternal){ctx2.strokeStyle='#d99c3b';ctx2.lineWidth=px(1.7);ctx2.beginPath();ctx2.arc(cx,interfaceY,px(42),-Math.PI/2-alpha,-Math.PI/2);ctx2.stroke();ctx2.strokeStyle='#37a0bb';ctx2.beginPath();ctx2.arc(cx,interfaceY,px(42),Math.PI/2-beta,Math.PI/2);ctx2.stroke();label('α = '+(alpha*180/Math.PI).toFixed(1)+'°',cx-L*.72,interfaceY-L*.38,'#a7752e',12,true);label('β = '+betaDeg+'°',cx+L*.35,interfaceY+L*.34,'#287e9b',12,true);}
+ else{label('При этих параметрах луч не может преломиться',w*.08,h*.9,'#ad5148',11,true);}
+ label('ПАДАЮЩИЙ ЛУЧ',sx-px(26),sy-px(14),'#a7752e',9,true);if(!totalInternal)label('ПРЕЛОМЛЁННЫЙ ЛУЧ',ex-px(25),ey+px(25),'#287e9b',9,true);
+ label('ГРАНИЦА СРЕД',w*.72,interfaceY-px(10),'#49616e',9,true);
 }
 function calcCollision(){const m1=values.m1,m2=values.m2,u1=values.v1,u2=values.v2;if(active==='collision'&&collisionMode==='inelastic'){const v=(m1*u1+m2*u2)/(m1+m2);return [v,v];}return [((m1-m2)*u1+2*m2*u2)/(m1+m2),((m2-m1)*u2+2*m1*u1)/(m1+m2)];}
 function drawConservation(w,h){
