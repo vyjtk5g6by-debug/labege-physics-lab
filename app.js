@@ -1488,8 +1488,8 @@ function renderOsc3D(){
   setRope(pRig,p);
   setVerticalCoil(sRig,Math.max(-.58,Math.min(.58,x*.34)));
  }else if(active==='oscRes'){
-  const omega0=2,den=Math.sqrt((omega0*omega0-omega*omega)**2+(2*v.br*omega)**2);
-  omega=v.wr;T=2*Math.PI/omega;
+  const omega0=2;omega=v.wr;T=2*Math.PI/omega;
+  const den=Math.sqrt((omega0*omega0-omega*omega)**2+(2*v.br*omega)**2);
   A=Math.min(1.5,v.Fr/Math.max(.1,den));
   const phase=Math.atan2(2*v.br*omega,omega0*omega0-omega*omega);
   const x=A*Math.cos(omega*t-phase),driver=.12*Math.cos(omega*t);
