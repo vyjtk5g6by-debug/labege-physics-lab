@@ -51,7 +51,7 @@ function openModel(id){if(id==='collision')collisionMode='elastic';active=id;fri
 function close(){cancelAnimationFrame(raf);active=null;$('#modal').classList.add('hidden');}
 function fitCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);const gr=graphCanvas.getBoundingClientRect();graphCanvas.width=Math.max(1,Math.round(gr.width*dpr));graphCanvas.height=Math.max(1,Math.round(gr.height*dpr));graphCtx.setTransform(dpr,0,0,dpr,0,0);}
 function loop(now){if(!active)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused){elapsed+=dt;if(active==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull;if(frictionVel<=1e-8&&F<=fr){frictionVel=0;}else{const acc=(F-fr)/m;frictionVel=Math.max(0,frictionVel+acc*dt);}frictionPos+=frictionVel*dt;if(frictionPos>105){frictionPos=0;frictionVel=0;}}if(active==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6;newtonVel+=(net/values.massN)*dt;newtonPos+=newtonVel*dt;if(Math.abs(newtonPos)>120){newtonPos=0;newtonVel=0;}}}drawAndUpdate();raf=requestAnimationFrame(loop);}
-function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active))drawEnergy(w,h);if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
+function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;const threeModels=['spring','friction','buoyancy','incline','newton','collision','staticsForces','staticsLever','staticsBeam','oscPend','oscSpring','oscHarm','oscDamped','oscRes'];const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';canvas.style.background=threeModels.includes(active)?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active))drawEnergy(w,h);if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
 function drawParameterReadout(w,h){
  if(!active||!catalog[active]||!catalog[active].params.length)return;
  const items=catalog[active].params.map(p=>({label:p.label.replace(/\s+/g,' '),value:formatParamValue(values[p.key])+(p.unit?' '+p.unit:'')}));
@@ -1125,23 +1125,27 @@ grid(w,h);const betaDeg=values.beta,n2=values.n,n1=1,beta=betaDeg*Math.PI/180,si
 }
 function calcCollision(){const m1=values.m1,m2=values.m2,u1=values.v1,u2=values.v2;if(active==='collision'&&collisionMode==='inelastic'){const v=(m1*u1+m2*u2)/(m1+m2);return [v,v];}return [((m1-m2)*u1+2*m2*u2)/(m1+m2),((m2-m1)*u2+2*m1*u1)/(m1+m2)];}
 function drawConservation(w,h){
- grid(w,h);
  if(active==='collision'){
+  ctx.clearRect(0,0,w,h);
   renderDynamics3D();
   const [v1f,v2f]=calcCollision(),p0=values.m1*values.v1+values.m2*values.v2;
   const k0=.5*values.m1*values.v1**2+.5*values.m2*values.v2**2;
   const kf=.5*values.m1*v1f**2+.5*values.m2*v2f**2;
-  const y=h*.67,scale=Math.min(5.5,w*.12/Math.max(Math.abs(values.v1),Math.abs(values.v2),Math.abs(v1f),Math.abs(v2f),1));
-  const tc=(values.v1>values.v2)?(w*.46-44)/(8*(values.v1-values.v2)):Infinity;
+  const d=dynamics3D,vel1=elapsed>=((values.v1>values.v2)?3.96*8/(Math.max(1,canvas.clientWidth*.46-44)*(values.v1-values.v2)):Infinity)?v1f:values.v1;
+  const vel2=elapsed>=((values.v1>values.v2)?3.96*8/(Math.max(1,canvas.clientWidth*.46-44)*(values.v1-values.v2)):Infinity)?v2f:values.v2;
+  const px1=d.collisionCart1?w*.5+d.collisionCart1.position.x*w*.105:w*.32;
+  const px2=d.collisionCart2?w*.5+d.collisionCart2.position.x*w*.105:w*.68;
+  const py=h*.57,scale=Math.min(12,h*.13/Math.max(Math.abs(vel1),Math.abs(vel2),1));
+  drawArrow(px1,py,Math.abs(vel1)*scale,0,'#899c45',Math.sign(vel1)||1,0);
+  drawArrow(px2,py,Math.abs(vel2)*scale,0,'#ef795d',Math.sign(vel2)||1,0);
+  text('p до = '+p0.toFixed(2)+' кг·м/с',w*.07,h*.84,13,'#899c45',true);
+  text('Eк до = '+k0.toFixed(2)+' Дж · Eк после = '+kf.toFixed(2)+' Дж',w*.07,h*.89,12);
+  const tc=(values.v1>values.v2)?3.96*8/(Math.max(1,canvas.clientWidth*.46-44)*(values.v1-values.v2)):Infinity;
   const collided=elapsed>=tc;
-  const vel1=collided?v1f:values.v1,vel2=collided?v2f:values.v2;
-  drawArrow(w*.29,y-45,Math.min(75,Math.abs(vel1)*scale),0,'#899c45',Math.sign(vel1)||1,0);
-  drawArrow(w*.71,y-45,Math.min(75,Math.abs(vel2)*scale),0,'#ef795d',Math.sign(vel2)||1,0);
-  text('p до = '+p0.toFixed(2)+' кг·м/с',w*.07,32,14,'#899c45',true);
-  text('Eк до = '+k0.toFixed(2)+' Дж · Eк после = '+kf.toFixed(2)+' Дж',w*.07,56,13);
-  text(collided?(collisionMode==='elastic'?'Упругое столкновение — тела разлетаются':'Абсолютно неупругое — тела движутся вместе'):'Лабораторные тележки движутся по направляющей',w*.07,82,12,'#899c45',true);
+  text(collided?(collisionMode==='elastic'?'Упругое столкновение · тела разлетаются':'Абсолютно неупругое · тела движутся вместе'):(values.v1>values.v2?'Тележки сближаются · наблюдай момент контакта':'Тележки не сближаются при выбранных скоростях'),w*.07,h*.95,11,'#899c45',true);
   return;
  }
+ grid(w,h);
  const y=h*.65;
  ctx.strokeStyle='#92978e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.1,y+28);ctx.lineTo(w*.9,y+28);ctx.stroke();
  if(active==='impulse'){
@@ -1290,6 +1294,9 @@ function setupDynamics3D(){
  const sim=document.querySelector('.sim');if(!sim)return;
  let layer=document.getElementById('dynamics3DCanvas');
  if(!layer){layer=document.createElement('canvas');layer.id='dynamics3DCanvas';layer.setAttribute('aria-hidden','true');sim.insertBefore(layer,canvas);}
+ sim.style.position='relative';
+ layer.style.position='absolute';layer.style.left='0';layer.style.top=(sim.querySelector('.sim-head')?.offsetHeight||44)+'px';layer.style.width='100%';layer.style.height=canvas.clientHeight+'px';layer.style.zIndex='0';layer.style.pointerEvents='none';
+ canvas.style.position='relative';canvas.style.zIndex='1';canvas.style.background='transparent';
  if(!dynamics3D.renderer){try{dynamics3D.renderer=new THREE.WebGLRenderer({canvas:layer,antialias:true,alpha:true});dynamics3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));dynamics3D.renderer.shadowMap.enabled=true;dynamics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;dynamics3D.renderer.outputEncoding=THREE.sRGBEncoding;dynamics3D.renderer.toneMapping=THREE.ACESFilmicToneMapping;dynamics3D.renderer.toneMappingExposure=1.15;}catch(err){dynamics3D.renderer=null;return;}}
  const scene=new THREE.Scene();scene.background=new THREE.Color('#f5f4ed');scene.fog=new THREE.Fog('#f5f4ed',10,24);
  const camera=new THREE.PerspectiveCamera(34,1,.1,80);camera.position.set(0,5.5,10.8);camera.lookAt(0,1.15,0);
@@ -1402,93 +1409,109 @@ function setupDynamics3D(){
   }
 
  }else if(m==='collision'){
-  // Two precision laboratory carts on a low-friction optical rail.
-  for(let z of [-.43,.43]){
-   dynBox(group,0,.34,z,7.15,.12,.13,steel);
-   dynBox(group,0,.22,z,.07,.12,.18,darkSteel);
+  // Precision low-friction track with calibrated rails, sleepers and two instrumented carts.
+  dynBox(group,0,.10,0,7.65,.18,1.48,darkSteel);
+  for(let x=-3.55;x<=3.55;x+=.32)dynBox(group,x,.22,0,.075,.12,1.18,darkSteel);
+  for(const z of [-.43,.43]){
+   dynBox(group,0,.34,z,7.45,.12,.15,steel);
+   dynBox(group,0,.405,z,.10,.025,.17,white);
   }
-  for(let x=-3.25;x<=3.25;x+=.42)dynBox(group,x,.17,0,.055,.10,1.05,darkSteel);
-  dynBox(group,0,.09,0,7.4,.12,1.5,darkSteel);
-  const makeCart=(accent)=>{
+  // Fine distance scale along the front edge of the rail.
+  for(let x=-3.35;x<=3.35;x+=.16)dynBox(group,x,.315,.68,.018,x%0.64===0?.12:.055,.018,x%0.64===0?brass:steel);
+  const makeCart=(accent,front)=>{
    const cart=new THREE.Group();group.add(cart);
-   dynBox(cart,0,.62,0,1.16,.18,.82,steel);
-   dynBox(cart,0,.735,0,1.02,.08,.72,white);
-   dynBox(cart,-.57,.64,0,.10,.25,.88,darkSteel);
-   dynBox(cart,.57,.64,0,.10,.25,.88,darkSteel);
-   dynBox(cart,0,.80,.405,.78,.12,.035,accent);
-   for(const x of [-.40,.40])for(const z of [-.47,.47]){
-    dynCylinder(cart,x,.42,z,.19,.19,.13,rubber,36,'z');
-    dynCylinder(cart,x,.42,z+.075,.105,.105,.025,steel,28,'z');
+   dynBox(cart,0,.68,0,1.22,.16,.82,darkSteel);
+   dynBox(cart,0,.785,0,1.12,.08,.76,steel);
+   dynBox(cart,0,.835,.405,.88,.045,.025,accent);
+   dynBox(cart,-.53,.72,0,.10,.24,.86,steel);
+   dynBox(cart,.53,.72,0,.10,.24,.86,steel);
+   // Contact bumper and a short spring-damper assembly at the leading end.
+   dynBox(cart,front*.66,.70,0,.12,.28,.66,accent);
+   dynCylinder(cart,front*.73,.70,0,.13,.13,.16,rubber,32,'x');
+   dynCylinder(cart,front*.82,.70,0,.085,.085,.10,steel,32,'x');
+   for(const x of [-.42,.42])for(const z of [-.47,.47]){
+    dynCylinder(cart,x,.49,z,.19,.19,.14,rubber,40,'z');
+    dynCylinder(cart,x,.49,z+.082,.105,.105,.025,steel,32,'z');
+    dynCylinder(cart,x,.49,z+.098,.052,.052,.028,brass,24,'z');
    }
    const mass=new THREE.Group();cart.add(mass);
-   dynCylinder(mass,0,.91,0,.25,.25,.16,brass,40,'y');
-   dynCylinder(mass,0,1.08,0,.20,.20,.17,steel,40,'y');
-   dynCylinder(mass,0,1.25,0,.15,.15,.17,brass,40,'y');
+   dynCylinder(mass,0,.94,0,.26,.26,.16,brass,48,'y');
+   dynCylinder(mass,0,1.105,0,.22,.22,.16,steel,48,'y');
+   dynCylinder(mass,0,1.27,0,.17,.17,.16,brass,48,'y');
+   dynBox(mass,0,1.37,.19,.18,.035,.025,white);
    return {cart,mass};
   };
-  const c1=makeCart(dynMat('#7f9a52',.3,.28)),c2=makeCart(red);
+  const c1=makeCart(dynMat('#819d55',.42,.25),1),c2=makeCart(red,-1);
   dynamics3D.collisionCart1=c1.cart;dynamics3D.collisionCart2=c2.cart;
   dynamics3D.collisionMass1=c1.mass;dynamics3D.collisionMass2=c2.mass;
-  dynBox(group,-3.58,.65,0,.12,.5,1.12,darkSteel);
-  dynBox(group,3.58,.65,0,.12,.5,1.12,darkSteel);
+  dynBox(group,-3.72,.60,0,.13,.55,1.22,darkSteel);
+  dynBox(group,3.72,.60,0,.13,.55,1.22,darkSteel);
  }else if(m==='staticsForces'){
-  // Tension-equilibrium stand with two adjustable suspension cables and a hanging load.
-  dynBox(group,0,3.18,0,6.1,.18,.32,steel);
+  // Symmetric laboratory suspension rig: rigid gantry, cable eyelets and a calibrated hanging load.
+  dynBox(group,0,.13,0,6.35,.20,1.42,darkSteel);
+  dynBox(group,0,3.23,0,6.05,.20,.48,steel);
+  dynBox(group,0,3.34,.25,5.95,.035,.025,white);
   for(const x of [-2.85,2.85]){
-   dynBox(group,x,1.72,-.05,.14,2.95,.18,darkSteel);
-   dynBox(group,x,3.00,.02,.42,.18,.42,brass);
-   dynCylinder(group,x,2.87,.04,.10,.10,.14,steel,28,'z');
+   dynBox(group,x,1.78,-.05,.18,3.02,.24,darkSteel);
+   dynBox(group,x,3.16,.05,.42,.20,.52,steel);
+   dynCylinder(group,x,3.02,.22,.12,.12,.16,brass,32,'z');
+   const eye=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,10,32),brass);eye.position.set(x,2.91,.24);eye.rotation.x=Math.PI/2;group.add(eye);
+   for(let y=.45;y<2.9;y+=.38)dynBox(group,x,y,.09,.22,.025,.28,steel);
   }
-  dynBox(group,0,.16,0,6.2,.20,1.5,darkSteel);
-  dynamics3D.staticsNode=new THREE.Mesh(new THREE.SphereGeometry(.14,36,28),brass);
+  dynBox(group,0,.16,0,6.35,.20,1.42,darkSteel);
+  dynamics3D.staticsNode=new THREE.Mesh(new THREE.SphereGeometry(.17,40,32),brass);
   dynamics3D.staticsNode.castShadow=true;group.add(dynamics3D.staticsNode);
   const load=new THREE.Group();group.add(load);dynamics3D.staticsLoad=load;
-  dynLine(load,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.42,0),.035,darkSteel);
-  dynCylinder(load,0,-.66,0,.27,.27,.42,brass,40,'y');
-  dynCylinder(load,0,-.90,0,.18,.18,.10,darkSteel,32,'y');
+  dynLine(load,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.38,0),.035,darkSteel);
+  dynCylinder(load,0,-.62,0,.29,.29,.40,brass,48,'y');
+  dynCylinder(load,0,-.85,0,.23,.23,.08,steel,40,'y');
+  dynCylinder(load,0,-1.02,0,.13,.13,.12,darkSteel,32,'y');
   dynamics3D.staticsRopeLeft=null;dynamics3D.staticsRopeRight=null;
  }else if(m==='staticsLever'){
-  // First-class lever: a balanced metal beam on a central triangular fulcrum.
-  dynBox(group,0,.16,0,5.7,.18,1.15,darkSteel);
-  dynBox(group,0,.28,0,5.45,.07,.92,steel);
-  dynBox(group,0,.66,0,.58,.18,.64,brass);
-  const fulcrum=new THREE.Mesh(new THREE.ConeGeometry(.54,.92,4),dynMat('#7b8981',.78,.27));
-  fulcrum.position.set(0,1.10,0);fulcrum.rotation.y=Math.PI/4;fulcrum.castShadow=true;group.add(fulcrum);
-  dynCylinder(group,0,1.52,0,.13,.13,.76,brass,36,'z');
+  // First-class lever on a machined fulcrum with a calibrated beam and suspended loads.
+  dynBox(group,0,.14,0,6.0,.18,1.35,darkSteel);
+  dynBox(group,0,.27,0,5.72,.07,1.02,steel);
+  dynBox(group,0,.43,.48,5.5,.018,.025,brass);
+  for(let x=-2.6;x<=2.6;x+=.13)dynBox(group,x,.44,.49,.018,x%0.52===0?.11:.045,.018,x%0.52===0?brass:steel);
+  dynBox(group,0,.69,0,.68,.18,.76,brass);
+  const fulcrum=new THREE.Mesh(new THREE.ConeGeometry(.58,.98,4),dynMat('#78877f',.84,.24));
+  fulcrum.position.set(0,1.16,0);fulcrum.rotation.y=Math.PI/4;fulcrum.castShadow=true;fulcrum.receiveShadow=true;group.add(fulcrum);
+  dynCylinder(group,0,1.67,0,.15,.15,.92,brass,40,'z');
+  dynCylinder(group,0,1.67,.50,.23,.23,.06,steel,40,'z');
   dynamics3D.leverLoad=new THREE.Group();group.add(dynamics3D.leverLoad);
-  dynCylinder(dynamics3D.leverLoad,0,-.16,0,.045,.045,.32,darkSteel,24,'y');
-  dynCylinder(dynamics3D.leverLoad,0,-.45,0,.24,.24,.42,brass,40,'y');
-  dynCylinder(dynamics3D.leverLoad,0,-.69,0,.18,.18,.08,darkSteel,32,'y');
+  dynCylinder(dynamics3D.leverLoad,0,-.13,0,.05,.05,.26,darkSteel,28,'y');
+  dynCylinder(dynamics3D.leverLoad,0,-.38,0,.28,.28,.44,brass,48,'y');
+  dynCylinder(dynamics3D.leverLoad,0,-.63,0,.21,.21,.08,steel,36,'y');
   dynamics3D.leverEffort=new THREE.Group();group.add(dynamics3D.leverEffort);
-  dynCylinder(dynamics3D.leverEffort,0,-.15,0,.055,.055,.30,darkSteel,24,'y');
-  dynCylinder(dynamics3D.leverEffort,0,-.34,0,.18,.18,.12,red,32,'y');
+  dynCylinder(dynamics3D.leverEffort,0,-.12,0,.06,.06,.24,darkSteel,28,'y');
+  dynCylinder(dynamics3D.leverEffort,0,-.30,0,.22,.22,.12,red,40,'y');
+  dynCylinder(dynamics3D.leverEffort,0,-.43,0,.08,.08,.18,steel,28,'y');
  }else if(m==='staticsBeam'){
-  // Second-class lever represented by a detailed laboratory wheelbarrow.
-  dynBox(group,0,.16,0,6.1,.18,1.25,darkSteel);
-  const frame=dynMat('#78877f',.82,.25);
-  for(const z of [-.34,.34]){
-   dynLine(group,new THREE.Vector3(-2.45,.72,z),new THREE.Vector3(2.55,1.02,z),.075,frame);
-   dynLine(group,new THREE.Vector3(-1.85,.70,z),new THREE.Vector3(-1.20,.28,z),.055,steel);
-   dynCylinder(group,2.45,1.06,z,.07,.07,.38,brass,24,'y');
+  // Simply supported laboratory beam with two roller supports and a movable test load.
+  dynBox(group,0,.13,0,6.35,.20,1.42,darkSteel);
+  dynBox(group,0,.25,0,6.08,.06,1.18,steel);
+  for(const x of [-2.45,2.45]){
+   dynBox(group,x,.70,0,.18,.88,.62,darkSteel);
+   dynBox(group,x,1.12,0,.54,.10,.84,steel);
+   dynCylinder(group,x,1.22,0,.18,.18,.72,brass,40,'z');
+   dynBox(group,x,1.32,.42,.38,.025,.025,white);
   }
-  dynBox(group,.05,1.10,0,2.65,.14,.95,steel);
-  dynBox(group,.05,1.19,-.49,2.65,.62,.08,darkSteel);
-  dynBox(group,.05,1.19,.49,2.65,.62,.08,darkSteel);
-  dynBox(group,.05,1.48,0,2.65,.08,.92,brass);
-  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.48,.12,16,48),rubber);wheel.position.set(-2.48,.68,0);wheel.rotation.y=Math.PI/2;wheel.castShadow=true;group.add(wheel);
-  dynCylinder(group,-2.48,.68,0,.09,.09,.95,steel,32,'z');
+  // Continuous beam with a front fascia and measurement graduations.
+  dynBox(group,0,1.48,0,5.35,.18,.62,steel);
+  dynBox(group,0,1.57,.325,5.28,.035,.025,brass);
+  for(let x=-2.5;x<=2.5;x+=.125)dynBox(group,x,1.60,.35,.018,x%0.5===0?.10:.045,.018,x%0.5===0?brass:darkSteel);
   dynamics3D.wheelbarrowLoad=new THREE.Group();group.add(dynamics3D.wheelbarrowLoad);
-  dynBox(dynamics3D.wheelbarrowLoad,0,.30,0,.76,.56,.68,brass);
-  dynBox(dynamics3D.wheelbarrowLoad,0,.60,0,.56,.10,.52,white);
-  dynBox(group,2.55,1.04,0,.20,.16,1.0,darkSteel);
-  for(const z of [-.34,.34])dynCylinder(group,2.75,1.06,z,.07,.07,.18,red,24,'z');
-
+  dynBox(dynamics3D.wheelbarrowLoad,0,.28,0,.62,.54,.62,brass);
+  dynBox(dynamics3D.wheelbarrowLoad,0,.57,0,.48,.08,.50,white);
+  dynCylinder(dynamics3D.wheelbarrowLoad,0,.68,0,.08,.08,.14,darkSteel,32,'y');
  } dynamics3D.model=m;
 }
 function renderDynamics3D(){
  if(!window.THREE)return;
  if(!dynamics3D.renderer||dynamics3D.model!==active)setupDynamics3D();
- const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility='visible';
+ const layer=document.getElementById('dynamics3DCanvas');
+ if(layer){layer.style.visibility='visible';layer.style.height=canvas.clientHeight+'px';layer.style.top=(document.querySelector('.sim-head')?.offsetHeight||44)+'px';}
+ canvas.style.background='transparent';
  const d=dynamics3D;if(!d.renderer||!d.scene)return;
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();
@@ -1522,7 +1545,8 @@ function renderDynamics3D(){
  }
  if(active==='staticsForces'&&d.staticsNode&&d.staticsLoad){
   const rise=.86,a=v.aS*Math.PI/180,b=v.bS*Math.PI/180,runL=rise/Math.tan(a),runR=rise/Math.tan(b),nodeX=(runL-runR)/2,nodeY=2.02,topY=nodeY+rise;
-  d.staticsNode.position.set(nodeX,nodeY,.10);d.staticsLoad.position.set(nodeX,nodeY-.08,.10);
+  d.staticsNode.position.set(nodeX,nodeY,.28);d.staticsLoad.position.set(nodeX,nodeY-.08,.28);
+  const loadScale=Math.max(.82,Math.min(1.38,Math.sqrt(v.mS/5)));d.staticsLoad.scale.setScalar(loadScale);
   const replaceRope=(key,start,end)=>{
    if(d[key]){d.group.remove(d[key]);d[key].geometry.dispose();}
    d[key]=dynLine(d.group,new THREE.Vector3(start[0],start[1],start[2]),new THREE.Vector3(end[0],end[1],end[2]),.035,d.materials.brass);
@@ -1539,9 +1563,9 @@ function renderDynamics3D(){
   d.leverLoad.scale.setScalar(scale);
  }
  if(active==='staticsBeam'&&d.wheelbarrowLoad){
-  const fraction=Math.max(.08,Math.min(.9,v.a2L/v.b2L));
-  d.wheelbarrowLoad.position.set(-2.48+5.0*fraction,1.55,.02);
-  const scale=Math.max(.78,Math.min(1.35,Math.sqrt(v.m2L/5)));
+  const fraction=Math.max(.1,Math.min(.9,v.xP));
+  d.wheelbarrowLoad.position.set(-2.45+4.9*fraction,1.60,.02);
+  const scale=Math.max(.78,Math.min(1.35,Math.sqrt(v.mP/6)));
   d.wheelbarrowLoad.scale.setScalar(scale);
  }
 
@@ -1558,35 +1582,48 @@ function drawDynamics(type,w,h){
 }
 
 function drawStatics(w,h){
- renderDynamics3D();grid(w,h);const g=10;
+ ctx.clearRect(0,0,w,h);
+ renderDynamics3D();
+ const g=10;
  if(active==='staticsForces'){
   const m=values.mS,alpha=values.aS*Math.PI/180,beta=values.bS*Math.PI/180,den=Math.sin(alpha+beta),T1=m*g*Math.cos(beta)/den,T2=m*g*Math.cos(alpha)/den;
-  const nodeX=w*.5,nodeY=h*.62,vectorScale=90/Math.max(T1,T2,m*g);
-  drawArrow(nodeX,nodeY,T1*vectorScale,0,'#ef795d',-Math.cos(alpha),-Math.sin(alpha));
-  drawArrow(nodeX,nodeY,T2*vectorScale,0,'#899c45',Math.cos(beta),-Math.sin(beta));
-  drawArrow(nodeX,nodeY,m*g*vectorScale,0,'#e08a32',0,1);
-  text('T₁',nodeX-w*.12,nodeY-h*.12,13,'#ef795d',true);text('T₂',nodeX+w*.08,nodeY-h*.12,13,'#899c45',true);
-  text('mg',nodeX+9,nodeY+Math.min(105,m*g*vectorScale)+17,13,'#b77a28',true);
-  text('α = '+values.aS+'° · β = '+values.bS+'°',w*.07,30,14,'#899c45',true);
-  text('Узел неподвижен: сумма сил равна нулю',w*.07,h*.92,12);return;
+  const rise=.86,runL=rise/Math.tan(alpha),runR=rise/Math.tan(beta),worldX=(runL-runR)/2;
+  const x=w*.5+worldX*w*.105,y=h*.49,scale=Math.min(66,h*.16)/Math.max(T1,T2,m*g);
+  drawArrow(x,y,T1*scale,0,'#ef795d',-Math.cos(alpha),-Math.sin(alpha));
+  drawArrow(x,y,T2*scale,0,'#899c45',Math.cos(beta),-Math.sin(beta));
+  drawArrow(x,y,m*g*scale,0,'#e08a32',0,1);
+  text('T₁',x-Math.cos(alpha)*T1*scale-22,y-Math.sin(alpha)*T1*scale-8,13,'#ef795d',true);
+  text('T₂',x+Math.cos(beta)*T2*scale+7,y-Math.sin(beta)*T2*scale-8,13,'#899c45',true);
+  text('mg',x+9,y+m*g*scale+16,13,'#b77a28',true);
+  text('α = '+values.aS+'° · β = '+values.bS+'°',w*.07,h*.79,12,'#899c45',true);
+  text('Узел неподвижен · ΣFₓ = 0 · ΣFᵧ = 0',w*.07,h*.84,12,'#465047',true);
+  return;
  }
  if(active==='staticsLever'){
-  const m=values.mL,l1=values.aL,l2=values.bL,P=m*g,F=P*l1/l2,pivot=w*.5,y=h*.62,armScale=w*.2/1.5,loadX=pivot-l1*armScale,effortX=pivot+l2*armScale,leverScale=90/Math.max(P,F);
-  drawArrow(loadX,y-50,P*leverScale,0,'#e08a32',0,1);
-  drawArrow(effortX,y-50,F*leverScale,0,'#ef795d',0,1);
-  text('P = mg',loadX-26,y-57,12,'#b77a28',true);text('F',effortX+8,y-57,13,'#ef795d',true);
-  text('l₁ = '+l1.toFixed(2)+' м',loadX+8,y+30,12);text('l₂ = '+l2.toFixed(2)+' м',pivot+8,y+30,12);
-  text('M₁ = M₂ · ΣM = 0',w*.07,30,14,'#899c45',true);text('Моменты сил вокруг опоры равны',w*.07,h*.92,12);return;
+  const m=values.mL,l1=values.aL,l2=values.bL,P=m*g,F=P*l1/l2,pivot=w*.5,y=h*.65,arm=w*.105;
+  const loadX=pivot-l1*arm,effortX=pivot+l2*arm,scale=Math.min(62,h*.15)/Math.max(P,F);
+  drawArrow(loadX,y-15,P*scale,0,'#e08a32',0,1);
+  drawArrow(effortX,y+15,F*scale,0,'#ef795d',0,-1);
+  text('P = mg',loadX-27,y-22,12,'#b77a28',true);
+  text('F',effortX+8,y+15-F*scale-8,13,'#ef795d',true);
+  text('l₁ = '+l1.toFixed(2)+' м',loadX-24,y+31,11,'#465047',true);
+  text('l₂ = '+l2.toFixed(2)+' м',effortX-18,y+31,11,'#465047',true);
+  text('M₁ = M₂ · ΣM₀ = 0',w*.07,h*.79,13,'#899c45',true);
+  text('Опора находится между грузом и приложенной силой',w*.07,h*.84,11,'#465047',true);
+  return;
  }
- const m=values.m2L,l1=values.a2L,l2=values.b2L,P=m*g,F=P*l1/l2,x0=w*.15,x1=w*.85,y=h*.58,loadX=x0+(l1/l2)*(x1-x0),scale=78/Math.max(P,F);
- drawArrow(x0,y+78,Math.min(90,P*scale),0,'#e08a32',0,-1);
- drawArrow(loadX,y-65,Math.min(90,P*scale),0,'#b77a28',0,1);
- drawArrow(x1,y+78,Math.min(90,F*scale),0,'#ef795d',0,-1);
- text('P = '+P.toFixed(1)+' Н',loadX+8,y-73,11,'#b77a28',true);text('F = '+F.toFixed(1)+' Н',x1+8,y+35,11,'#ef795d',true);
- text('l₁ = '+l1.toFixed(2)+' м · l₂ = '+l2.toFixed(2)+' м',w*.07,30,14,'#899c45',true);
- text('Груз расположен между опорой и усилием',w*.07,h*.92,12);
+ const mB=values.mB,mP=values.mP,pos=values.xP,RA=g*(mB/2+mP*(1-pos)),RB=g*(mB/2+mP*pos),x0=w*.22,x1=w*.78,y=h*.64,loadX=x0+pos*(x1-x0),maxF=Math.max(RA,RB,(mB+mP)*g),scale=Math.min(62,h*.15)/maxF;
+ drawArrow((x0+x1)/2,y-8,mB*g*scale,0,'#b77a28',0,1);
+ drawArrow(loadX,y-8,mP*g*scale,0,'#e08a32',0,1);
+ drawArrow(x0,y+14,RA*scale,0,'#ef795d',0,-1);
+ drawArrow(x1,y+14,RB*scale,0,'#899c45',0,-1);
+ text('mбg',w*.5-17,y-15,11,'#a66f17',true);
+ text('mгg',loadX+7,y-15,11,'#b77a28',true);
+ text('Rₐ',x0-18,y+14-RA*scale-8,12,'#ef795d',true);
+ text('Rᵦ',x1+8,y+14-RB*scale-8,12,'#899c45',true);
+ text('x/L = '+pos.toFixed(2)+' · L = 5 м',w*.07,h*.79,12,'#899c45',true);
+ text('Балка в равновесии · Rₐ + Rᵦ = (mб + mг)g',w*.07,h*.84,11,'#465047',true);
 }
-
 function renderOsc3D(){
  const waveMode=['oscWave','oscStanding','oscSound'].includes(active);
  const layer=document.getElementById('dynamics3DCanvas');
