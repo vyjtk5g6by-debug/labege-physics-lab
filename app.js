@@ -51,7 +51,7 @@ function openModel(id){if(id==='collision')collisionMode='elastic';active=id;fri
 function close(){cancelAnimationFrame(raf);active=null;$('#modal').classList.add('hidden');}
 function fitCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);const gr=graphCanvas.getBoundingClientRect();graphCanvas.width=Math.max(1,Math.round(gr.width*dpr));graphCanvas.height=Math.max(1,Math.round(gr.height*dpr));graphCtx.setTransform(dpr,0,0,dpr,0,0);}
 function loop(now){if(!active)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused){elapsed+=dt;if(active==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull;if(frictionVel<=1e-8&&F<=fr){frictionVel=0;}else{const acc=(F-fr)/m;frictionVel=Math.max(0,frictionVel+acc*dt);}frictionPos+=frictionVel*dt;if(frictionPos>105){frictionPos=0;frictionVel=0;}}if(active==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6;newtonVel+=(net/values.massN)*dt;newtonPos+=newtonVel*dt;if(Math.abs(newtonPos)>120){newtonPos=0;newtonVel=0;}}}drawAndUpdate();raf=requestAnimationFrame(loop);}
-function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;const threeModels=['spring','friction','buoyancy','incline','newton','energy','energyPend','energyFall','collision','staticsForces','staticsLever','staticsBeam','oscPend','oscSpring','oscHarm','oscDamped','oscRes'];const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';canvas.style.background=threeModels.includes(active)?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
+function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;const threeModels=['spring','friction','buoyancy','incline','newton','energy','energyPend','energyFall','collision','impulse','staticsForces','staticsLever','staticsBeam','oscPend','oscSpring','oscHarm','oscDamped','oscRes'];const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';canvas.style.background=threeModels.includes(active)?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
 function drawParameterReadout(w,h){
  if(!active||!catalog[active]||!catalog[active].params.length)return;
  const items=catalog[active].params.map(p=>({label:p.label.replace(/\s+/g,' '),value:formatParamValue(values[p.key])+(p.unit?' '+p.unit:'')}));
@@ -1137,49 +1137,17 @@ function drawConservation(w,h){
  const y=h*.65;
  ctx.strokeStyle='#92978e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.1,y+28);ctx.lineTo(w*.9,y+28);ctx.stroke();
  if(active==='impulse'){
+  renderDynamics3D();
   const m=values.mi,F=values.Fi,dt=values.ti,v0=values.v0i,a=F/m,J=F*dt,t=elapsed;
-  const tAct=Math.min(t,dt),sAct=v0*tAct+.5*a*tAct*tAct,vf=v0+a*dt;
-  const sNow=t<=dt?sAct:sAct+vf*(t-dt),vNow=t<=dt?v0+a*tAct:vf;
-  const travelScale=Math.min(w*.018,w*.22/Math.max(1,Math.abs(sNow)));
-  const bx=Math.max(w*.36,Math.min(w*.79,w*.49+sNow*travelScale)),trackY=h*.72;
-  const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#f8f8f1');bg.addColorStop(1,'#e5e9e1');
-  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-  // Лабораторная оптическая скамья и направляющая с измерительной шкалой.
-  ctx.save();ctx.shadowColor='rgba(35,45,38,.18)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;
-  ctx.fillStyle='#f2f1e9';ctx.strokeStyle='#aab4aa';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(w*.055,h*.13,w*.89,h*.76,12);ctx.fill();ctx.stroke();ctx.restore();
-  const baseGrad=ctx.createLinearGradient(0,trackY+20,0,trackY+42);baseGrad.addColorStop(0,'#dfe5df');baseGrad.addColorStop(.45,'#87958c');baseGrad.addColorStop(1,'#56645b');
-  ctx.fillStyle=baseGrad;ctx.beginPath();ctx.roundRect(w*.11,trackY+20,w*.78,18,4);ctx.fill();ctx.strokeStyle='#536158';ctx.stroke();
-  ctx.strokeStyle='#66756b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w*.12,trackY+18);ctx.lineTo(w*.88,trackY+18);ctx.stroke();
-  for(let i=0;i<=30;i++){const x=w*.13+(w*.74)*i/30;ctx.strokeStyle='#7d8981';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,trackY+38);ctx.lineTo(x,trackY+(i%5===0?52:45));ctx.stroke();}
-  // Стационарная стойка и пневматический толкатель с датчиком силы.
-  const standX=w*.17;
-  const steel=ctx.createLinearGradient(standX-8,0,standX+9,0);steel.addColorStop(0,'#58665d');steel.addColorStop(.35,'#e1e6df');steel.addColorStop(.7,'#89968d');steel.addColorStop(1,'#4e5b53');
-  ctx.fillStyle=steel;ctx.beginPath();ctx.roundRect(standX-8,h*.34,17,trackY-h*.34+22,4);ctx.fill();ctx.strokeStyle='#526057';ctx.stroke();
-  ctx.fillStyle='#68766e';ctx.beginPath();ctx.roundRect(standX-28,trackY+32,56,10,3);ctx.fill();
-  for(const yy of [h*.38,h*.61]){ctx.fillStyle='#dce2dc';ctx.beginPath();ctx.arc(standX,yy,4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#647168';ctx.stroke();}
-  const pistonY=trackY-24;
-  ctx.save();ctx.shadowColor='rgba(30,40,34,.2)';ctx.shadowBlur=8;
-  ctx.fillStyle='#59675e';ctx.beginPath();ctx.roundRect(standX+12,pistonY-13,w*.105,26,6);ctx.fill();ctx.restore();
-  const rodEnd=Math.max(standX+w*.13,bx-37);
-  const rod=ctx.createLinearGradient(0,pistonY-4,0,pistonY+4);rod.addColorStop(0,'#f0f3ed');rod.addColorStop(.5,'#8d9a91');rod.addColorStop(1,'#526057');
-  ctx.fillStyle=rod;ctx.fillRect(standX+w*.115,pistonY-4,Math.max(8,rodEnd-(standX+w*.115)),8);
-  ctx.fillStyle='#b88d50';ctx.beginPath();ctx.roundRect(rodEnd-4,pistonY-12,12,24,3);ctx.fill();ctx.strokeStyle='#795f39';ctx.stroke();
-  // Тележка с металлическим корпусом, резиновыми колёсами и грузом m.
-  labCart(bx,trackY,.92,'#899c45',false);
-  const massGrad=ctx.createLinearGradient(bx-13,trackY-67,bx+13,trackY-42);massGrad.addColorStop(0,'#eef1eb');massGrad.addColorStop(.45,'#aeb9b0');massGrad.addColorStop(1,'#65736a');
-  ctx.fillStyle=massGrad;ctx.beginPath();ctx.roundRect(bx-14,trackY-68,28,18,4);ctx.fill();ctx.strokeStyle='#58665d';ctx.stroke();
-  text('m',bx-4,trackY-74,12,'#34423a',true);
-  // Силовой и скоростной векторы приложены к тележке и меняются вместе с параметрами.
-  if(F>0){const fl=Math.min(w*.14,18+F*1.6);drawArrow(bx,trackY-91,fl,0,'#e08a32',1,0);text('F',bx+fl+5,trackY-94,13,'#b87828',true);}
-  if(Math.abs(vNow)>.02){const vl=Math.min(w*.13,14+Math.abs(vNow)*3.2);drawArrow(bx,trackY-112,vl,0,'#ef795d',Math.sign(vNow),0);text('v',bx+Math.sign(vNow)*(vl+7),trackY-115,13,'#bd6653',true);}
-  // Датчик времени и шкала длительности воздействия.
-  ctx.fillStyle='#34413b';ctx.beginPath();ctx.roundRect(w*.68,h*.2,w*.2,38,7);ctx.fill();text('ДЛИТЕЛЬНОСТЬ Δt',w*.695,h*.225,8,'#e8eee6',true);
-  text(dt.toFixed(1)+' с',w*.695,h*.255,15,'#fff2d6',true);
-  const barX=w*.2,barY=h*.84,barW=w*.58;
-  ctx.fillStyle='#d9dfd7';ctx.beginPath();ctx.roundRect(barX,barY,barW,8,4);ctx.fill();
-  ctx.fillStyle='#899c45';ctx.beginPath();ctx.roundRect(barX,barY,barW*Math.min(1,t/Math.max(dt,.001)),8,4);ctx.fill();
-  text(t<=dt?'ТОЛКАТЕЛЬ ДЕЙСТВУЕТ':'ИМПУЛЬС ПЕРЕДАН · ТЕЛО ДВИЖЕТСЯ ПО ИНЕРЦИИ',w*.2,barY+27,10,'#526157',true);
-  text('ЛАБОРАТОРНЫЙ СТЕНД · ИМПУЛЬС СИЛЫ',w*.35,h*.17,11,'#526157',true);
+  const tAct=Math.min(t,dt),vf=v0+a*dt,vNow=t<=dt?v0+a*tAct:vf;
+  const displacement=t<=dt?v0*tAct+.5*a*tAct*tAct:v0*dt+.5*a*dt*dt+vf*(t-dt);
+  const d=dynamics3D,px=d.impulseCart?w*.5+d.impulseCart.position.x*w*.14:w*.34,py=h*.53;
+  const vectorScale=Math.min(9,h*.11/Math.max(1,Math.abs(vNow),F/Math.max(m,1)));
+  if(F>0&&t<=dt){const fl=Math.min(w*.16,22+F*1.35);drawArrow(px,py-48,fl,0,'#d58a36',1,0);text('F = '+F.toFixed(1)+' Н',px+fl+7,py-52,12,'#a86d29',true);}
+  if(Math.abs(vNow)>.02){const vl=Math.min(w*.15,14+Math.abs(vNow)*vectorScale);drawArrow(px,py-72,vl,0,'#4d8991',Math.sign(vNow),0);text('v = '+vNow.toFixed(1)+' м/с',px+Math.sign(vNow)*(vl+7),py-76,12,'#3e727a',true);}
+  const activeForce=t<=dt&&F>0;
+  text(activeForce?'Сила действует на тележку':'Действие силы завершено · тележка движется по инерции',w*.07,h*.91,11,'#526157',true);
+  text('J = F·Δt = '+J.toFixed(2)+' Н·с',w*.07,h*.95,12,'#899c45',true);
   return;
  }
  const [v1f,v2f]=calcCollision(),p0=values.m1*values.v1+values.m2*values.v2,k0=.5*values.m1*values.v1**2+.5*values.m2*values.v2**2,kf=.5*values.m1*v1f**2+.5*values.m2*v2f**2;
@@ -1428,6 +1396,54 @@ function setupDynamics3D(){
    dynamics3D.resDriverTop=dynBox(group,-1.55,2.95,.02,.34,.12,.34,red);
   }
 
+ }else if(m==='impulse'){
+  // Instrumented impulse-force rig: precision optical rail, low-friction trolley,
+  // calibrated mass stack, load cell and a telescopic linear actuator.
+  dynBox(group,0,.10,0,7.65,.20,1.52,darkSteel);
+  dynBox(group,0,.22,0,7.48,.055,1.35,steel);
+  for(const z of [-.43,.43]){
+   dynBox(group,0,.34,z,7.32,.12,.14,darkSteel);
+   dynBox(group,0,.405,z,7.30,.025,.10,white);
+  }
+  for(let x=-3.48;x<=3.48;x+=.16){
+   const major=Math.abs(Math.round(x*10)%10)===0;
+   dynBox(group,x,.305,.67,.018,major?.12:.055,.018,major?brass:darkSteel);
+  }
+  // Rear actuator frame and load-cell housing.
+  dynBox(group,-3.18,1.02,0,.22,1.72,.92,darkSteel);
+  dynBox(group,-3.18,1.93,0,.62,.16,1.08,steel);
+  dynBox(group,-3.18,.19,0,.72,.18,1.10,darkSteel);
+  dynCylinder(group,-3.02,1.08,0,.28,.28,.44,red,48,'x');
+  dynCylinder(group,-2.72,1.08,0,.19,.19,.18,brass,40,'x');
+  const actuatorRod=dynCylinder(group,-2.42,1.08,0,.075,.075,.62,steel,32,'x');
+  dynamics3D.impulseActuatorRod=actuatorRod;
+  const sensor=dynBox(group,-2.12,1.08,0,.25,.48,.56,white);
+  dynBox(group,-2.12,1.34,.0,.20,.035,.42,red);
+  // Trolley body with four detailed wheels, machined axles and bump stop.
+  const cart=new THREE.Group();group.add(cart);dynamics3D.impulseCart=cart;
+  dynBox(cart,0,.70,0,1.18,.18,.88,darkSteel);
+  dynBox(cart,0,.82,0,1.10,.10,.82,steel);
+  dynBox(cart,0,.88,.445,.82,.035,.025,brass);
+  dynBox(cart,-.53,.73,0,.10,.24,.92,steel);
+  dynBox(cart,.53,.73,0,.10,.24,.92,steel);
+  for(const x of [-.40,.40])for(const z of [-.49,.49]){
+   dynCylinder(cart,x,.49,z,.19,.19,.14,rubber,40,'z');
+   dynCylinder(cart,x,.49,z+.078,.11,.11,.028,steel,32,'z');
+   dynCylinder(cart,x,.49,z+.096,.055,.055,.03,brass,24,'z');
+  }
+  // Removable calibrated brass mass on the trolley.
+  const mass=new THREE.Group();cart.add(mass);dynamics3D.impulseMass=mass;
+  dynBox(mass,0,1.05,0,.62,.28,.60,brass);
+  dynBox(mass,0,1.215,0,.54,.055,.52,white);
+  dynBox(mass,0,1.27,.315,.28,.035,.025,red);
+  // Load-cell cable and a compact digital force display on the gantry.
+  dynBox(group,-2.65,2.42,-.22,.92,.62,.16,darkSteel);
+  dynBox(group,-2.65,2.42,-.125,.76,.43,.045,white);
+  dynBox(group,-2.65,2.42,-.092,.54,.16,.018,dynMat('#263c34',.25,.25));
+  dynBox(group,-2.65,2.08,-.22,.74,.08,.28,steel);
+  // Soft end stops keep the trolley visually within the measured rail.
+  dynBox(group,-3.72,.62,0,.14,.56,1.28,red);
+  dynBox(group,3.72,.62,0,.14,.56,1.28,red);
  }else if(m==='collision'){
   // Precision low-friction track with calibrated rails, sleepers and two instrumented carts.
   dynBox(group,0,.10,0,7.65,.18,1.48,darkSteel);
@@ -1589,6 +1605,20 @@ function renderDynamics3D(){
  if(active==='buoyancy'&&d.body){const V=v.vol,rb=v.rbody,rho=v.rho,sub=Math.min(1,rb/rho),size=Math.max(.48,Math.min(1.15,.82*Math.cbrt(V/.008)));d.body.scale.set(size,size,size);d.body.position.y=rb<=rho?2.59-size*sub*.5:.175+size*.5;d.water.scale.y=Math.max(.92,Math.min(1.08,1+(V-.008)*2));if(d.waterSurface){d.waterSurface.position.y=2.59;d.waterSurface.scale.y=d.water.scale.y;}}
  if(active==='incline'&&d.ramp&&d.body){const a=v.incl*Math.PI/180;d.ramp.rotation.z=a;d.body.position.set(2.4,.58,0);d.body.rotation.z=0;}
 
+ if(active==='impulse'&&d.impulseCart){
+  const mass=Math.max(.5,Number(v.mi)||.5),force=Math.max(0,Number(v.Fi)||0),duration=Math.max(.1,Number(v.ti)||.1),v0=Number(v.v0i)||0;
+  const t=elapsed,activeTime=Math.min(t,duration),a=force/mass;
+  const displacement=t<=duration?v0*t+.5*a*t*t:v0*duration+.5*a*duration*duration+(v0+a*duration)*(t-duration);
+  const x=Math.max(-2.48,Math.min(2.62,-1.62+displacement*.30));
+  d.impulseCart.position.set(x,0,0);
+  d.impulseMass.scale.setScalar(Math.max(.78,Math.min(1.38,Math.cbrt(mass/2))));
+  // Telescopic pusher remains aligned to the cart only while force is applied.
+  if(d.impulseActuatorRod){
+   const rodStart=-2.72,rodEnd=x-.61,mid=(rodStart+rodEnd)*.5,len=Math.max(.12,rodEnd-rodStart);
+   d.impulseActuatorRod.position.x=mid;
+   d.impulseActuatorRod.scale.y=len/.62;
+  }
+ }
  if(active==='collision'&&d.collisionCart1&&d.collisionCart2){
   const [v1f,v2f]=calcCollision(),v1=Number(v.v1),v2=Number(v.v2),gap=3.96,approach=v1>v2;
   const rate=gap*8/Math.max(20,canvas.clientWidth*.46-44),tc=approach?gap/(rate*(v1-v2)):Infinity,t=elapsed;
