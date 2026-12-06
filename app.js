@@ -51,7 +51,7 @@ function openModel(id){if(id==='collision')collisionMode='elastic';active=id;fri
 function close(){cancelAnimationFrame(raf);active=null;$('#modal').classList.add('hidden');}
 function fitCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);const gr=graphCanvas.getBoundingClientRect();graphCanvas.width=Math.max(1,Math.round(gr.width*dpr));graphCanvas.height=Math.max(1,Math.round(gr.height*dpr));graphCtx.setTransform(dpr,0,0,dpr,0,0);}
 function loop(now){if(!active)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused){elapsed+=dt;if(active==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull;if(frictionVel<=1e-8&&F<=fr){frictionVel=0;}else{const acc=(F-fr)/m;frictionVel=Math.max(0,frictionVel+acc*dt);}frictionPos+=frictionVel*dt;if(frictionPos>105){frictionPos=0;frictionVel=0;}}if(active==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6;newtonVel+=(net/values.massN)*dt;newtonPos+=newtonVel*dt;if(Math.abs(newtonPos)>120){newtonPos=0;newtonVel=0;}}}drawAndUpdate();raf=requestAnimationFrame(loop);}
-function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;const threeModels=['spring','friction','buoyancy','incline','newton','collision','staticsForces','staticsLever','staticsBeam','oscPend','oscSpring','oscHarm','oscDamped','oscRes'];const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';canvas.style.background=threeModels.includes(active)?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active))drawEnergy(w,h);if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
+function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;const threeModels=['spring','friction','buoyancy','incline','newton','energy','energyPend','energyFall','collision','staticsForces','staticsLever','staticsBeam','oscPend','oscSpring','oscHarm','oscDamped','oscRes'];const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';canvas.style.background=threeModels.includes(active)?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
 function drawParameterReadout(w,h){
  if(!active||!catalog[active]||!catalog[active].params.length)return;
  const items=catalog[active].params.map(p=>({label:p.label.replace(/\s+/g,' '),value:formatParamValue(values[p.key])+(p.unit?' '+p.unit:'')}));
@@ -332,41 +332,31 @@ function drawProjectile(w,h){
 }
 function drawArrow(x,y,length,thickness=2,color='#435142',ux=1,uy=0){const mag=Math.hypot(ux,uy)||1,dx=ux/mag*length,dy=uy/mag*length,head=Math.max(8,Math.min(14,length*.22));ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();const a=Math.atan2(dy,dx);ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-head*Math.cos(a-.5),y+dy-head*Math.sin(a-.5));ctx.lineTo(x+dx-head*Math.cos(a+.5),y+dy-head*Math.sin(a+.5));ctx.closePath();ctx.fill();}
 function drawEnergy(w,h){
-  // Energy model: frictionless block/ball sliding down a ramp. All energy values
-  // are computed directly from the same instantaneous height and speed.
-  const m=values.m, h0=values.h, g=10, L=12;
-  if(active==='energyPend'){
-    const Lp=12,theta0=Math.acos(Math.max(-1,Math.min(1,1-h0/Lp))),correction=1+theta0**2/16+11*theta0**4/3072+173*theta0**6/737280,T=2*Math.PI*Math.sqrt(Lp/g)*correction,t=elapsed%T,angle=theta0*Math.cos(2*Math.PI*t/T),pivotX=w*.5,pivotY=h*.22,len=Math.min(h*.48,70+Lp*8),bx=pivotX+Math.sin(angle)*len,by=pivotY+Math.cos(angle)*len,ballR=10+Math.sqrt(m)*4.2,hInstant=Lp*(1-Math.cos(angle)),v=Math.sqrt(Math.max(0,2*g*(h0-hInstant))),ep=m*g*hInstant,ek=.5*m*v*v;
-    ctx.fillStyle='#fbfaf6';ctx.fillRect(0,0,w,h);grid(w,h);ctx.strokeStyle='#879087';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pivotX,pivotY);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle='#899c45';ctx.beginPath();ctx.arc(bx,by,ballR,0,Math.PI*2);ctx.fill();ctx.fillStyle='#879087';ctx.beginPath();ctx.arc(pivotX,pivotY,5,0,Math.PI*2);ctx.fill();text('Eₚ = '+ep.toFixed(1)+' Дж',w*.08,32,14,'#b77a28',true);text('Eₖ = '+ek.toFixed(1)+' Дж',w*.08,54,14,'#899c45',true);text('E = '+(ep+ek).toFixed(1)+' Дж · m = '+m.toFixed(1)+' кг',w*.08,76,13);text('Крайнее положение: Eₚ max · Нижнее: Eₖ max',w*.08,h*.9,12);return;
-  }
-  if(active==='energyFall'){
-    const tFall=Math.sqrt(2*h0/g),t=elapsed%(tFall+1),drop=Math.min(h0,.5*g*t*t),v=Math.sqrt(2*g*drop),ep=m*g*(h0-drop),ek=.5*m*v*v,ballX=w*.42,top=h*.18,bottom=h*.72,ballY=top+(bottom-top)*drop/h0,ballR=11+Math.sqrt(m)*4.2;
-    ctx.fillStyle='#fbfaf6';ctx.fillRect(0,0,w,h);grid(w,h);ctx.strokeStyle='#92978e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ballX+ballR,top);ctx.lineTo(ballX+ballR,bottom+ballR);ctx.stroke();ctx.fillStyle='#899c45';ctx.beginPath();ctx.arc(ballX,ballY,ballR,0,Math.PI*2);ctx.fill();if(v>0.001){const vLen=Math.min(100,10+v*3);drawArrow(ballX+45,ballY,vLen,0,'#ef795d',0,1);text('v',ballX+52,ballY+18,13,'#ef795d',true);}text('Eₚ = '+ep.toFixed(1)+' Дж',w*.08,32,14,'#b77a28',true);text('Eₖ = '+ek.toFixed(1)+' Дж',w*.08,54,14,'#899c45',true);text('E = '+(ep+ek).toFixed(1)+' Дж',w*.08,76,13);text('Свободное падение без сопротивления',w*.08,h*.9,12);return;
-  }
-  const hPhys=Math.min(h0,L*.95), sinTheta=hPhys/L, a=g*sinTheta;
-  const tDown=Math.sqrt(2*L/a), cycle=tDown+1.15, t=elapsed%cycle;
-  const sNow=Math.min(L,.5*a*Math.min(t,tDown)**2), ratio=sNow/L;
-  const hNow=Math.max(0,hPhys*(1-ratio));
-  const v=Math.sqrt(Math.max(0,2*g*(hPhys-hNow)));
-  const ep=m*g*hNow, ek=.5*m*v*v, total=ep+ek;
-  ctx.fillStyle='#fbfaf6';ctx.fillRect(0,0,w,h);grid(w,h);
-  const left=w*.14, base=h*.72, right=w*.78;
-  // Slider height changes the actual drawing height of the ramp.
-  const top=base-Math.min(h*.42,Math.max(42,hPhys* h*.042));
-  ctx.fillStyle='#e3e2dc';ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,base);ctx.lineTo(right,base+24);ctx.lineTo(left,top+24);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#92978e';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,base);ctx.stroke();ctx.lineCap='butt';
-  ctx.strokeStyle='#92978e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,base);ctx.stroke();
-  const bx=left+(right-left)*ratio, by=top+(base-top)*ratio;
-  // Ball size is tied to mass, smoothly scaled to stay visible at all slider values.
-  const ballR=11+Math.sqrt(m)*4.2;
-  ctx.fillStyle='#899c45';ctx.beginPath();ctx.arc(bx,by-ballR*.72,ballR,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx-ballR*.28,by-ballR*.98,Math.max(2,ballR*.22),0,Math.PI*2);ctx.fill();
-  text('h',left-20,top+5,14,'#899c45',true);ctx.strokeStyle='#ef795d';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(left-8,top);ctx.lineTo(left-8,base);ctx.stroke();ctx.setLineDash([]);
-  const barX=w*.84,barW=Math.max(22,w*.045),maxH=h*.46,denom=total||1,epH=maxH*(ep/denom),ekH=maxH*(ek/denom),barBottom=h*.83;
-  ctx.fillStyle='#ef795d';ctx.fillRect(barX,barBottom-epH,barW,epH);ctx.fillStyle='#899c45';ctx.fillRect(barX+barW+12,barBottom-ekH,barW,ekH);
-  text('Eₚ',barX+2,barBottom+20,12,'#bb7b27',true);text('Eₖ',barX+barW+12,barBottom+20,12,'#899c45',true);
-  text(`Eₚ = ${ep.toFixed(1)} Дж`,w*.08,h*.9,13,'#b77a28',true);text(`Eₖ = ${ek.toFixed(1)} Дж`,w*.42,h*.9,13,'#899c45',true);
-  text(`v = ${v.toFixed(2)} м/с`,w*.08,32,15,'#899c45',true);text(`E = Eₖ + Eₚ = ${total.toFixed(1)} Дж`,w*.08,53,12);text(`m = ${m.toFixed(1)} кг · h₀ = ${h0.toFixed(1)} м`,w*.08,75,12);text('Без трения: полная механическая энергия сохраняется',w*.08,h*.96,11);
+ renderDynamics3D();
+ const m=values.m,h0=values.h,g=10;
+ let ep=0,ek=0,total=m*g*h0,v=0,status='';
+ if(active==='energyPend'){
+  const Lp=12,theta0=Math.acos(Math.max(-1,1-h0/Lp)),correction=1+theta0**2/16+11*theta0**4/3072+173*theta0**6/737280,T=2*Math.PI*Math.sqrt(Lp/g)*correction,angle=theta0*Math.cos(2*Math.PI*(elapsed%T)/T),hi=Lp*(1-Math.cos(angle));
+  v=Math.sqrt(Math.max(0,2*g*(h0-hi)));ep=m*g*hi;ek=.5*m*v*v;total=ep+ek;status='Маятник: в крайних точках Eₚ max, в нижней точке Eₖ max';
+ }else if(active==='energyFall'){
+  const tf=Math.sqrt(2*h0/g),t=elapsed%(tf+1),drop=Math.min(h0,.5*g*t*t);
+  v=Math.sqrt(2*g*drop);ep=m*g*(h0-drop);ek=.5*m*v*v;total=ep+ek;status='Свободное падение без сопротивления воздуха';
+ }else{
+  const L=12,hPhys=Math.min(h0,L*.95),a=g*hPhys/L,td=Math.sqrt(2*L/a),t=elapsed%(td+1.15),dist=Math.min(L,.5*a*Math.min(t,td)**2),hi=hPhys*(1-dist/L);
+  v=Math.sqrt(Math.max(0,2*g*(hPhys-hi)));ep=m*g*hi;ek=.5*m*v*v;total=ep+ek;status='Скольжение без трения: Eₖ + Eₚ = const';
+ }
+ ctx.save();ctx.fillStyle='rgba(248,248,241,.90)';ctx.beginPath();ctx.roundRect(12,12,Math.min(330,w*.47),100,10);ctx.fill();ctx.strokeStyle='rgba(76,91,78,.35)';ctx.stroke();
+ text('Eₚ = '+ep.toFixed(1)+' Дж',24,38,14,'#b77a28',true);
+ text('Eₖ = '+ek.toFixed(1)+' Дж',24,61,14,'#899c45',true);
+ text('E = '+total.toFixed(1)+' Дж · v = '+v.toFixed(2)+' м/с',24,84,12,'#34413b',true);
+ const bx=w-65,by=h*.76,bw=18,bh=h*.43,base=h*.82,den=total||1;
+ ctx.fillStyle='rgba(248,248,241,.9)';ctx.fillRect(bx-12,base-bh-28,58,bh+52);
+ ctx.fillStyle='#e2d9c8';ctx.fillRect(bx,base-bh,bw,bh);
+ ctx.fillStyle='#d18b38';ctx.fillRect(bx,base-bh*(ep/den),bw,bh*(ep/den));
+ ctx.fillStyle='#899c45';ctx.fillRect(bx+25,base-bh*(ek/den),bw,bh*(ek/den));
+ text('Eₚ',bx,base+16,11,'#b77a28',true);text('Eₖ',bx+25,base+16,11,'#899c45',true);
+ text(status,18,h-15,11,'#465047',true);
+ ctx.restore();
 }
 function drawParallelRealistic(w,h){
  const U=values.Up,R1=values.R1p,R2=values.R2p,I1=U/R1,I2=U/R2,It=I1+I2;
@@ -1511,6 +1501,38 @@ function setupDynamics3D(){
   dynBox(dynamics3D.wheelbarrowLoad,0,.28,0,.62,.54,.62,brass);
   dynBox(dynamics3D.wheelbarrowLoad,0,.57,0,.48,.08,.50,white);
   dynCylinder(dynamics3D.wheelbarrowLoad,0,.68,0,.08,.08,.14,darkSteel,32,'y');
+ }else if(m==='energy'||m==='energyPend'||m==='energyFall'){
+  // Three-dimensional energy laboratory: machined steel rig, calibrated scale and solid brass test sphere.
+  dynBox(group,0,.12,0,7.1,.22,2.0,darkSteel);
+  dynBox(group,0,.25,0,6.85,.06,1.72,steel);
+  for(let x=-3.1;x<=3.1;x+=.25)dynBox(group,x,.30,-.72,.018,x%1===0?.12:.055,.018,x%1===0?brass:darkSteel);
+  if(m==='energy'){
+   const ramp=new THREE.Group();ramp.position.set(-2.55,.42,0);group.add(ramp);dynamics3D.energyRamp=ramp;
+   dynBox(ramp,2.45,.12,0,4.9,.22,1.28,steel);
+   dynBox(ramp,2.45,.25,.68,4.9,.035,.035,brass);
+   for(let x=.25;x<4.8;x+=.22)dynBox(ramp,x,.27,.70,.018,.045,.018,white);
+   for(let x=0;x<5;x+=.5)dynBox(ramp,x,.02,-.48,.08,.28,.08,darkSteel);
+   dynamics3D.energyBall=new THREE.Mesh(new THREE.SphereGeometry(.30,48,36),brass);dynamics3D.energyBall.castShadow=true;group.add(dynamics3D.energyBall);
+   const start=new THREE.Mesh(new THREE.SphereGeometry(.34,32,24),red);start.position.set(-2.5,2.8,0);group.add(start);
+  }else if(m==='energyPend'){
+   dynBox(group,0,3.55,0,3.4,.20,.42,darkSteel);
+   dynBox(group,0,3.68,0,3.1,.07,.5,brass);
+   for(const x of [-1.25,1.25])dynBox(group,x,1.9,0,.14,3.2,.18,steel);
+   dynCylinder(group,0,3.47,.05,.13,.13,.22,brass,32,'z');
+   dynamics3D.energyPendulumAnchor=new THREE.Vector3(0,3.42,.08);
+   dynamics3D.energyPendulumBob=new THREE.Mesh(new THREE.SphereGeometry(.32,48,36),brass);dynamics3D.energyPendulumBob.castShadow=true;group.add(dynamics3D.energyPendulumBob);
+   dynamics3D.energyPendulumRope=null;
+   dynBox(group,0,.18,0,3.6,.18,1.2,darkSteel);
+  }else{
+   dynBox(group,-1.45,2.05,0,.18,3.7,.22,darkSteel);
+   dynBox(group,-1.45,3.9,0,1.0,.18,.5,steel);
+   dynBox(group,-1.45,.28,0,.95,.18,.85,darkSteel);
+   for(let y=.55;y<=3.65;y+=.25)dynBox(group,-1.32,y,.14,.12,.018,.02,brass);
+   dynBox(group,1.45,.28,0,.95,.18,.85,darkSteel);
+   dynBox(group,1.45,3.85,0,.9,.16,.5,steel);
+   dynamics3D.energyFallBall=new THREE.Mesh(new THREE.SphereGeometry(.30,48,36),brass);dynamics3D.energyFallBall.castShadow=true;group.add(dynamics3D.energyFallBall);
+   dynBox(group,1.45,.42,0,.7,.08,.7,darkSteel);
+  }
  } dynamics3D.model=m;
 }
 function renderDynamics3D(){
@@ -1571,6 +1593,23 @@ function renderDynamics3D(){
   d.leverEffort.position.set(v.bL*arm,1.58,.05);
   const scale=Math.max(.82,Math.min(1.3,Math.sqrt(v.mL/5)));
   d.leverLoad.scale.setScalar(scale);
+ }
+ if(active==='energy'&&d.energyBall){
+  const g=10,L=12,h0=Math.min(v.h,L*.95),a=g*h0/L,tDown=Math.sqrt(2*L/a),t=elapsed%(tDown+1.15),dist=Math.min(L,.5*a*Math.min(t,tDown)**2),q=dist/L;
+  const x=-2.5+4.9*q,y=2.85-2.25*q;
+  d.energyBall.position.set(x,y,.05);d.energyBall.scale.setScalar(Math.max(.82,Math.min(1.3,Math.sqrt(v.m))));
+  d.energyRamp.rotation.z=0;
+ }
+ if(active==='energyPend'&&d.energyPendulumBob){
+  const Lp=12,theta0=Math.acos(Math.max(-1,Math.min(1,1-v.h/Lp))),correction=1+theta0**2/16+11*theta0**4/3072+173*theta0**6/737280,T=2*Math.PI*Math.sqrt(Lp/10)*correction,angle=theta0*Math.cos(2*Math.PI*(elapsed%T)/T),len=2.35;
+  const p=new THREE.Vector3(Math.sin(angle)*len,3.42-Math.cos(angle)*len,.08);
+  d.energyPendulumBob.position.copy(p);d.energyPendulumBob.scale.setScalar(Math.max(.82,Math.min(1.3,Math.sqrt(v.m))));
+  if(d.energyPendulumRope){d.group.remove(d.energyPendulumRope);d.energyPendulumRope.geometry.dispose();}
+  d.energyPendulumRope=dynLine(d.group,d.energyPendulumAnchor,p,.035,d.materials.darkSteel);
+ }
+ if(active==='energyFall'&&d.energyFallBall){
+  const tFall=Math.sqrt(2*v.h/10),t=elapsed%(tFall+1),drop=Math.min(v.h,5*t*t),q=drop/v.h;
+  d.energyFallBall.position.set(1.45,3.55-2.8*q,.08);d.energyFallBall.scale.setScalar(Math.max(.82,Math.min(1.3,Math.sqrt(v.m))));
  }
  if(active==='staticsBeam'&&d.wheelbarrowLoad){
   const fraction=Math.max(.1,Math.min(.9,v.xP));
