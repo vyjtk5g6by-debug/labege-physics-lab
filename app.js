@@ -1158,7 +1158,7 @@ function opticsRay(g,a,b,color=0xffbd55,r=.018,arrow=true){
   tip.position.copy(b);tip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);g.add(tip);
  }
 }function opticsRail(g,metal,dark){opticsBox(g,0,.42,0,8.5,.20,1.12,dark);opticsBox(g,0,.55,0,8.35,.08,.92,metal);for(let i=0;i<=40;i++){const x=-4+i*.2;opticsBox(g,x,.602,.48,.012,i%5===0?.10:.045,.018,dark);}for(let x=-3.8;x<=3.81;x+=.4)opticsBox(g,x,.602,-.48,.018,.045,.018,dark);for(const x of [-3.1,0,3.1]){opticsBox(g,x,.16,-.32,.22,.52,.22,dark);opticsBox(g,x,.16,.32,.22,.52,.22,dark);}}
-function opticsRay(g,a,b,color=0xffbd55,r=.018){opticsLine(g,[a,b],color);const d=new THREE.Vector3().subVectors(b,a).normalize(),cone=new THREE.Mesh(new THREE.ConeGeometry(r*3,r*7,16),new THREE.MeshBasicMaterial({color}));cone.position.copy(b);cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);g.add(cone);}
+
 function setupOptics3D(){
  if(!window.THREE)return false;
  const sim=document.querySelector('.sim');if(!sim)return false;
@@ -1180,7 +1180,7 @@ function setupOptics3D(){
  const signature=active+'|'+JSON.stringify(values);
  if(optics3D.signature!==signature){
   const scene=new THREE.Scene();scene.background=new THREE.Color('#e9edf0');scene.fog=new THREE.Fog('#e9edf0',15,27);
-  const camera=new THREE.PerspectiveCamera(36,1,.1,60);camera.position.set(0,4.6,11.8);camera.lookAt(0,1.85,0);
+  const camera=new THREE.PerspectiveCamera(39,1,.1,60);camera.position.set(0,3.35,14.2);camera.lookAt(0,1.05,0);
   scene.add(new THREE.HemisphereLight(0xeaf4ff,0x69737b,2.0));
   const key=new THREE.DirectionalLight(0xfff3dc,3.1);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1536,1536);scene.add(key);
   const fill=new THREE.DirectionalLight(0xc5e4ff,1.4);fill.position.set(5,4,-5);scene.add(fill);
@@ -1194,34 +1194,42 @@ function setupOptics3D(){
   const axisY=2.2,zero=new THREE.Vector3(0,axisY,0);
   const addScreen=(x)=>{opticsBox(group,x,axisY,0,.07,3.05,1.0,screenMat);opticsBox(group,x-.05,axisY,0,.12,3.12,.08,dark);opticsBox(group,x,.69,0,.34,.12,.56,dark);};
   if(active==='reflection'){
-   // Plane mirror: the flashlight points exactly at the mirror's centre.
+   // Vertical mirror; incidence angle is measured from the perpendicular (normal).
    opticsMount(group,0,steel,1.05);
    opticsBox(group,0,axisY,0,.075,2.15,.88,mirrorMat);
    opticsBox(group,-.06,axisY,.46,.18,2.2,.08,dark);
-   const alpha=values.ar*Math.PI/180,len=2.65;
-   const hit=zero.clone(),aperture=new THREE.Vector3(-len*Math.cos(alpha),axisY+len*Math.sin(alpha),0);
-   const incoming=new THREE.Vector3().subVectors(hit,aperture).normalize();
-   const reflected=new THREE.Vector3(-Math.cos(alpha),-Math.sin(alpha),0);
-   opticsFlashlight(group,aperture,incoming,dark,brass,glass);
-   opticsRay(group,aperture,hit,0xffb33e,.025);
-   opticsRay(group,hit,hit.clone().addScaledVector(reflected,len),0x27a1c1,.025);
+   const alpha=values.ar*Math.PI/180,len=3.25,hit=zero.clone();
+   const source=new THREE.Vector3(-len*Math.cos(alpha),axisY-len*Math.sin(alpha),0);
+   const incoming=new THREE.Vector3().subVectors(hit,source).normalize();
+   const reflected=new THREE.Vector3(Math.cos(alpha),-Math.sin(alpha),0);
+   opticsFlashlight(group,source,incoming,dark,brass,glass);
+   opticsRay(group,source,hit,0xffa51e,.038);
+   opticsRay(group,hit,hit.clone().addScaledVector(reflected,3.5),0xffc247,.038);
+   opticsLine(group,[new THREE.Vector3(-2.2,axisY,0),new THREE.Vector3(2.2,axisY,0)],0x315e76,true);
+   const arcPts=[];for(let i=0;i<=24;i++){const t=Math.PI-alpha+(alpha*i/24);arcPts.push(new THREE.Vector3(-.72*Math.cos(t),axisY+.72*Math.sin(t),.025));}
+   opticsLine(group,arcPts,0xd18a19);
    opticsLine(group,[new THREE.Vector3(0,.95,0),new THREE.Vector3(0,3.45,0)],0x667984,true);
-   opticsLine(group,[hit,new THREE.Vector3(0,axisY+1.35,0)],0x9aa8ad,true);
+   opticsLine(group,[hit,new THREE.Vector3(-1.6,axisY,0)],0x315e76,true);
   }else if(active==='optics'){
-   // A real glass block begins at the boundary x=0; the ray enters its left face.
-   const alpha=values.alpha*Math.PI/180,n1=values.n1,n2=1.5;
-   const beta=Math.asin(Math.max(-1,Math.min(1,n1*Math.sin(alpha)/n2)));
-   opticsBox(group,2.15,axisY,0,4.3,3.05,1.02,glass);
-   opticsBox(group,2.15,axisY,.525,4.3,3.05,.018,opticsMat('#8bc5d6',.08,.12,true,.22));
-   opticsLine(group,[new THREE.Vector3(0,.95,0),new THREE.Vector3(0,3.45,0)],0x667984,true);
-   opticsLine(group,[new THREE.Vector3(-4,axisY,0),new THREE.Vector3(4.1,axisY,0)],0x718b95,true);
-   const len=2.65,hit=zero.clone(),aperture=new THREE.Vector3(-len*Math.cos(alpha),axisY+len*Math.sin(alpha),0);
-   const incoming=new THREE.Vector3().subVectors(hit,aperture).normalize();
-   const outgoing=new THREE.Vector3(Math.cos(beta),-Math.sin(beta),0);
-   opticsFlashlight(group,aperture,incoming,dark,brass,glass);
-   opticsRay(group,aperture,hit,0xffb33e,.025);
-   opticsRay(group,hit,hit.clone().addScaledVector(outgoing,3.65),0x299fbe,.025);
-   opticsLine(group,[hit,new THREE.Vector3(0,axisY+1.25,0)],0x9aa8ad,true);
+   // Transparent tank filled with blue water; air-to-water refraction at the visible surface.
+   const alpha=values.alpha*Math.PI/180,n1=values.n1,n2=1.5,beta=Math.asin(Math.max(-1,Math.min(1,n1*Math.sin(alpha)/n2)));
+   const tankLeft=-.85,tankRight=3.75,tankBottom=.66,waterDepth=axisY-tankBottom;
+   const waterMat=new THREE.MeshPhysicalMaterial({color:'#168fc2',metalness:0,roughness:.12,transparent:true,opacity:.36,transmission:.22,thickness:.8,side:THREE.DoubleSide});
+   const water=new THREE.Mesh(new THREE.BoxGeometry(tankRight-tankLeft,waterDepth,.92),waterMat);
+   water.position.set((tankLeft+tankRight)/2,(axisY+tankBottom)/2,0);water.castShadow=true;group.add(water);
+   const rim=opticsMat('#a5c1ca',.55,.22);
+   opticsBox(group,(tankLeft+tankRight)/2,tankBottom,0,tankRight-tankLeft,.08,1.02,rim);
+   opticsBox(group,tankLeft,(axisY+tankBottom)/2,0,.07,waterDepth,1.02,rim);
+   opticsBox(group,tankRight,(axisY+tankBottom)/2,0,.07,waterDepth,1.02,rim);
+   opticsBox(group,(tankLeft+tankRight)/2,axisY,0,tankRight-tankLeft,.035,1.02,opticsMat('#5ab6dc',.05,.12,true,.62));
+   opticsLine(group,[new THREE.Vector3(tankLeft,axisY,0),new THREE.Vector3(tankRight,axisY,0)],0x198bb9);
+   opticsLine(group,[new THREE.Vector3(0,.78,0),new THREE.Vector3(0,3.55,0)],0x315e76,true);
+   const len=2.85,hit=zero.clone(),source=new THREE.Vector3(-len*Math.sin(alpha),axisY+len*Math.cos(alpha),0);
+   const incoming=new THREE.Vector3().subVectors(hit,source).normalize(),outgoing=new THREE.Vector3(Math.sin(beta),-Math.cos(beta),0);
+   opticsFlashlight(group,source,incoming,dark,brass,glass);
+   opticsRay(group,source,hit,0xffa51e,.038);
+   opticsRay(group,hit,hit.clone().addScaledVector(outgoing,3.55),0x23c7f1,.038);
+   opticsLine(group,[hit,new THREE.Vector3(0,axisY+1.25,0)],0x315e76,true);
   }else if(active==='lens'||active==='diverging'){
    const collecting=active==='lens',f=collecting?values.fl:-values.fd,d=collecting?values.do:values.dd;
    const imageDistance=1/(1/f-1/d),scale=.035,objectX=-Math.max(.45,Math.min(2.85,d*scale));
@@ -1255,7 +1263,7 @@ function setupOptics3D(){
    const prismGeo=new THREE.ExtrudeGeometry(shape,{depth:.82,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.045,bevelThickness:.045});
    const prismMesh=new THREE.Mesh(prismGeo,glass);prismMesh.position.set(-.25,axisY,-.41);prismMesh.castShadow=true;group.add(prismMesh);
    opticsMount(group,-.25,steel,1.45);addScreen(3.45);
-   const aperture=new THREE.Vector3(-3.45,axisY,0),entry=new THREE.Vector3(-.72,axisY,0);
+   const aperture=new THREE.Vector3(-3.65,axisY,0),entry=new THREE.Vector3(-.72,axisY,0);
    opticsFlashlight(group,aperture,new THREE.Vector3(1,0,0),dark,brass,glass);
    opticsRay(group,aperture,entry,0xffffff,.027);
    [0xe34b42,0xf08b32,0xe9cb42,0x58a96b,0x3999c4,0x5367b7,0x8658a6].forEach((c,i)=>{
@@ -1282,7 +1290,20 @@ function setupOptics3D(){
  optics3D.camera.aspect=r.width/r.height;optics3D.camera.updateProjectionMatrix();
  optics3D.renderer.render(optics3D.scene,optics3D.camera);return true;
 }
-function drawOptics(w,h){ctx.clearRect(0,0,w,h);if(!setupOptics3D()){ctx.fillStyle='#e9edf0';ctx.fillRect(0,0,w,h);text('Для объёмной оптической установки нужен WebGL',24,36,13,'#33434b',true);}}
+function drawOptics(w,h){
+ ctx.clearRect(0,0,w,h);
+ if(!setupOptics3D()){ctx.fillStyle='#e9edf0';ctx.fillRect(0,0,w,h);text('Для объёмной оптической установки нужен WebGL',24,36,13,'#33434b',true);return;}
+ if(active==='reflection'){
+  text('НОРМАЛЬ — перпендикуляр к зеркалу',w*.055,h*.13,12,'#315e76',true);
+  text('α — угол между падающим лучом и нормалью',w*.055,h*.18,12,'#a36b13',true);
+  text('α = β',w*.46,h*.29,14,'#a36b13',true);
+ }else if(active==='optics'){
+  text('ВОЗДУХ',w*.06,h*.16,12,'#52636b',true);
+  text('ВОДА · n₂ = 1,50',w*.56,h*.76,12,'#167da5',true);
+  text('α',w*.28,h*.28,15,'#a36b13',true);
+  text('β',w*.56,h*.62,15,'#167da5',true);
+ }
+}
 function calcCollision(){const m1=values.m1,m2=values.m2,u1=values.v1,u2=values.v2;if(active==='collision'&&collisionMode==='inelastic'){const v=(m1*u1+m2*u2)/(m1+m2);return [v,v];}return [((m1-m2)*u1+2*m2*u2)/(m1+m2),((m2-m1)*u2+2*m1*u1)/(m1+m2)];}
 function drawConservation(w,h){
  if(active==='collision'){
