@@ -1458,15 +1458,15 @@ function renderOsc3D(){
  const setVerticalCoil=(rig,displacement,topOffset=0)=>{
   if(!rig)return;
   rig.mass.position.y=rig.eqY-displacement;
-  const top=rig.topY+topOffset,bottom=Math.max(top-.35,rig.mass.position.y+.31),turns=10,steps=220,pts=[];
+  const top=rig.topY+topOffset,bottom=rig.mass.position.y+.30,turns=12,steps=264,pts=[];
   if(rig.topBeam)rig.topBeam.position.y=3.45+topOffset;
   for(let i=0;i<=steps;i++){
    const q=i/steps,angle=q*turns*Math.PI*2;
-   pts.push(new THREE.Vector3(rig.cx+Math.cos(angle)*.135,top-(top-bottom)*q,.48));
+   pts.push(new THREE.Vector3(rig.cx+Math.cos(angle)*.155,top-(top-bottom)*q,.88));
   }
   const curve=new THREE.CatmullRomCurve3(pts);
   removeLine(rig.coil);
-  rig.coil=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.043,10,false),d.materials.steel);
+  rig.coil=new THREE.Mesh(new THREE.TubeGeometry(curve,steps,.058,10,false),d.materials.steel);
   rig.coil.castShadow=true;rig.coil.receiveShadow=true;d.group.add(rig.coil);
  };
  let T,A,beta=0,omega=0;
@@ -1478,7 +1478,7 @@ function renderOsc3D(){
  }else if(active==='oscSpring'){
   T=2*Math.PI*Math.sqrt(v.ms/v.ks);A=v.xs;omega=2*Math.PI/T;
   const x=A*Math.exp(-beta*t)*Math.cos(omega*t);
-  setVerticalCoil(d.oscVerticalSpring,Math.max(-.55,Math.min(.55,x*.58)));
+  setVerticalCoil(d.oscVerticalSpring,Math.max(-.68,Math.min(.68,x*.88)));
  }else if(active==='oscHarm'||active==='oscDamped'){
   T=active==='oscHarm'?v.Th:v.Td;A=active==='oscHarm'?v.Ah:v.Ad;beta=active==='oscDamped'?v.bd:0;omega=2*Math.PI/T;
   const envelope=Math.exp(-beta*t),x=A*envelope*Math.cos(omega*t);
@@ -1486,14 +1486,14 @@ function renderOsc3D(){
   const angle=Math.max(-.58,Math.min(.58,x*.32));
   const len=1.58,p=new THREE.Vector3(pRig.anchor.x+len*Math.sin(angle),pRig.anchor.y-len*Math.cos(angle),.05);
   setRope(pRig,p);
-  setVerticalCoil(sRig,Math.max(-.58,Math.min(.58,x*.34)));
+  setVerticalCoil(sRig,Math.max(-.68,Math.min(.68,x*.72)));
  }else if(active==='oscRes'){
   const omega0=2;omega=v.wr;T=2*Math.PI/omega;
   const den=Math.sqrt((omega0*omega0-omega*omega)**2+(2*v.br*omega)**2);
   A=Math.min(1.5,v.Fr/Math.max(.1,den));
   const phase=Math.atan2(2*v.br*omega,omega0*omega0-omega*omega);
   const x=A*Math.cos(omega*t-phase),driver=.12*Math.cos(omega*t);
-  setVerticalCoil(d.oscVerticalSpring,Math.max(-.55,Math.min(.55,x*.38)),driver);
+  setVerticalCoil(d.oscVerticalSpring,Math.max(-.68,Math.min(.68,x*.72)),driver);
   if(d.resDriverRod)d.resDriverRod.position.y=2.72+driver;
   if(d.resDriverTop)d.resDriverTop.position.y=2.95+driver;
   if(d.resLink){removeLine(d.resLink);d.resLink=dynLine(d.group,new THREE.Vector3(-1.55,2.95+driver,.02),new THREE.Vector3(-.72,3.45+driver,.02),.045,d.materials.brass);}
