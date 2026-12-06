@@ -5,7 +5,7 @@ const catalog={
  friction:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Сила трения',desc:'Тележка стартует из покоя. Для расчёта трения принято g = 10 м/с².',params:[{key:'mf',label:'Масса m',min:1,max:10,step:.1,val:3,unit:'кг'},{key:'mu',label:'Коэффициент трения μ',min:.05,max:1,step:.01,val:.3,unit:''},{key:'pull',label:'Тяга Fт',min:0,max:60,step:1,val:20,unit:'Н'}],formula:'Fтр,max = μN = μmg · ΣFₓ = Fт − Fтр · a = ΣFₓ/m',explain:'Тележка начинается из покоя. Если тяга не превышает максимальную силу трения покоя, трение уравновешивает тягу и тележка не движется. Когда тяга превышает трение, результирующая сила направлена вправо и тележка ускоряется.'},
  buoyancy:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Сила Архимеда',desc:'Меняй объём и плотности тела и жидкости, сравни выталкивающую силу с весом. Принято g = 10 м/с².',params:[{key:'vol',label:'Объём V',min:.001,max:.02,step:.001,val:.008,unit:'м³'},{key:'rho',label:'Плотность жидкости ρж',min:500,max:1400,step:10,val:1000,unit:'кг/м³'},{key:'rbody',label:'Плотность тела ρт',min:400,max:1800,step:10,val:700,unit:'кг/м³'}],formula:'FА = ρжgVпогр',explain:'Выталкивающая сила равна весу вытесненной жидкости. Принято g = 10 м/с².'},
  incline:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Наклонная плоскость · тяжесть и реакция опоры',desc:'Угол меняет реакцию опоры и компоненту тяжести вдоль наклонной. Принято g = 10 м/с².',params:[{key:'incl',label:'Угол α',min:0,max:60,step:1,val:25,unit:'°'},{key:'mi',label:'Масса m',min:1,max:10,step:.1,val:4,unit:'кг'}],formula:'Fтяж = mg · N = mg cos α',explain:'Сила тяжести направлена вертикально вниз; N = mgcosα, составляющая вдоль плоскости mg sinα.'},
- newton:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Второй закон Ньютона · тележка и система сил',desc:'На тележку действуют несколько горизонтальных сил, тяжесть и реакция опоры. Их векторная сумма равна m·a. Принято g = 10 м/с².',params:[{key:'f1',label:'F₁ вправо',min:0,max:30,step:1,val:12,unit:'Н'},{key:'f2',label:'F₂ вправо',min:0,max:30,step:1,val:5,unit:'Н'},{key:'f5',label:'F₅ вправо',min:0,max:25,step:1,val:3,unit:'Н'},{key:'f3',label:'F₃ влево',min:0,max:30,step:1,val:4,unit:'Н'},{key:'fres',label:'Сопротивление F₄ влево',min:0,max:20,step:1,val:2,unit:'Н'},{key:'f6',label:'F₆ влево',min:0,max:25,step:1,val:1,unit:'Н'},{key:'massN',label:'Масса m',min:1,max:12,step:.1,val:3,unit:'кг'},],formula:'ΣFₓ = F₁ + F₂ + F₅ − F₃ − F₄ − F₆ = ma · ΣFᵧ = N − mg = 0',explain:'Складывай силы с учётом направлений. ΣF=ma. Принято g = 10 м/с².'}, staticsForces:{area:'mechanics',tag:'МЕХАНИКА · СТАТИКА',title:'Равновесие груза на двух тросах',desc:'Меняй массу груза и углы тросов. Модель показывает, как силы натяжения уравновешивают вес груза.',params:[{key:'mS',label:'Масса груза m',min:1,max:20,step:.5,val:5,unit:'кг'},{key:'aS',label:'Угол левого троса α',min:20,max:80,step:1,val:45,unit:'°'},{key:'bS',label:'Угол правого троса β',min:20,max:80,step:1,val:45,unit:'°'}],formula:'ΣFₓ = −T₁cosα + T₂cosβ = 0 · ΣFᵧ = T₁sinα + T₂sinβ − mg = 0',explain:'Углы отсчитываются от горизонтали. Принято g = 10 м/с². Направления и длины стрелок показывают силы, действующие на узел.'}, staticsLever:{area:'mechanics',tag:'МЕХАНИКА · СТАТИКА',title:'Рычаг и момент силы',desc:'Измени массу груза и плечи сил. Подбери усилие, которое удерживает рычаг в равновесии.',params:[{key:'mL',label:'Масса груза m',min:1,max:20,step:.5,val:5,unit:'кг'},{key:'aL',label:'Плечо груза l₁',min:.2,max:1.5,step:.05,val:1,unit:'м'},{key:'bL',label:'Плечо усилия l₂',min:.2,max:1.5,step:.05,val:1,unit:'м'}],formula:'M = Fl · ΣM = 0 · F·l₂ = mgl₁',explain:'Силы приложены перпендикулярно рычагу. В равновесии моменты по часовой стрелке и против неё равны. Принято g = 10 м/с².'}, staticsBeam:{area:'mechanics',tag:'МЕХАНИКА · СТАТИКА',title:'Балка на двух опорах',desc:'Перемещай груз и меняй массы балки и груза. Наблюдай, как меняются реакции опор.',params:[{key:'mB',label:'Масса балки mб',min:1,max:20,step:.5,val:8,unit:'кг'},{key:'mP',label:'Масса груза mг',min:1,max:20,step:.5,val:6,unit:'кг'},{key:'xP',label:'Положение груза x/L',min:.1,max:.9,step:.01,val:.5,unit:''}],formula:'Rₐ + Rᵦ = (mб + mг)g · ΣMₐ = 0',explain:'Балка однородная, её вес приложен к середине. Груз стоит на расстоянии x от левой опоры. Принято g = 10 м/с².'}, uniform:{area:'mechanics',tag:'МЕХАНИКА · КИНЕМАТИКА',title:'Равномерное движение',desc:'Постоянная скорость: меняй скорость и наблюдай за путём и координатой.',params:[{key:'vu',label:'Скорость v',min:0,max:15,step:.1,val:5,unit:'м/с'}],formula:'s = vt · x = x₀ + vt',explain:'При равномерном движении скорость постоянна, за равные промежутки времени тело проходит равные пути.'}, freefall:{area:'mechanics',tag:'МЕХАНИКА · КИНЕМАТИКА',title:'Свободное падение',desc:'Тело падает без сопротивления воздуха. Принято g = 10 м/с².',params:[{key:'hf',label:'Высота h₀',min:5,max:100,step:1,val:40,unit:'м'},],formula:'v = gt · h = h₀ − gt²/2',explain:'Принято g = 10 м/с²; ускорение и скорость направлены вниз.'}, motion:{area:'mechanics',tag:'МЕХАНИКА · КИНЕМАТИКА',title:'Равноускоренное движение',desc:'Измени начальную скорость или ускорение и наблюдай, как меняется положение автомобиля.',params:[{key:'v0',label:'Начальная скорость v₀',min:0,max:12,step:.1,val:2,unit:'м/с'},{key:'a',label:'Ускорение a',min:0,max:4,step:.1,val:1,unit:'м/с²'}],formula:'s = v₀t + at²/2',explain:'При ускорении скорость растёт со временем. За равные промежутки времени автомобиль проходит всё большие расстояния.'},
+ newton:{area:'mechanics',tag:'МЕХАНИКА · ДИНАМИКА',title:'Второй закон Ньютона · тележка и система сил',desc:'На тележку действуют несколько горизонтальных сил, тяжесть и реакция опоры. Их векторная сумма равна m·a. Принято g = 10 м/с².',params:[{key:'f1',label:'F₁ вправо',min:0,max:30,step:1,val:12,unit:'Н'},{key:'f2',label:'F₂ вправо',min:0,max:30,step:1,val:5,unit:'Н'},{key:'f5',label:'F₅ вправо',min:0,max:25,step:1,val:3,unit:'Н'},{key:'f3',label:'F₃ влево',min:0,max:30,step:1,val:4,unit:'Н'},{key:'fres',label:'Сопротивление F₄ влево',min:0,max:20,step:1,val:2,unit:'Н'},{key:'f6',label:'F₆ влево',min:0,max:25,step:1,val:1,unit:'Н'},{key:'massN',label:'Масса m',min:1,max:12,step:.1,val:3,unit:'кг'},],formula:'ΣFₓ = F₁ + F₂ + F₅ − F₃ − F₄ − F₆ = ma · ΣFᵧ = N − mg = 0',explain:'Складывай силы с учётом направлений. ΣF=ma. Принято g = 10 м/с².'}, staticsForces:{area:'mechanics',tag:'МЕХАНИКА · СТАТИКА',title:'Равновесие груза на двух тросах',desc:'Меняй массу груза и углы тросов. Модель показывает, как силы натяжения уравновешивают вес груза.',params:[{key:'mS',label:'Масса груза m',min:1,max:20,step:.5,val:5,unit:'кг'},{key:'aS',label:'Угол левого троса α',min:20,max:80,step:1,val:45,unit:'°'},{key:'bS',label:'Угол правого троса β',min:20,max:80,step:1,val:45,unit:'°'}],formula:'ΣFₓ = −T₁cosα + T₂cosβ = 0 · ΣFᵧ = T₁sinα + T₂sinβ − mg = 0',explain:'Углы отсчитываются от горизонтали. Принято g = 10 м/с². Направления и длины стрелок показывают силы, действующие на узел.'}, staticsLever:{area:'mechanics',tag:'МЕХАНИКА · СТАТИКА',title:'Рычаг и момент силы',desc:'Измени массу груза и плечи сил. Подбери усилие, которое удерживает рычаг в равновесии.',params:[{key:'mL',label:'Масса груза m',min:1,max:20,step:.5,val:5,unit:'кг'},{key:'aL',label:'Плечо груза l₁',min:.2,max:1.5,step:.05,val:.6,unit:'м'},{key:'bL',label:'Плечо усилия l₂',min:.2,max:1.5,step:.05,val:1.2,unit:'м'}],formula:'M = Fl · ΣM = 0 · F·l₂ = mgl₁',explain:'Силы приложены перпендикулярно рычагу. В равновесии моменты по часовой стрелке и против неё равны. Принято g = 10 м/с².'}, staticsBeam:{area:'mechanics',tag:'МЕХАНИКА · СТАТИКА',title:'Балка на двух опорах',desc:'Перемещай груз и меняй массы балки и груза. Наблюдай, как меняются реакции опор.',params:[{key:'mB',label:'Масса балки mб',min:1,max:20,step:.5,val:8,unit:'кг'},{key:'mP',label:'Масса груза mг',min:1,max:20,step:.5,val:6,unit:'кг'},{key:'xP',label:'Положение груза x/L',min:.1,max:.9,step:.01,val:.5,unit:''}],formula:'Rₐ + Rᵦ = (mб + mг)g · ΣMₐ = 0',explain:'Балка однородная, её вес приложен к середине. Груз стоит на расстоянии x от левой опоры. Принято g = 10 м/с².'}, uniform:{area:'mechanics',tag:'МЕХАНИКА · КИНЕМАТИКА',title:'Равномерное движение',desc:'Постоянная скорость: меняй скорость и наблюдай за путём и координатой.',params:[{key:'vu',label:'Скорость v',min:0,max:15,step:.1,val:5,unit:'м/с'}],formula:'s = vt · x = x₀ + vt',explain:'При равномерном движении скорость постоянна, за равные промежутки времени тело проходит равные пути.'}, freefall:{area:'mechanics',tag:'МЕХАНИКА · КИНЕМАТИКА',title:'Свободное падение',desc:'Тело падает без сопротивления воздуха. Принято g = 10 м/с².',params:[{key:'hf',label:'Высота h₀',min:5,max:100,step:1,val:40,unit:'м'},],formula:'v = gt · h = h₀ − gt²/2',explain:'Принято g = 10 м/с²; ускорение и скорость направлены вниз.'}, motion:{area:'mechanics',tag:'МЕХАНИКА · КИНЕМАТИКА',title:'Равноускоренное движение',desc:'Измени начальную скорость или ускорение и наблюдай, как меняется положение автомобиля.',params:[{key:'v0',label:'Начальная скорость v₀',min:0,max:12,step:.1,val:2,unit:'м/с'},{key:'a',label:'Ускорение a',min:0,max:4,step:.1,val:1,unit:'м/с²'}],formula:'s = v₀t + at²/2',explain:'При ускорении скорость растёт со временем. За равные промежутки времени автомобиль проходит всё большие расстояния.'},
  circular:{area:'mechanics',tag:'МЕХАНИКА · КИНЕМАТИКА',title:'Движение по окружности',desc:'Измени радиус траектории и скорость. Наблюдай за вращением тела и центростремительным ускорением.',params:[{key:'r',label:'Радиус R',min:1,max:10,step:.5,val:4,unit:'м'},{key:'vc',label:'Скорость v',min:.5,max:12,step:.1,val:4,unit:'м/с'}],formula:'ω = v/R · aₙ = v²/R · T = 2πR/v',explain:'При равномерном движении по окружности модуль скорости постоянен, но её направление меняется. Центростремительное ускорение направлено к центру окружности.'},
  projectile:{area:'mechanics',tag:'МЕХАНИКА · КИНЕМАТИКА',title:'Баллистика · движение тела под углом',desc:'Измени начальную скорость, угол броска и высоту. Модель без сопротивления воздуха; принято g = 10 м/с².',params:[{key:'vp',label:'Начальная скорость v₀',min:1,max:30,step:.5,val:15,unit:'м/с'},{key:'angle',label:'Угол броска θ',min:10,max:80,step:1,val:45,unit:'°'},{key:'h0',label:'Начальная высота h₀',min:0,max:10,step:.5,val:0,unit:'м'}],formula:'x = v₀cosθ · t · y = h₀ + v₀sinθ · t − gt²/2',explain:'Без сопротивления воздуха горизонтальная скорость постоянна, а вертикальная меняется под действием ускорения свободного падения g.'},
  energy:{area:'mechanics',tag:'МЕХАНИКА · ЭНЕРГИЯ',title:'Кинетическая и потенциальная энергия',desc:'Шар скользит по наклонной без трения. Принято g = 10 м/с².',params:[{key:'m',label:'Масса m',min:.2,max:5,step:.1,val:1,unit:'кг'},{key:'h',label:'Высота h',min:1,max:10,step:.1,val:5,unit:'м'}],formula:'Eₖ = mv²/2 · Eₚ = mgh · E = Eₖ + Eₚ',explain:'В модели без трения полная механическая энергия сохраняется: Eₖ + Eₚ = const.'},energyPend:{area:'mechanics',tag:'МЕХАНИКА · ЭНЕРГИЯ',title:'Маятник: превращение энергии',desc:'Шар маятника переходит из крайнего положения к нижней точке; потенциальная энергия превращается в кинетическую.',params:[{key:'m',label:'Масса m',min:.2,max:5,step:.1,val:1,unit:'кг'},{key:'h',label:'Высота подъёма h',min:1,max:6,step:.1,val:3,unit:'м'}],formula:'mgh = mv²/2 + mghₙ · E = const',explain:'Без сопротивления воздуха энергия сохраняется. Длина маятника фиксирована (12 м); высота h задаёт амплитуду, период приближённо скорректирован для конечного угла.'},
@@ -1507,6 +1507,9 @@ function setupDynamics3D(){
   }
   dynamics3D.staticsNode=new THREE.Mesh(new THREE.SphereGeometry(.17,40,32),brass);
   dynamics3D.staticsNode.castShadow=true;group.add(dynamics3D.staticsNode);
+  dynamics3D.staticsTensionLeft=new THREE.ArrowHelper(new THREE.Vector3(-1,1,0).normalize(),new THREE.Vector3(),1,0xef795d,.20,.12);group.add(dynamics3D.staticsTensionLeft);
+  dynamics3D.staticsTensionRight=new THREE.ArrowHelper(new THREE.Vector3(1,1,0).normalize(),new THREE.Vector3(),1,0x899c45,.20,.12);group.add(dynamics3D.staticsTensionRight);
+  dynamics3D.staticsWeightArrow=new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),new THREE.Vector3(),1,0xe08a32,.20,.12);group.add(dynamics3D.staticsWeightArrow);
   const load=new THREE.Group();group.add(load);dynamics3D.staticsLoad=load;
   dynLine(load,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.38,0),.035,darkSteel);
   dynCylinder(load,0,-.62,0,.29,.29,.40,brass,48,'y');
@@ -1514,34 +1517,34 @@ function setupDynamics3D(){
   dynCylinder(load,0,-1.02,0,.13,.13,.12,darkSteel,32,'y');
   dynamics3D.staticsRopeLeft=null;dynamics3D.staticsRopeRight=null;
  }else if(m==='staticsLever'){
-  // First-class lever on a machined fulcrum with a calibrated beam and suspended loads.
-  // First-class balance lever: a continuous graduated steel beam on a knife-edge fulcrum.
-  dynBox(group,0,.14,0,6.0,.18,1.35,darkSteel);
-  dynBox(group,0,.27,0,5.72,.07,1.02,steel);
-  dynBox(group,0,.69,0,.92,.18,.82,darkSteel);
-  const fulcrum=new THREE.Mesh(new THREE.ConeGeometry(.58,.98,4),dynMat('#78877f',.88,.22));
-  fulcrum.position.set(0,1.16,0);fulcrum.rotation.y=Math.PI/4;fulcrum.castShadow=true;fulcrum.receiveShadow=true;group.add(fulcrum);
-  dynCylinder(group,0,1.67,0,.15,.15,.98,brass,48,'z');
-  dynCylinder(group,0,1.67,.54,.25,.25,.07,steel,48,'z');
+  // Second-class lever: fulcrum at left, load between fulcrum and upward effort at far end.
+  dynBox(group,0,.13,0,6.2,.20,1.38,darkSteel);
+  dynBox(group,0,.25,0,5.95,.06,1.15,steel);
+  dynBox(group,-2.36,.62,0,.92,.16,.86,darkSteel);
+  const fulcrum=new THREE.Mesh(new THREE.ConeGeometry(.48,.88,4),dynMat('#78877f',.9,.2));
+  fulcrum.position.set(-2.36,1.13,0);fulcrum.rotation.y=Math.PI/4;fulcrum.castShadow=true;group.add(fulcrum);
+  dynCylinder(group,-2.36,1.60,0,.14,.14,.92,brass,48,'z');
+  dynCylinder(group,-2.36,1.60,.50,.23,.23,.07,steel,40,'z');
   const beam=new THREE.Group();group.add(beam);dynamics3D.staticsLeverBeam=beam;
-  dynBox(beam,0,0,0,4.95,.16,.42,steel);
-  dynBox(beam,0,.015,.22,4.88,.035,.025,brass);
-  dynBox(beam,0,-.015,-.22,4.88,.035,.025,darkSteel);
-  for(let x=-2.35;x<=2.35;x+=.10)dynBox(beam,x,.105,.235,.018,Math.abs(Math.round(x*10))%5===0?.13:.055,.018,Math.abs(Math.round(x*10))%5===0?brass:white);
-  for(const x of [-2.35,2.35]){
-   dynCylinder(beam,x,-.01,0,.075,.075,.48,darkSteel,28,'z');
-   dynCylinder(beam,x,-.01,.26,.12,.12,.045,brass,32,'z');
-  }
-  // Small pivot bearing and engraved central index.
-  dynBox(beam,0,.095,.25,.10,.018,.025,red);
+  dynBox(beam,0,0,0,4.92,.17,.48,steel);
+  dynBox(beam,0,.015,.25,4.82,.035,.025,brass);
+  for(let x=-2.35;x<=2.35;x+=.10)dynBox(beam,x,.105,.265,.018,Math.abs(Math.round(x*10))%5===0?.13:.055,.018,Math.abs(Math.round(x*10))%5===0?brass:white);
+  dynBox(beam,-2.35,-.12,0,.30,.12,.66,darkSteel);
+  dynCylinder(beam,-2.35,-.10,.35,.13,.13,.06,brass,32,'z');
+  // Real hanging load pan and three calibrated brass masses.
   dynamics3D.leverLoad=new THREE.Group();group.add(dynamics3D.leverLoad);
-  dynCylinder(dynamics3D.leverLoad,0,-.13,0,.05,.05,.26,darkSteel,28,'y');
-  dynCylinder(dynamics3D.leverLoad,0,-.38,0,.28,.28,.44,brass,48,'y');
-  dynCylinder(dynamics3D.leverLoad,0,-.63,0,.21,.21,.08,steel,36,'y');
+  dynLine(dynamics3D.leverLoad,new THREE.Vector3(0,0,0),new THREE.Vector3(0,-.28,0),.035,darkSteel);
+  dynBox(dynamics3D.leverLoad,0,-.36,0,.74,.12,.62,steel);
+  dynBox(dynamics3D.leverLoad,0,-.45,0,.64,.035,.54,brass);
+  for(let n=0;n<3;n++)dynCylinder(dynamics3D.leverLoad,0,-.58-n*.13,0,.25,.25,.11,brass,40,'y');
+  dynCylinder(dynamics3D.leverLoad,0,-.79,0,.13,.13,.06,red,32,'y');
+  // Upward force handle at the long end.
   dynamics3D.leverEffort=new THREE.Group();group.add(dynamics3D.leverEffort);
-  dynCylinder(dynamics3D.leverEffort,0,-.12,0,.06,.06,.24,darkSteel,28,'y');
-  dynCylinder(dynamics3D.leverEffort,0,-.30,0,.22,.22,.12,red,40,'y');
-  dynCylinder(dynamics3D.leverEffort,0,-.43,0,.08,.08,.18,steel,28,'y');
+  dynCylinder(dynamics3D.leverEffort,0,-.16,0,.07,.07,.32,darkSteel,32,'y');
+  dynCylinder(dynamics3D.leverEffort,0,-.34,0,.23,.23,.12,red,40,'y');
+  dynCylinder(dynamics3D.leverEffort,0,-.47,0,.10,.10,.16,steel,32,'y');
+  dynamics3D.staticsLeverWeightArrow=new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),new THREE.Vector3(),.9,0xd18b38,.20,.12);group.add(dynamics3D.staticsLeverWeightArrow);
+  dynamics3D.staticsLeverEffortArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),.9,0xc95d50,.20,.12);group.add(dynamics3D.staticsLeverEffortArrow);
  }else if(m==='staticsBeam'){
   // Simply supported laboratory beam with two roller supports and a movable test load.
   dynBox(group,0,.13,0,6.35,.20,1.42,darkSteel);
@@ -1558,6 +1561,10 @@ function setupDynamics3D(){
   dynBox(group,0,1.48,0,5.35,.18,.62,steel);
   dynBox(group,0,1.57,.325,5.28,.035,.025,brass);
   for(let x=-2.5;x<=2.5;x+=.125)dynBox(group,x,1.60,.35,.018,x%0.5===0?.10:.045,.018,x%0.5===0?brass:darkSteel);
+  dynamics3D.beamWeightArrow=new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),new THREE.Vector3(0,2,0),1,0xd18b38,.20,.12);group.add(dynamics3D.beamWeightArrow);
+  dynamics3D.beamLoadArrow=new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),new THREE.Vector3(),1,0xe08a32,.20,.12);group.add(dynamics3D.beamLoadArrow);
+  dynamics3D.beamReactionA=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),1,0xef795d,.20,.12);group.add(dynamics3D.beamReactionA);
+  dynamics3D.beamReactionB=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),1,0x899c45,.20,.12);group.add(dynamics3D.beamReactionB);
   dynamics3D.wheelbarrowLoad=new THREE.Group();group.add(dynamics3D.wheelbarrowLoad);
   dynBox(dynamics3D.wheelbarrowLoad,0,.28,0,.66,.54,.68,brass);
   dynBox(dynamics3D.wheelbarrowLoad,0,.57,0,.54,.08,.56,white);
@@ -1662,21 +1669,24 @@ function renderDynamics3D(){
   if(d.staticsAnchorRight)d.staticsAnchorRight.position.set(rightAnchorX,topY+.23,.28);
   replaceRope('staticsRopeLeft',[leftAnchorX,topY,.28],[nodeX,nodeY,.28]);
   replaceRope('staticsRopeRight',[rightAnchorX,topY,.28],[nodeX,nodeY,.28]);
+  const node=new THREE.Vector3(nodeX,nodeY,.62);
+  const setArrow=(arrow,dir,len)=>{if(arrow){arrow.position.copy(node);arrow.setDirection(dir.clone().normalize());arrow.setLength(Math.max(.42,len),.22,.13);}};
+  setArrow(d.staticsTensionLeft,new THREE.Vector3(-Math.cos(a),Math.sin(a),0),Math.min(1.35,.55+T1/100));
+  setArrow(d.staticsTensionRight,new THREE.Vector3(Math.cos(b),Math.sin(b),0),Math.min(1.35,.55+T2/100));
+  setArrow(d.staticsWeightArrow,new THREE.Vector3(0,-1,0),Math.min(1.5,.55+m*.045));
   d.staticsLoad.rotation.set(0,0,0);
  }
  if(active==='staticsLever'&&d.leverLoad&&d.leverEffort){
-  const arm=1.05;
-  const leftX=-v.aL*arm,rightX=v.bL*arm;
-  d.leverLoad.position.set(leftX,1.58,.05);
-  d.leverEffort.position.set(rightX,1.58,.05);
-  if(d.staticsLeverBeam){
-   d.staticsLeverBeam.position.set(0,1.73,0);
-   d.staticsLeverBeam.rotation.z=0;
-  }
-  const scale=Math.max(.82,Math.min(1.3,Math.sqrt(v.mL/5)));
-  d.leverLoad.scale.setScalar(scale);
-  d.leverEffort.scale.setScalar(Math.max(.82,Math.min(1.3,Math.sqrt((v.mL*10*v.aL/v.bL)/50))));
+  const ratio=Math.max(.16,Math.min(.84,v.aL/v.bL)),beamLeft=-2.35,beamRight=2.35,loadX=beamLeft+(beamRight-beamLeft)*ratio;
+  d.staticsLeverBeam.position.set(0,1.73,0);
+  d.leverLoad.position.set(loadX,1.73,.05);
+  d.leverEffort.position.set(beamRight,1.73,.05);
+  d.leverLoad.scale.setScalar(Math.max(.82,Math.min(1.3,Math.sqrt(v.mL/5))));
+  d.leverEffort.scale.setScalar(1);
+  if(d.staticsLeverWeightArrow){d.staticsLeverWeightArrow.position.set(loadX,1.70,.52);d.staticsLeverWeightArrow.setLength(Math.min(1.5,.65+v.mL*.035),.22,.13);}
+  if(d.staticsLeverEffortArrow){d.staticsLeverEffortArrow.position.set(beamRight,1.70,.52);d.staticsLeverEffortArrow.setLength(Math.min(1.5,.65+(v.mL*10*v.aL/v.bL)*.035),.22,.13);}
  }
+
  if(active==='energy'&&d.energyBall){
   const g=10,L=12,h0=Math.min(v.h,L*.95),a=g*h0/L,tDown=Math.sqrt(2*L/a),t=elapsed%(tDown+1.15),dist=Math.min(L,.5*a*Math.min(t,tDown)**2),q=dist/L;
   const x=-2.5+4.9*q,y=2.85-2.25*q;
@@ -1694,10 +1704,15 @@ function renderDynamics3D(){
   d.energyFallBall.position.set(1.45,3.55-2.8*q,.08);d.energyFallBall.scale.setScalar(Math.max(.82,Math.min(1.3,Math.sqrt(v.m))));
  }
  if(active==='staticsBeam'&&d.wheelbarrowLoad){
-  const fraction=Math.max(.1,Math.min(.9,v.xP));
-  d.wheelbarrowLoad.position.set(-2.45+4.9*fraction,1.60,.02);
-  const scale=Math.max(.78,Math.min(1.35,Math.sqrt(v.mP/6)));
-  d.wheelbarrowLoad.scale.setScalar(scale);
+  const fraction=Math.max(.1,Math.min(.9,v.xP)),loadX=-2.45+4.9*fraction;
+  d.wheelbarrowLoad.position.set(loadX,1.60,.02);
+  d.wheelbarrowLoad.scale.setScalar(Math.max(.78,Math.min(1.35,Math.sqrt(v.mP/6))));
+  const RA=10*(v.mB/2+v.mP*(1-fraction)),RB=10*(v.mB/2+v.mP*fraction);
+  const setA=(arrow,x,y,dir,len)=>{if(arrow){arrow.position.set(x,y,.58);arrow.setDirection(new THREE.Vector3(0,dir,0));arrow.setLength(Math.max(.42,len),.20,.12);}};
+  setA(d.beamWeightArrow,0,1.76,-1,Math.min(1.35,.55+v.mB*.018));
+  setA(d.beamLoadArrow,loadX,1.76,-1,Math.min(1.35,.55+v.mP*.045));
+  setA(d.beamReactionA,-2.45,1.28,1,Math.min(1.35,.55+RA*.025));
+  setA(d.beamReactionB,2.45,1.28,1,Math.min(1.35,.55+RB*.025));
  }
 
  d.renderer.render(d.scene,d.camera);
@@ -1718,41 +1733,24 @@ function drawStatics(w,h){
  const g=10;
  if(active==='staticsForces'){
   const m=values.mS,alpha=values.aS*Math.PI/180,beta=values.bS*Math.PI/180,den=Math.sin(alpha+beta),T1=m*g*Math.cos(beta)/den,T2=m*g*Math.cos(alpha)/den;
-  const rise=.86,runL=rise/Math.tan(alpha),runR=rise/Math.tan(beta),worldX=(runL-runR)/2;
-  const x=w*.5+worldX*w*.14,y=h*.49,scale=Math.min(66,h*.16)/Math.max(T1,T2,m*g);
-  drawArrow(x,y,T1*scale,0,'#ef795d',-Math.cos(alpha),-Math.sin(alpha));
-  drawArrow(x,y,T2*scale,0,'#899c45',Math.cos(beta),-Math.sin(beta));
-  drawArrow(x,y,m*g*scale,0,'#e08a32',0,1);
-  text('T₁',x-Math.cos(alpha)*T1*scale-22,y-Math.sin(alpha)*T1*scale-8,13,'#ef795d',true);
-  text('T₂',x+Math.cos(beta)*T2*scale+7,y-Math.sin(beta)*T2*scale-8,13,'#899c45',true);
-  text('mg',x+9,y+m*g*scale+16,13,'#b77a28',true);
-  text('α = '+values.aS+'° · β = '+values.bS+'°',w*.07,h*.79,12,'#899c45',true);
+  text('T₁ = '+T1.toFixed(1)+' Н',w*.07,h*.67,12,'#ef795d',true);
+  text('T₂ = '+T2.toFixed(1)+' Н',w*.07,h*.71,12,'#899c45',true);
+  text('mg = '+(m*g).toFixed(1)+' Н',w*.07,h*.75,12,'#b77a28',true);
   text('Узел неподвижен · ΣFₓ = 0 · ΣFᵧ = 0',w*.07,h*.84,12,'#465047',true);
   return;
  }
  if(active==='staticsLever'){
-  const m=values.mL,l1=values.aL,l2=values.bL,P=m*g,F=P*l1/l2,pivot=w*.5,y=h*.57,arm=w*.14;
-  const loadX=pivot-l1*arm,effortX=pivot+l2*arm,scale=Math.min(62,h*.15)/Math.max(P,F);
-  drawArrow(loadX,y-15,P*scale,0,'#e08a32',0,1);
-  drawArrow(effortX,y+15,F*scale,0,'#ef795d',0,1);
-  text('P = mg',loadX-27,y-22,12,'#b77a28',true);
-  text('F',effortX+8,y+15-F*scale-8,13,'#ef795d',true);
-  text('l₁ = '+l1.toFixed(2)+' м',loadX-24,y+31,11,'#465047',true);
-  text('l₂ = '+l2.toFixed(2)+' м',effortX-18,y+31,11,'#465047',true);
-  text('M₁ = M₂ · ΣM₀ = 0',w*.07,h*.79,13,'#899c45',true);
-  text('Опора находится между грузом и приложенной силой',w*.07,h*.84,11,'#465047',true);
+  const m=values.mL,l1=values.aL,l2=values.bL,P=m*g,F=P*l1/l2;
+  text('P = mg = '+P.toFixed(1)+' Н',w*.07,h*.67,12,'#b77a28',true);
+  text('F = '+F.toFixed(1)+' Н',w*.07,h*.71,12,'#ef795d',true);
+  text('l₁ = '+l1.toFixed(2)+' м · l₂ = '+l2.toFixed(2)+' м',w*.07,h*.75,12,'#465047',true);
+  text('Груз расположен между точкой опоры и усилием',w*.07,h*.84,11,'#465047',true);
   return;
  }
- const mB=values.mB,mP=values.mP,pos=values.xP,RA=g*(mB/2+mP*(1-pos)),RB=g*(mB/2+mP*pos),x0=w*.14,x1=w*.86,y=h*.47,loadX=x0+pos*(x1-x0),maxF=Math.max(RA,RB,(mB+mP)*g),scale=Math.min(62,h*.15)/maxF;
- drawArrow((x0+x1)/2,y-8,mB*g*scale,0,'#b77a28',0,1);
- drawArrow(loadX,y-8,mP*g*scale,0,'#e08a32',0,1);
- drawArrow(x0,y+14,RA*scale,0,'#ef795d',0,-1);
- drawArrow(x1,y+14,RB*scale,0,'#899c45',0,-1);
- text('mбg',w*.5-17,y-15,11,'#a66f17',true);
- text('mгg',loadX+7,y-15,11,'#b77a28',true);
- text('Rₐ',x0-18,y+14-RA*scale-8,12,'#ef795d',true);
- text('Rᵦ',x1+8,y+14-RB*scale-8,12,'#899c45',true);
- text('x/L = '+pos.toFixed(2)+' · L = 5 м',w*.07,h*.79,12,'#899c45',true);
+ const mB=values.mB,mP=values.mP,pos=values.xP,RA=g*(mB/2+mP*(1-pos)),RB=g*(mB/2+mP*pos);
+ text('Pб = '+(mB*g).toFixed(1)+' Н',w*.07,h*.67,12,'#b77a28',true);
+ text('Pг = '+(mP*g).toFixed(1)+' Н',w*.07,h*.71,12,'#e08a32',true);
+ text('Rₐ = '+RA.toFixed(1)+' Н · Rᵦ = '+RB.toFixed(1)+' Н',w*.07,h*.75,12,'#465047',true);
  text('Балка в равновесии · Rₐ + Rᵦ = (mб + mг)g',w*.07,h*.84,11,'#465047',true);
 }
 function renderOsc3D(){
