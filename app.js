@@ -1485,17 +1485,19 @@ function setupDynamics3D(){
   dynBox(group,3.72,.60,0,.13,.55,1.22,darkSteel);
  }else if(m==='staticsForces'){
   // Symmetric laboratory suspension rig: rigid gantry, cable eyelets and a calibrated hanging load.
+  // Tension experiment: one rigid portal frame, with two sliding cable carriages.
   dynBox(group,0,.13,0,6.35,.20,1.42,darkSteel);
-  dynBox(group,0,3.23,0,6.05,.20,.48,steel);
-  dynBox(group,0,3.34,.25,5.95,.035,.025,white);
-  for(const x of [-2.85,2.85]){
-   dynBox(group,x,1.78,-.05,.18,3.02,.24,darkSteel);
-   dynBox(group,x,3.16,.05,.42,.20,.52,steel);
-   dynCylinder(group,x,3.02,.22,.12,.12,.16,brass,32,'z');
-   const eye=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,10,32),brass);eye.position.set(x,2.91,.24);eye.rotation.x=Math.PI/2;group.add(eye);
-   for(let y=.45;y<2.9;y+=.38)dynBox(group,x,y,.09,.22,.025,.28,steel);
+  dynBox(group,0,.28,0,6.12,.10,1.20,steel);
+  for(const x of [-2.95,2.95]){
+   dynBox(group,x,1.78,-.05,.20,3.02,.26,darkSteel);
+   dynBox(group,x,3.30,-.05,.48,.18,.55,steel);
+   dynBox(group,x,3.39,.24,.34,.035,.035,white);
+   for(let y=.48;y<3.12;y+=.38)dynBox(group,x,y,.12,.24,.025,.30,steel);
+   for(const z of [-.22,.22])dynCylinder(group,x,3.18,z,.055,.055,.10,brass,24,'y');
   }
-  dynBox(group,0,.16,0,6.35,.20,1.42,darkSteel);
+  dynBox(group,0,3.27,0,5.95,.22,.52,darkSteel);
+  dynBox(group,0,3.40,.29,5.82,.045,.045,brass);
+  for(let x=-2.75;x<=2.75;x+=.22)dynBox(group,x,3.43,.30,.018,.075,.018,white);
   dynamics3D.staticsAnchorLeft=new THREE.Group();group.add(dynamics3D.staticsAnchorLeft);
   dynamics3D.staticsAnchorRight=new THREE.Group();group.add(dynamics3D.staticsAnchorRight);
   for(const anchor of [dynamics3D.staticsAnchorLeft,dynamics3D.staticsAnchorRight]){
@@ -1513,15 +1515,25 @@ function setupDynamics3D(){
   dynamics3D.staticsRopeLeft=null;dynamics3D.staticsRopeRight=null;
  }else if(m==='staticsLever'){
   // First-class lever on a machined fulcrum with a calibrated beam and suspended loads.
+  // First-class balance lever: a continuous graduated steel beam on a knife-edge fulcrum.
   dynBox(group,0,.14,0,6.0,.18,1.35,darkSteel);
   dynBox(group,0,.27,0,5.72,.07,1.02,steel);
-  dynBox(group,0,.43,.48,5.5,.018,.025,brass);
-  for(let x=-2.6;x<=2.6;x+=.13)dynBox(group,x,.44,.49,.018,x%0.52===0?.11:.045,.018,x%0.52===0?brass:steel);
-  dynBox(group,0,.69,0,.68,.18,.76,brass);
-  const fulcrum=new THREE.Mesh(new THREE.ConeGeometry(.58,.98,4),dynMat('#78877f',.84,.24));
+  dynBox(group,0,.69,0,.92,.18,.82,darkSteel);
+  const fulcrum=new THREE.Mesh(new THREE.ConeGeometry(.58,.98,4),dynMat('#78877f',.88,.22));
   fulcrum.position.set(0,1.16,0);fulcrum.rotation.y=Math.PI/4;fulcrum.castShadow=true;fulcrum.receiveShadow=true;group.add(fulcrum);
-  dynCylinder(group,0,1.67,0,.15,.15,.92,brass,40,'z');
-  dynCylinder(group,0,1.67,.50,.23,.23,.06,steel,40,'z');
+  dynCylinder(group,0,1.67,0,.15,.15,.98,brass,48,'z');
+  dynCylinder(group,0,1.67,.54,.25,.25,.07,steel,48,'z');
+  const beam=new THREE.Group();group.add(beam);dynamics3D.staticsLeverBeam=beam;
+  dynBox(beam,0,0,0,4.95,.16,.42,steel);
+  dynBox(beam,0,.015,.22,4.88,.035,.025,brass);
+  dynBox(beam,0,-.015,-.22,4.88,.035,.025,darkSteel);
+  for(let x=-2.35;x<=2.35;x+=.10)dynBox(beam,x,.105,.235,.018,Math.abs(Math.round(x*10))%5===0?.13:.055,.018,Math.abs(Math.round(x*10))%5===0?brass:white);
+  for(const x of [-2.35,2.35]){
+   dynCylinder(beam,x,-.01,0,.075,.075,.48,darkSteel,28,'z');
+   dynCylinder(beam,x,-.01,.26,.12,.12,.045,brass,32,'z');
+  }
+  // Small pivot bearing and engraved central index.
+  dynBox(beam,0,.095,.25,.10,.018,.025,red);
   dynamics3D.leverLoad=new THREE.Group();group.add(dynamics3D.leverLoad);
   dynCylinder(dynamics3D.leverLoad,0,-.13,0,.05,.05,.26,darkSteel,28,'y');
   dynCylinder(dynamics3D.leverLoad,0,-.38,0,.28,.28,.44,brass,48,'y');
@@ -1536,18 +1548,22 @@ function setupDynamics3D(){
   dynBox(group,0,.25,0,6.08,.06,1.18,steel);
   for(const x of [-2.45,2.45]){
    dynBox(group,x,.70,0,.18,.88,.62,darkSteel);
-   dynBox(group,x,1.12,0,.54,.10,.84,steel);
-   dynCylinder(group,x,1.22,0,.18,.18,.72,brass,40,'z');
-   dynBox(group,x,1.32,.42,.38,.025,.025,white);
+   dynBox(group,x,1.12,0,.62,.10,.88,steel);
+   // Roller bearings directly touch the underside of the beam.
+   dynCylinder(group,x,1.245,0,.17,.17,.82,brass,48,'z');
+   dynCylinder(group,x,1.245,.43,.105,.105,.045,darkSteel,32,'z');
+   dynBox(group,x,1.34,.48,.42,.025,.025,white);
   }
   // Continuous beam with a front fascia and measurement graduations.
   dynBox(group,0,1.48,0,5.35,.18,.62,steel);
   dynBox(group,0,1.57,.325,5.28,.035,.025,brass);
   for(let x=-2.5;x<=2.5;x+=.125)dynBox(group,x,1.60,.35,.018,x%0.5===0?.10:.045,.018,x%0.5===0?brass:darkSteel);
   dynamics3D.wheelbarrowLoad=new THREE.Group();group.add(dynamics3D.wheelbarrowLoad);
-  dynBox(dynamics3D.wheelbarrowLoad,0,.28,0,.62,.54,.62,brass);
-  dynBox(dynamics3D.wheelbarrowLoad,0,.57,0,.48,.08,.50,white);
-  dynCylinder(dynamics3D.wheelbarrowLoad,0,.68,0,.08,.08,.14,darkSteel,32,'y');
+  dynBox(dynamics3D.wheelbarrowLoad,0,.28,0,.66,.54,.68,brass);
+  dynBox(dynamics3D.wheelbarrowLoad,0,.57,0,.54,.08,.56,white);
+  dynBox(dynamics3D.wheelbarrowLoad,0,.615,.29,.30,.035,.025,red);
+  dynCylinder(dynamics3D.wheelbarrowLoad,0,.68,0,.085,.085,.16,darkSteel,36,'y');
+  dynCylinder(dynamics3D.wheelbarrowLoad,0,.77,0,.19,.19,.12,brass,40,'y');
  }else if(m==='energy'||m==='energyPend'||m==='energyFall'){
   // Three-dimensional energy laboratory: machined steel rig, calibrated scale and solid brass test sphere.
   dynBox(group,0,.12,0,7.1,.22,2.0,darkSteel);
@@ -1650,10 +1666,16 @@ function renderDynamics3D(){
  }
  if(active==='staticsLever'&&d.leverLoad&&d.leverEffort){
   const arm=1.05;
-  d.leverLoad.position.set(-v.aL*arm,1.58,.05);
-  d.leverEffort.position.set(v.bL*arm,1.58,.05);
+  const leftX=-v.aL*arm,rightX=v.bL*arm;
+  d.leverLoad.position.set(leftX,1.58,.05);
+  d.leverEffort.position.set(rightX,1.58,.05);
+  if(d.staticsLeverBeam){
+   d.staticsLeverBeam.position.set(0,1.73,0);
+   d.staticsLeverBeam.rotation.z=0;
+  }
   const scale=Math.max(.82,Math.min(1.3,Math.sqrt(v.mL/5)));
   d.leverLoad.scale.setScalar(scale);
+  d.leverEffort.scale.setScalar(Math.max(.82,Math.min(1.3,Math.sqrt((v.mL*10*v.aL/v.bL)/50))));
  }
  if(active==='energy'&&d.energyBall){
   const g=10,L=12,h0=Math.min(v.h,L*.95),a=g*h0/L,tDown=Math.sqrt(2*L/a),t=elapsed%(tDown+1.15),dist=Math.min(L,.5*a*Math.min(t,tDown)**2),q=dist/L;
