@@ -1102,12 +1102,12 @@ function opticsBox(g,x,y,z,sx,sy,sz,mat){const m=new THREE.Mesh(new THREE.BoxGeo
 function opticsCylinder(g,x,y,z,r1,r2,len,mat,axis='y'){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,48),mat);m.position.set(x,y,z);if(axis==='x')m.rotation.z=Math.PI/2;if(axis==='z')m.rotation.x=Math.PI/2;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
 function opticsLine(g,points,color=0xffbd55,dashed=false){const geo=new THREE.BufferGeometry().setFromPoints(points);const mat=dashed?new THREE.LineDashedMaterial({color,dashSize:.12,gapSize:.09}):new THREE.LineBasicMaterial({color});const line=new THREE.Line(geo,mat);if(dashed)line.computeLineDistances();g.add(line);return line;}
 function opticsRod(g,a,b,r,mat){const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),20),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;g.add(m);return m;}
-function opticsArrow(g,x,y,z,height,mat){opticsCylinder(g,x,y-height/2,z,.035,.035,height,mat,'y');const tip=new THREE.Mesh(new THREE.ConeGeometry(.12,.25,24),mat);tip.position.set(x,y-height-.12,z);g.add(tip);}
-function opticsMount(g,x,mat){
+function opticsArrow(g,x,y,z,height,mat){const h=Math.abs(height),sign=Math.sign(height)||1;opticsCylinder(g,x,y+sign*h/2,z,.035,.035,h,mat,'y');const tip=new THREE.Mesh(new THREE.ConeGeometry(.12,.25,24),mat);tip.position.set(x,y+sign*(h+.12),z);tip.rotation.z=sign<0?Math.PI:0;g.add(tip);}
+function opticsMount(g,x,mat,topY=1.70){
  opticsBox(g,x,.66,0,.58,.12,.76,mat);
- opticsRod(g,new THREE.Vector3(x+.31,.72,0),new THREE.Vector3(x+.31,1.70,0),.045,mat);
- opticsRod(g,new THREE.Vector3(x+.31,1.70,0),new THREE.Vector3(x,1.70,0),.04,mat);
- opticsBox(g,x,1.70,0,.22,.07,.28,mat);
+ opticsRod(g,new THREE.Vector3(x+.31,.72,0),new THREE.Vector3(x+.31,topY,0),.045,mat);
+ opticsRod(g,new THREE.Vector3(x+.31,topY,0),new THREE.Vector3(x,topY,0),.04,mat);
+ opticsBox(g,x,topY,0,.22,.07,.28,mat);
 }
 function opticsLens(g,x,kind,glass,metal){
  const profile=kind==='convex'
@@ -1141,7 +1141,10 @@ function opticsFlashlight(g,aperture,direction,dark,metal,glass){
  lensDisc.rotation.z=Math.PI/2;lensDisc.position.x=.41;body.add(lensDisc);
  const switchCap=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.035,24),metal);
  switchCap.position.set(-.05,.17,0);body.add(switchCap);
- opticsBox(g,body.position.x,.69,0,.55,.09,.48,dark);
+ const postTop=Math.max(.9,body.position.y-.18),postLength=Math.max(.18,postTop-.75);
+ opticsBox(g,body.position.x,.68,0,.58,.10,.5,dark);
+ opticsCylinder(g,body.position.x,.75+postLength/2,0,.038,.038,postLength,metal,'y');
+ opticsBox(g,body.position.x,postTop,0,.28,.07,.28,metal);
  return body;
 }
 function opticsRay(g,a,b,color=0xffbd55,r=.018,arrow=true){
@@ -1189,10 +1192,10 @@ function setupOptics3D(){
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),opticsMat('#d9dfe1',.05,.85));
   ground.rotation.x=-Math.PI/2;ground.position.y=-.01;ground.receiveShadow=true;scene.add(ground);
   const axisY=2.2,zero=new THREE.Vector3(0,axisY,0);
-  const addScreen=(x)=>{opticsBox(group,x,axisY,0,.07,2.1,1.0,screenMat);opticsBox(group,x-.05,axisY,0,.12,2.18,.08,dark);};
+  const addScreen=(x)=>{opticsBox(group,x,axisY,0,.07,3.05,1.0,screenMat);opticsBox(group,x-.05,axisY,0,.12,3.12,.08,dark);opticsBox(group,x,.69,0,.34,.12,.56,dark);};
   if(active==='reflection'){
    // Plane mirror: the flashlight points exactly at the mirror's centre.
-   opticsMount(group,0,steel);
+   opticsMount(group,0,steel,1.05);
    opticsBox(group,0,axisY,0,.075,2.15,.88,mirrorMat);
    opticsBox(group,-.06,axisY,.46,.18,2.2,.08,dark);
    const alpha=values.ar*Math.PI/180,len=2.65;
@@ -1208,8 +1211,8 @@ function setupOptics3D(){
    // A real glass block begins at the boundary x=0; the ray enters its left face.
    const alpha=values.alpha*Math.PI/180,n1=values.n1,n2=1.5;
    const beta=Math.asin(Math.max(-1,Math.min(1,n1*Math.sin(alpha)/n2)));
-   opticsBox(group,2.15,axisY,0,4.3,2.15,1.02,glass);
-   opticsBox(group,2.15,axisY,.525,4.3,2.15,.018,opticsMat('#8bc5d6',.08,.12,true,.22));
+   opticsBox(group,2.15,axisY,0,4.3,3.05,1.02,glass);
+   opticsBox(group,2.15,axisY,.525,4.3,3.05,.018,opticsMat('#8bc5d6',.08,.12,true,.22));
    opticsLine(group,[new THREE.Vector3(0,.95,0),new THREE.Vector3(0,3.45,0)],0x667984,true);
    opticsLine(group,[new THREE.Vector3(-4,axisY,0),new THREE.Vector3(4.1,axisY,0)],0x718b95,true);
    const len=2.65,hit=zero.clone(),aperture=new THREE.Vector3(-len*Math.cos(alpha),axisY+len*Math.sin(alpha),0);
@@ -1244,14 +1247,14 @@ function setupOptics3D(){
    });
    const magnification=-imageDistance/d,arrowHeight=Math.max(.16,Math.min(1.05,.58*Math.abs(magnification)));
    opticsArrow(group,objectX,objectY,0,.58,red);
-   opticsArrow(group,imgX,axisY,0,arrowHeight,imageDistance>0?brass:red);
+   opticsArrow(group,imgX,axisY,0,imageDistance>0?-arrowHeight:arrowHeight,imageDistance>0?brass:red);
    opticsLine(group,[new THREE.Vector3(objectX,axisY,0),new THREE.Vector3(3.5,axisY,0)],0x89979b,true);
    opticsCylinder(group,Math.max(-3.2,Math.min(3.2,fScaled)),.72,0,.045,.045,.12,brass,'y');
   }else if(active==='prism'){
    const shape=new THREE.Shape();shape.moveTo(-.9,-.65);shape.lineTo(.9,-.65);shape.lineTo(0,.82);shape.closePath();
    const prismGeo=new THREE.ExtrudeGeometry(shape,{depth:.82,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.045,bevelThickness:.045});
    const prismMesh=new THREE.Mesh(prismGeo,glass);prismMesh.position.set(-.25,axisY,-.41);prismMesh.castShadow=true;group.add(prismMesh);
-   opticsMount(group,-.25,steel);addScreen(3.45);
+   opticsMount(group,-.25,steel,1.45);addScreen(3.45);
    const aperture=new THREE.Vector3(-3.45,axisY,0),entry=new THREE.Vector3(-.72,axisY,0);
    opticsFlashlight(group,aperture,new THREE.Vector3(1,0,0),dark,brass,glass);
    opticsRay(group,aperture,entry,0xffffff,.027);
@@ -1261,7 +1264,7 @@ function setupOptics3D(){
     opticsRay(group,new THREE.Vector3(1.05,axisY+off,0),new THREE.Vector3(3.35,axisY+off*1.65,0),c,.013);
    });
   }else if(active==='mirrors'){
-   opticsMount(group,0,steel);
+   opticsMount(group,0,steel,1.05);
    opticsBox(group,0,axisY,0,.075,2.35,.88,mirrorMat);
    opticsBox(group,-.06,axisY,.46,.18,2.4,.08,dark);
    const d=Math.max(.55,Math.min(2.8,values.dm/80*2.8)),y=axisY+values.my/35*.68;
