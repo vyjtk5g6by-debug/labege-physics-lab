@@ -1383,6 +1383,7 @@ function setupDynamics3D(){
 function renderDynamics3D(){
  if(!window.THREE)return;
  if(!dynamics3D.renderer||dynamics3D.model!==active)setupDynamics3D();
+ const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility='visible';
  const d=dynamics3D;if(!d.renderer||!d.scene)return;
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();
@@ -1601,8 +1602,7 @@ function drawOsc(w,h){
  if(active==='oscHarm'||active==='oscDamped'){
   round(18,16,w*.43,29,8,'rgba(248,250,244,.9)','#d9dfd4');label('МАТЕМАТИЧЕСКИЙ МАЯТНИК',28,35,'#425348',9,700);
   round(w*.52,16,w*.34,29,8,'rgba(248,250,244,.9)','#d9dfd4');label('ПРУЖИННЫЙ МАЯТНИК',w*.54,35,'#425348',9,700);
-  const envelope=active==='oscDamped'?Math.exp(-v.bd*t):1;
-  label('x(t) = '+(A*envelope*Math.cos(2*Math.PI*t/T)).toFixed(2)+' м',28,h-18,'#536451',10,700);
+  label('x(t) = '+(A*Math.cos(2*Math.PI*t/T)).toFixed(2)+' м',28,h-18,'#536451',10,700);
   label('T = '+T.toFixed(2)+' с',w*.72,h-18,'#536451',10,700);
  }else{
   round(18,16,Math.min(w*.55,260),29,8,'rgba(248,250,244,.9)','#d9dfd4');label(extra,28,35,'#425348',9,700);
