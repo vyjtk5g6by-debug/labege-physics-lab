@@ -1131,16 +1131,16 @@ function drawConservation(w,h){
   const [v1f,v2f]=calcCollision(),p0=values.m1*values.v1+values.m2*values.v2;
   const k0=.5*values.m1*values.v1**2+.5*values.m2*values.v2**2;
   const kf=.5*values.m1*v1f**2+.5*values.m2*v2f**2;
-  const d=dynamics3D,vel1=elapsed>=((values.v1>values.v2)?(Math.max(1,canvas.clientWidth*.46-44))/(8*(values.v1-values.v2)):Infinity)?v1f:values.v1;
-  const vel2=elapsed>=((values.v1>values.v2)?(Math.max(1,canvas.clientWidth*.46-44))/(8*(values.v1-values.v2)):Infinity)?v2f:values.v2;
-  const px1=d.collisionCart1?w*.5+d.collisionCart1.position.x*w*.105:w*.32;
-  const px2=d.collisionCart2?w*.5+d.collisionCart2.position.x*w*.105:w*.68;
+  const d=dynamics3D,vel1=elapsed>=((values.v1>values.v2)?(Math.max(20,canvas.clientWidth*.46-44))/(8*(values.v1-values.v2)):Infinity)?v1f:values.v1;
+  const vel2=elapsed>=((values.v1>values.v2)?(Math.max(20,canvas.clientWidth*.46-44))/(8*(values.v1-values.v2)):Infinity)?v2f:values.v2;
+  const px1=d.collisionCart1?w*.5+d.collisionCart1.position.x*w*.14:w*.32;
+  const px2=d.collisionCart2?w*.5+d.collisionCart2.position.x*w*.14:w*.68;
   const py=h*.57,scale=Math.min(12,h*.13/Math.max(Math.abs(vel1),Math.abs(vel2),1));
   drawArrow(px1,py,Math.abs(vel1)*scale,0,'#899c45',Math.sign(vel1)||1,0);
   drawArrow(px2,py,Math.abs(vel2)*scale,0,'#ef795d',Math.sign(vel2)||1,0);
   text('p до = '+p0.toFixed(2)+' кг·м/с',w*.07,h*.84,13,'#899c45',true);
   text('Eк до = '+k0.toFixed(2)+' Дж · Eк после = '+kf.toFixed(2)+' Дж',w*.07,h*.89,12);
-  const tc=(values.v1>values.v2)?(Math.max(1,canvas.clientWidth*.46-44))/(8*(values.v1-values.v2)):Infinity;
+  const tc=(values.v1>values.v2)?(Math.max(20,canvas.clientWidth*.46-44))/(8*(values.v1-values.v2)):Infinity;
   const collided=elapsed>=tc;
   text(collided?(collisionMode==='elastic'?'Упругое столкновение · тела разлетаются':'Абсолютно неупругое · тела движутся вместе'):(values.v1>values.v2?'Тележки сближаются · наблюдай момент контакта':'Тележки не сближаются при выбранных скоростях'),w*.07,h*.95,11,'#899c45',true);
   return;
@@ -1559,8 +1559,8 @@ function renderDynamics3D(){
    d[key]=dynLine(d.group,new THREE.Vector3(start[0],start[1],start[2]),new THREE.Vector3(end[0],end[1],end[2]),.035,d.materials.brass);
   };
   const leftAnchorX=nodeX-runL,rightAnchorX=nodeX+runR;
-  if(d.staticsAnchorLeft)d.staticsAnchorLeft.position.set(leftAnchorX,topY,.28);
-  if(d.staticsAnchorRight)d.staticsAnchorRight.position.set(rightAnchorX,topY,.28);
+  if(d.staticsAnchorLeft)d.staticsAnchorLeft.position.set(leftAnchorX,topY+.23,.28);
+  if(d.staticsAnchorRight)d.staticsAnchorRight.position.set(rightAnchorX,topY+.23,.28);
   replaceRope('staticsRopeLeft',[leftAnchorX,topY,.28],[nodeX,nodeY,.28]);
   replaceRope('staticsRopeRight',[rightAnchorX,topY,.28],[nodeX,nodeY,.28]);
   d.staticsLoad.rotation.set(0,0,0);
@@ -1598,7 +1598,7 @@ function drawStatics(w,h){
  if(active==='staticsForces'){
   const m=values.mS,alpha=values.aS*Math.PI/180,beta=values.bS*Math.PI/180,den=Math.sin(alpha+beta),T1=m*g*Math.cos(beta)/den,T2=m*g*Math.cos(alpha)/den;
   const rise=.86,runL=rise/Math.tan(alpha),runR=rise/Math.tan(beta),worldX=(runL-runR)/2;
-  const x=w*.5+worldX*w*.105,y=h*.49,scale=Math.min(66,h*.16)/Math.max(T1,T2,m*g);
+  const x=w*.5+worldX*w*.14,y=h*.49,scale=Math.min(66,h*.16)/Math.max(T1,T2,m*g);
   drawArrow(x,y,T1*scale,0,'#ef795d',-Math.cos(alpha),-Math.sin(alpha));
   drawArrow(x,y,T2*scale,0,'#899c45',Math.cos(beta),-Math.sin(beta));
   drawArrow(x,y,m*g*scale,0,'#e08a32',0,1);
@@ -1610,7 +1610,7 @@ function drawStatics(w,h){
   return;
  }
  if(active==='staticsLever'){
-  const m=values.mL,l1=values.aL,l2=values.bL,P=m*g,F=P*l1/l2,pivot=w*.5,y=h*.65,arm=w*.105;
+  const m=values.mL,l1=values.aL,l2=values.bL,P=m*g,F=P*l1/l2,pivot=w*.5,y=h*.57,arm=w*.14;
   const loadX=pivot-l1*arm,effortX=pivot+l2*arm,scale=Math.min(62,h*.15)/Math.max(P,F);
   drawArrow(loadX,y-15,P*scale,0,'#e08a32',0,1);
   drawArrow(effortX,y+15,F*scale,0,'#ef795d',0,-1);
@@ -1622,7 +1622,7 @@ function drawStatics(w,h){
   text('Опора находится между грузом и приложенной силой',w*.07,h*.84,11,'#465047',true);
   return;
  }
- const mB=values.mB,mP=values.mP,pos=values.xP,RA=g*(mB/2+mP*(1-pos)),RB=g*(mB/2+mP*pos),x0=w*.22,x1=w*.78,y=h*.64,loadX=x0+pos*(x1-x0),maxF=Math.max(RA,RB,(mB+mP)*g),scale=Math.min(62,h*.15)/maxF;
+ const mB=values.mB,mP=values.mP,pos=values.xP,RA=g*(mB/2+mP*(1-pos)),RB=g*(mB/2+mP*pos),x0=w*.14,x1=w*.86,y=h*.47,loadX=x0+pos*(x1-x0),maxF=Math.max(RA,RB,(mB+mP)*g),scale=Math.min(62,h*.15)/maxF;
  drawArrow((x0+x1)/2,y-8,mB*g*scale,0,'#b77a28',0,1);
  drawArrow(loadX,y-8,mP*g*scale,0,'#e08a32',0,1);
  drawArrow(x0,y+14,RA*scale,0,'#ef795d',0,-1);
