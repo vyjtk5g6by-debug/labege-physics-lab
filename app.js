@@ -1103,54 +1103,181 @@ function opticsCylinder(g,x,y,z,r1,r2,len,mat,axis='y'){const m=new THREE.Mesh(n
 function opticsLine(g,points,color=0xffbd55,dashed=false){const geo=new THREE.BufferGeometry().setFromPoints(points);const mat=dashed?new THREE.LineDashedMaterial({color,dashSize:.12,gapSize:.09}):new THREE.LineBasicMaterial({color});const line=new THREE.Line(geo,mat);if(dashed)line.computeLineDistances();g.add(line);return line;}
 function opticsRod(g,a,b,r,mat){const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),20),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;g.add(m);return m;}
 function opticsArrow(g,x,y,z,height,mat){opticsCylinder(g,x,y-height/2,z,.035,.035,height,mat,'y');const tip=new THREE.Mesh(new THREE.ConeGeometry(.12,.25,24),mat);tip.position.set(x,y-height-.12,z);g.add(tip);}
-function opticsMount(g,x,mat){opticsBox(g,x,.66,0,.52,.12,.72,mat);opticsBox(g,x,.98,0,.13,.58,.13,mat);opticsBox(g,x,1.28,0,.42,.12,.34,mat);opticsCylinder(g,x,1.39,0,.11,.11,.12,mat,'y');}
-function opticsLens(g,x,kind,glass,metal){const pts=kind==='convex'?[new THREE.Vector2(0,-.18),new THREE.Vector2(.30,-.14),new THREE.Vector2(.48,0),new THREE.Vector2(.30,.14),new THREE.Vector2(0,.18)]:[new THREE.Vector2(0,-.07),new THREE.Vector2(.40,-.15),new THREE.Vector2(.48,0),new THREE.Vector2(.40,.15),new THREE.Vector2(0,.07)];const geo=new THREE.LatheGeometry(pts,80);geo.rotateZ(Math.PI/2);const lens=new THREE.Mesh(geo,glass);lens.position.set(x,2.2,0);lens.castShadow=true;g.add(lens);for(const z of [-.27,.27]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.49,.035,12,72),metal);ring.position.set(x,2.2,z);ring.rotation.y=Math.PI/2;g.add(ring);}opticsMount(g,x,metal);return lens;}
-function opticsRail(g,metal,dark){opticsBox(g,0,.42,0,8.5,.20,1.12,dark);opticsBox(g,0,.55,0,8.35,.08,.92,metal);for(let i=0;i<=40;i++){const x=-4+i*.2;opticsBox(g,x,.602,.48,.012,i%5===0?.10:.045,.018,dark);}for(let x=-3.8;x<=3.81;x+=.4)opticsBox(g,x,.602,-.48,.018,.045,.018,dark);for(const x of [-3.1,0,3.1]){opticsBox(g,x,.16,-.32,.22,.52,.22,dark);opticsBox(g,x,.16,.32,.22,.52,.22,dark);}}
+function opticsMount(g,x,mat){
+ opticsBox(g,x,.66,0,.58,.12,.76,mat);
+ opticsRod(g,new THREE.Vector3(x+.31,.72,0),new THREE.Vector3(x+.31,1.70,0),.045,mat);
+ opticsRod(g,new THREE.Vector3(x+.31,1.70,0),new THREE.Vector3(x,1.70,0),.04,mat);
+ opticsBox(g,x,1.70,0,.22,.07,.28,mat);
+}
+function opticsLens(g,x,kind,glass,metal){
+ const profile=kind==='convex'
+  ?[new THREE.Vector2(0,-.18),new THREE.Vector2(.29,-.14),new THREE.Vector2(.46,0),new THREE.Vector2(.29,.14),new THREE.Vector2(0,.18)]
+  :[new THREE.Vector2(0,-.07),new THREE.Vector2(.38,-.15),new THREE.Vector2(.46,0),new THREE.Vector2(.38,.15),new THREE.Vector2(0,.07)];
+ const geo=new THREE.LatheGeometry(profile,96);geo.rotateZ(Math.PI/2);
+ const lens=new THREE.Mesh(geo,glass);lens.position.set(x,2.2,0);lens.castShadow=true;g.add(lens);
+ // The retaining rings sit on the two actual faces of the lens, not off to its sides.
+ for(const side of [-1,1]){
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.485,.022,12,96),metal);
+  ring.position.set(x+side*.205,2.2,0);ring.rotation.y=Math.PI/2;g.add(ring);
+ }
+ opticsMount(g,x,metal);return lens;
+}
+function opticsFlashlight(g,aperture,direction,dark,metal,glass){
+ const dir=direction.clone().normalize(),unit=new THREE.Vector3(1,0,0);
+ const body=new THREE.Group();body.position.copy(aperture).addScaledVector(dir,-.43);
+ body.rotation.z=Math.atan2(dir.y,dir.x);g.add(body);
+ const caseMat=dark;
+ const shell=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.82,48),caseMat);
+ shell.rotation.z=Math.PI/2;shell.position.x=-.02;shell.castShadow=true;body.add(shell);
+ const rear=new THREE.Mesh(new THREE.CylinderGeometry(.145,.145,.07,40),metal);
+ rear.rotation.z=Math.PI/2;rear.position.x=-.445;body.add(rear);
+ for(const x of [-.27,.23]){
+  const rib=new THREE.Mesh(new THREE.TorusGeometry(.17,.018,8,48),metal);
+  rib.rotation.y=Math.PI/2;rib.position.x=x;body.add(rib);
+ }
+ const bezel=new THREE.Mesh(new THREE.TorusGeometry(.125,.035,12,56),metal);
+ bezel.rotation.y=Math.PI/2;bezel.position.x=.405;body.add(bezel);
+ const lensDisc=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.025,40),glass);
+ lensDisc.rotation.z=Math.PI/2;lensDisc.position.x=.41;body.add(lensDisc);
+ const switchCap=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.035,24),metal);
+ switchCap.position.set(-.05,.17,0);body.add(switchCap);
+ opticsBox(g,body.position.x,.69,0,.55,.09,.48,dark);
+ return body;
+}
+function opticsRay(g,a,b,color=0xffbd55,r=.018,arrow=true){
+ const curve=new THREE.CatmullRomCurve3([a,b]);
+ const halo=new THREE.Mesh(new THREE.TubeGeometry(curve,24,r*3.2,8,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.22,depthWrite:false}));
+ const core=new THREE.Mesh(new THREE.TubeGeometry(curve,24,Math.max(.008,r*.72),8,false),new THREE.MeshBasicMaterial({color}));
+ g.add(halo,core);
+ if(arrow){
+  const d=new THREE.Vector3().subVectors(b,a).normalize();
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(r*3.2,r*7,16),new THREE.MeshBasicMaterial({color}));
+  tip.position.copy(b);tip.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);g.add(tip);
+ }
+}function opticsRail(g,metal,dark){opticsBox(g,0,.42,0,8.5,.20,1.12,dark);opticsBox(g,0,.55,0,8.35,.08,.92,metal);for(let i=0;i<=40;i++){const x=-4+i*.2;opticsBox(g,x,.602,.48,.012,i%5===0?.10:.045,.018,dark);}for(let x=-3.8;x<=3.81;x+=.4)opticsBox(g,x,.602,-.48,.018,.045,.018,dark);for(const x of [-3.1,0,3.1]){opticsBox(g,x,.16,-.32,.22,.52,.22,dark);opticsBox(g,x,.16,.32,.22,.52,.22,dark);}}
 function opticsRay(g,a,b,color=0xffbd55,r=.018){opticsLine(g,[a,b],color);const d=new THREE.Vector3().subVectors(b,a).normalize(),cone=new THREE.Mesh(new THREE.ConeGeometry(r*3,r*7,16),new THREE.MeshBasicMaterial({color}));cone.position.copy(b);cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);g.add(cone);}
 function setupOptics3D(){
- if(!window.THREE)return false;const sim=document.querySelector('.sim');if(!sim)return false;
- let layer=document.getElementById('optics3DCanvas');if(!layer){layer=document.createElement('canvas');layer.id='optics3DCanvas';layer.setAttribute('aria-hidden','true');sim.insertBefore(layer,canvas);}
- sim.style.position='relative';layer.style.position='absolute';layer.style.left='0';layer.style.top=(sim.querySelector('.sim-head')?.offsetHeight||44)+'px';layer.style.width='100%';layer.style.height=canvas.clientHeight+'px';layer.style.zIndex='0';layer.style.pointerEvents='none';canvas.style.position='relative';canvas.style.zIndex='1';canvas.style.background='transparent';
- if(!optics3D.renderer){try{optics3D.renderer=new THREE.WebGLRenderer({canvas:layer,antialias:true,alpha:true});optics3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));optics3D.renderer.shadowMap.enabled=true;optics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;optics3D.renderer.outputEncoding=THREE.sRGBEncoding;optics3D.renderer.toneMapping=THREE.ACESFilmicToneMapping;optics3D.renderer.toneMappingExposure=1.08;}catch(e){return false;}}
+ if(!window.THREE)return false;
+ const sim=document.querySelector('.sim');if(!sim)return false;
+ let layer=document.getElementById('optics3DCanvas');
+ if(!layer){layer=document.createElement('canvas');layer.id='optics3DCanvas';layer.setAttribute('aria-hidden','true');sim.insertBefore(layer,canvas);}
+ sim.style.position='relative';layer.style.position='absolute';layer.style.left='0';
+ layer.style.top=(sim.querySelector('.sim-head')?.offsetHeight||44)+'px';
+ layer.style.width='100%';layer.style.height=canvas.clientHeight+'px';layer.style.zIndex='0';layer.style.pointerEvents='none';
+ canvas.style.position='relative';canvas.style.zIndex='1';canvas.style.background='transparent';
+ if(!optics3D.renderer){
+  try{
+   optics3D.renderer=new THREE.WebGLRenderer({canvas:layer,antialias:true,alpha:true});
+   optics3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+   optics3D.renderer.shadowMap.enabled=true;optics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+   optics3D.renderer.outputEncoding=THREE.sRGBEncoding;
+   optics3D.renderer.toneMapping=THREE.ACESFilmicToneMapping;optics3D.renderer.toneMappingExposure=1.08;
+  }catch(e){return false;}
+ }
  const signature=active+'|'+JSON.stringify(values);
  if(optics3D.signature!==signature){
-  const scene=new THREE.Scene();scene.background=new THREE.Color('#e9edf0');scene.fog=new THREE.Fog('#e9edf0',13,25);
-  const camera=new THREE.PerspectiveCamera(36,1,.1,60);camera.position.set(0,4.9,10.8);camera.lookAt(0,1.65,0);
-  scene.add(new THREE.HemisphereLight(0xeaf4ff,0x69737b,2.0));const key=new THREE.DirectionalLight(0xfff3dc,3.1);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1536,1536);scene.add(key);const fill=new THREE.DirectionalLight(0xc5e4ff,1.4);fill.position.set(5,4,-5);scene.add(fill);
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#e9edf0');scene.fog=new THREE.Fog('#e9edf0',15,27);
+  const camera=new THREE.PerspectiveCamera(36,1,.1,60);camera.position.set(0,4.6,11.8);camera.lookAt(0,1.85,0);
+  scene.add(new THREE.HemisphereLight(0xeaf4ff,0x69737b,2.0));
+  const key=new THREE.DirectionalLight(0xfff3dc,3.1);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1536,1536);scene.add(key);
+  const fill=new THREE.DirectionalLight(0xc5e4ff,1.4);fill.position.set(5,4,-5);scene.add(fill);
   const group=new THREE.Group();scene.add(group);
-  const steel=opticsMat('#8d9ba3',.86,.24),dark=opticsMat('#27343b',.78,.31),brass=opticsMat('#b58a4d',.78,.24),glass=new THREE.MeshPhysicalMaterial({color:'#b8e9f5',metalness:.02,roughness:.08,transmission:.82,transparent:true,opacity:.48,thickness:.45,ior:1.5,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide}),mirrorMat=opticsMat('#d9edf3',1,.045),screenMat=opticsMat('#f5f2e8',.02,.8),red=opticsMat('#c94f43',.45,.28),black=opticsMat('#20282d',.65,.3);
-  opticsRail(group,steel,dark);const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),opticsMat('#d9dfe1',.05,.85));ground.rotation.x=-Math.PI/2;ground.position.y=-.01;ground.receiveShadow=true;scene.add(ground);
+  const steel=opticsMat('#8d9ba3',.86,.24),dark=opticsMat('#27343b',.78,.31),brass=opticsMat('#b58a4d',.78,.24);
+  const glass=new THREE.MeshPhysicalMaterial({color:'#b8e9f5',metalness:.02,roughness:.07,transmission:.82,transparent:true,opacity:.42,thickness:.45,ior:1.5,clearcoat:1,clearcoatRoughness:.05,side:THREE.DoubleSide});
+  const mirrorMat=opticsMat('#d9edf3',1,.045),screenMat=opticsMat('#f5f2e8',.02,.8),red=opticsMat('#c94f43',.45,.28);
+  opticsRail(group,steel,dark);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),opticsMat('#d9dfe1',.05,.85));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.01;ground.receiveShadow=true;scene.add(ground);
+  const axisY=2.2,zero=new THREE.Vector3(0,axisY,0);
+  const addScreen=(x)=>{opticsBox(group,x,axisY,0,.07,2.1,1.0,screenMat);opticsBox(group,x-.05,axisY,0,.12,2.18,.08,dark);};
   if(active==='reflection'){
-   opticsMount(group,0,steel);opticsBox(group,0,2.18,0,.075,2.1,.88,mirrorMat);opticsBox(group,-.06,2.18,.46,.18,2.18,.08,dark);
-   const a=values.ar*Math.PI/180,hit=new THREE.Vector3(0,2.15,0),len=3,incident=new THREE.Vector3(-len*Math.cos(a),len*Math.sin(a),0),reflected=new THREE.Vector3(-len*Math.cos(a),-len*Math.sin(a),0);
-   opticsRay(group,hit.clone().add(incident),hit,0xffb33e,.022);opticsRay(group,hit,hit.clone().add(reflected),0x27a1c1,.022);opticsLine(group,[new THREE.Vector3(0,.9,0),new THREE.Vector3(0,3.5,0)],0x667984,true);
-   opticsBox(group,-3.15,2.15,0,.38,.28,.36,black);opticsCylinder(group,-3,2.15,0,.16,.16,.55,brass,'x');
-  }else if(active==='mirrors'){
-   opticsMount(group,0,steel);opticsBox(group,0,2.15,0,.07,2.55,.88,mirrorMat);opticsBox(group,-.05,2.15,.46,.16,2.62,.08,dark);
-   const d=values.dm/80*2.7,y=2.15-values.my/35*.8;opticsArrow(group,-d,y,0,.92,red);opticsArrow(group,d,y,0,.92,brass);
-   opticsRay(group,new THREE.Vector3(-d,y+.85,0),new THREE.Vector3(0,y+.85,0),0xe2a13c,.016);opticsRay(group,new THREE.Vector3(0,y+.85,0),new THREE.Vector3(d,y+.85,0),0xe2a13c,.016);
-   opticsLine(group,[new THREE.Vector3(-d,y,0),new THREE.Vector3(d,y,0)],0x6d7d84,true);opticsBox(group,-d,1.02,0,.22,.14,.5,dark);opticsBox(group,d,1.02,0,.22,.14,.5,dark);
-  }else if(active==='lens'||active==='diverging'){
-   const collecting=active==='lens',f=collecting?values.fl:-values.fd,d=collecting?values.do:values.dd,di=1/(1/f-1/d),objX=-Math.max(1,Math.min(3,d/80*3)),imgX=Number.isFinite(di)?Math.max(-3.6,Math.min(3.6,di/80*3)):3.7;
-   opticsLens(group,0,collecting?'convex':'concave',glass,steel);opticsBox(group,3.55,2.15,0,.06,2.1,1.05,screenMat);
-   for(const sign of [-1,1])opticsCylinder(group,sign*Math.abs(f)/80*3.2,1.92,0,.055,.055,.12,brass,'y');
-   opticsArrow(group,objX,2.15,0,.92,red);if(Number.isFinite(di))opticsArrow(group,imgX,2.15,0,Math.max(.18,Math.min(1.2,.92*Math.abs(di/d))),di>0?brass:red);
-   const top=new THREE.Vector3(objX,3.07,0),center=new THREE.Vector3(0,2.15,0),imagePoint=new THREE.Vector3(imgX,2.15-.92*di/d,0);
-   if(collecting){opticsRay(group,top,new THREE.Vector3(0,3.07,0),0xe4a43e,.015);opticsRay(group,new THREE.Vector3(0,3.07,0),imagePoint,0xe4a43e,.015);opticsRay(group,top,center,0x239dbd,.015);opticsRay(group,center,imagePoint,0x239dbd,.015);}
-   else{opticsRay(group,top,new THREE.Vector3(3.45,3.07+.92*3.45/Math.max(.5,Math.abs(f)/15),0),0xe4a43e,.015);opticsRay(group,top,center,0x239dbd,.015);opticsLine(group,[center,new THREE.Vector3(-Math.abs(f)/80*3.2,2.15,0)],0xe4a43e,true);}
-  }else if(active==='prism'){
-   const shape=new THREE.Shape();shape.moveTo(-.9,-.65);shape.lineTo(.9,-.65);shape.lineTo(0,.82);shape.closePath();const prismGeo=new THREE.ExtrudeGeometry(shape,{depth:.75,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.045});
-   const prismMesh=new THREE.Mesh(prismGeo,glass);prismMesh.position.set(-.35,2.1,-.38);prismMesh.castShadow=true;group.add(prismMesh);opticsMount(group,-.35,steel);opticsBox(group,3.1,2.15,0,.08,2,1,screenMat);opticsRay(group,new THREE.Vector3(-3.5,2.1,0),new THREE.Vector3(-.75,2.1,0),0xffffff,.035);
-   [0xe34b42,0xf08b32,0xe9cb42,0x58a96b,0x3999c4,0x5367b7,0x8658a6].forEach((c,i)=>{const off=(i-3)*(.12+(values.dp-20)*.004);opticsRay(group,new THREE.Vector3(.18,2.1,0),new THREE.Vector3(1.15,2.1+off,0),c,.014);opticsRay(group,new THREE.Vector3(1.15,2.1+off,0),new THREE.Vector3(3.05,2.1+off*1.65,0),c,.014);});
+   // Plane mirror: the flashlight points exactly at the mirror's centre.
+   opticsMount(group,0,steel);
+   opticsBox(group,0,axisY,0,.075,2.15,.88,mirrorMat);
+   opticsBox(group,-.06,axisY,.46,.18,2.2,.08,dark);
+   const alpha=values.ar*Math.PI/180,len=2.65;
+   const hit=zero.clone(),aperture=new THREE.Vector3(-len*Math.cos(alpha),axisY+len*Math.sin(alpha),0);
+   const incoming=new THREE.Vector3().subVectors(hit,aperture).normalize();
+   const reflected=new THREE.Vector3(-Math.cos(alpha),-Math.sin(alpha),0);
+   opticsFlashlight(group,aperture,incoming,dark,brass,glass);
+   opticsRay(group,aperture,hit,0xffb33e,.025);
+   opticsRay(group,hit,hit.clone().addScaledVector(reflected,len),0x27a1c1,.025);
+   opticsLine(group,[new THREE.Vector3(0,.95,0),new THREE.Vector3(0,3.45,0)],0x667984,true);
+   opticsLine(group,[hit,new THREE.Vector3(0,axisY+1.35,0)],0x9aa8ad,true);
   }else if(active==='optics'){
-   const alpha=values.alpha*Math.PI/180,n1=values.n1,n2=1.5,beta=Math.asin(Math.max(-1,Math.min(1,n1*Math.sin(alpha)/n2)));
-   opticsBox(group,0,1.67,0,8.2,.035,1.05,opticsMat('#6daec4',.02,.16,true,.34));opticsBox(group,0,1.64,0,8.2,.045,1.05,glass);opticsLine(group,[new THREE.Vector3(-4,1.68,0),new THREE.Vector3(4,1.68,0)],0x4c7e91);opticsLine(group,[new THREE.Vector3(0,.75,0),new THREE.Vector3(0,3.75,0)],0x667984,true);
-   const hit=new THREE.Vector3(0,1.68,0),len=3;opticsRay(group,new THREE.Vector3(-len*Math.sin(alpha),1.68+len*Math.cos(alpha),0),hit,0xe6a13d,.022);opticsRay(group,hit,new THREE.Vector3(len*Math.sin(beta),1.68-len*Math.cos(beta),0),0x299fbe,.022);
-   opticsBox(group,-3.25,2.15,0,.36,.25,.34,black);opticsCylinder(group,-3.05,2.15,0,.14,.14,.55,brass,'x');
+   // A real glass block begins at the boundary x=0; the ray enters its left face.
+   const alpha=values.alpha*Math.PI/180,n1=values.n1,n2=1.5;
+   const beta=Math.asin(Math.max(-1,Math.min(1,n1*Math.sin(alpha)/n2)));
+   opticsBox(group,2.15,axisY,0,4.3,2.15,1.02,glass);
+   opticsBox(group,2.15,axisY,.525,4.3,2.15,.018,opticsMat('#8bc5d6',.08,.12,true,.22));
+   opticsLine(group,[new THREE.Vector3(0,.95,0),new THREE.Vector3(0,3.45,0)],0x667984,true);
+   opticsLine(group,[new THREE.Vector3(-4,axisY,0),new THREE.Vector3(4.1,axisY,0)],0x718b95,true);
+   const len=2.65,hit=zero.clone(),aperture=new THREE.Vector3(-len*Math.cos(alpha),axisY+len*Math.sin(alpha),0);
+   const incoming=new THREE.Vector3().subVectors(hit,aperture).normalize();
+   const outgoing=new THREE.Vector3(Math.cos(beta),-Math.sin(beta),0);
+   opticsFlashlight(group,aperture,incoming,dark,brass,glass);
+   opticsRay(group,aperture,hit,0xffb33e,.025);
+   opticsRay(group,hit,hit.clone().addScaledVector(outgoing,3.65),0x299fbe,.025);
+   opticsLine(group,[hit,new THREE.Vector3(0,axisY+1.25,0)],0x9aa8ad,true);
+  }else if(active==='lens'||active==='diverging'){
+   const collecting=active==='lens',f=collecting?values.fl:-values.fd,d=collecting?values.do:values.dd;
+   const imageDistance=1/(1/f-1/d),scale=.035,objectX=-Math.max(.45,Math.min(2.85,d*scale));
+   const fScaled=f*scale,imgX=Number.isFinite(imageDistance)?Math.max(-3.65,Math.min(3.65,imageDistance*scale)):3.65;
+   const objectY=axisY+.58,aperture=new THREE.Vector3(objectX,objectY,0);
+   const aim=new THREE.Vector3(0,axisY,0).sub(aperture).normalize();
+   opticsFlashlight(group,aperture,aim,dark,brass,glass);
+   opticsLens(group,0,collecting?'convex':'concave',glass,steel);
+   addScreen(3.55);
+   // Three rays leave one illuminated point and refract at the lens.
+   const offsets=[-.36,0,.36],colors=[0x35a5c5,0xffb33e,0x35a5c5];
+   const imagePoints=[];
+   offsets.forEach((offset,i)=>{
+    const yAtLens=axisY+offset;
+    const incomingSlope=(yAtLens-objectY)/Math.abs(objectX);
+    const outgoingSlope=incomingSlope-offset/fScaled;
+    const start=aperture.clone(),atLens=new THREE.Vector3(0,yAtLens,0);
+    const end=new THREE.Vector3(3.35,axisY+offset+outgoingSlope*3.35,0);
+    opticsRay(group,start,atLens,colors[i],.016);
+    opticsRay(group,atLens,end,colors[i],.016);
+    imagePoints.push(new THREE.Vector3(imgX,axisY+offset+outgoingSlope*imgX,0));
+    if(imgX<0)opticsLine(group,[new THREE.Vector3(imgX,axisY+offset+outgoingSlope*imgX,0),atLens],colors[i],true);
+   });
+   const magnification=-imageDistance/d,arrowHeight=Math.max(.16,Math.min(1.05,.58*Math.abs(magnification)));
+   opticsArrow(group,objectX,objectY,0,.58,red);
+   opticsArrow(group,imgX,axisY,0,arrowHeight,imageDistance>0?brass:red);
+   opticsLine(group,[new THREE.Vector3(objectX,axisY,0),new THREE.Vector3(3.5,axisY,0)],0x89979b,true);
+   opticsCylinder(group,Math.max(-3.2,Math.min(3.2,fScaled)),.72,0,.045,.045,.12,brass,'y');
+  }else if(active==='prism'){
+   const shape=new THREE.Shape();shape.moveTo(-.9,-.65);shape.lineTo(.9,-.65);shape.lineTo(0,.82);shape.closePath();
+   const prismGeo=new THREE.ExtrudeGeometry(shape,{depth:.82,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.045,bevelThickness:.045});
+   const prismMesh=new THREE.Mesh(prismGeo,glass);prismMesh.position.set(-.25,axisY,-.41);prismMesh.castShadow=true;group.add(prismMesh);
+   opticsMount(group,-.25,steel);addScreen(3.45);
+   const aperture=new THREE.Vector3(-3.45,axisY,0),entry=new THREE.Vector3(-.72,axisY,0);
+   opticsFlashlight(group,aperture,new THREE.Vector3(1,0,0),dark,brass,glass);
+   opticsRay(group,aperture,entry,0xffffff,.027);
+   [0xe34b42,0xf08b32,0xe9cb42,0x58a96b,0x3999c4,0x5367b7,0x8658a6].forEach((c,i)=>{
+    const off=(i-3)*(.10+(values.dp-20)*.0035);
+    opticsRay(group,new THREE.Vector3(.18,axisY,0),new THREE.Vector3(1.05,axisY+off,0),c,.013);
+    opticsRay(group,new THREE.Vector3(1.05,axisY+off,0),new THREE.Vector3(3.35,axisY+off*1.65,0),c,.013);
+   });
+  }else if(active==='mirrors'){
+   opticsMount(group,0,steel);
+   opticsBox(group,0,axisY,0,.075,2.35,.88,mirrorMat);
+   opticsBox(group,-.06,axisY,.46,.18,2.4,.08,dark);
+   const d=Math.max(.55,Math.min(2.8,values.dm/80*2.8)),y=axisY+values.my/35*.68;
+   opticsArrow(group,-d,y,0,.88,red);opticsArrow(group,d,y,0,.88,brass);
+   const aperture=new THREE.Vector3(-d-.45,y+.42,0),hit=new THREE.Vector3(0,y+.42,0);
+   opticsFlashlight(group,aperture,new THREE.Vector3(1,0,0),dark,brass,glass);
+   opticsRay(group,aperture,hit,0xffb33e,.02);
+   opticsRay(group,hit,new THREE.Vector3(-d-1.3,y+.42,0),0x299fbe,.02);
+   opticsLine(group,[new THREE.Vector3(-d,y,0),new THREE.Vector3(d,y,0)],0x6d7d84,true);
   }
   optics3D.scene=scene;optics3D.camera=camera;optics3D.group=group;optics3D.signature=signature;
  }
- const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return true;layer.style.visibility='visible';optics3D.renderer.setSize(r.width,r.height,false);optics3D.camera.aspect=r.width/r.height;optics3D.camera.updateProjectionMatrix();optics3D.renderer.render(optics3D.scene,optics3D.camera);return true;
+ const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return true;
+ layer.style.visibility='visible';optics3D.renderer.setSize(r.width,r.height,false);
+ optics3D.camera.aspect=r.width/r.height;optics3D.camera.updateProjectionMatrix();
+ optics3D.renderer.render(optics3D.scene,optics3D.camera);return true;
 }
 function drawOptics(w,h){ctx.clearRect(0,0,w,h);if(!setupOptics3D()){ctx.fillStyle='#e9edf0';ctx.fillRect(0,0,w,h);text('Для объёмной оптической установки нужен WebGL',24,36,13,'#33434b',true);}}
 function calcCollision(){const m1=values.m1,m2=values.m2,u1=values.v1,u2=values.v2;if(active==='collision'&&collisionMode==='inelastic'){const v=(m1*u1+m2*u2)/(m1+m2);return [v,v];}return [((m1-m2)*u1+2*m2*u2)/(m1+m2),((m2-m1)*u2+2*m1*u1)/(m1+m2)];}
