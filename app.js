@@ -1131,8 +1131,8 @@ function drawConservation(w,h){
   const [v1f,v2f]=calcCollision(),p0=values.m1*values.v1+values.m2*values.v2;
   const k0=.5*values.m1*values.v1**2+.5*values.m2*values.v2**2;
   const kf=.5*values.m1*v1f**2+.5*values.m2*v2f**2;
-  const d=dynamics3D,vel1=elapsed>=((values.v1>values.v2)?3.96*8/(Math.max(1,canvas.clientWidth*.46-44)*(values.v1-values.v2)):Infinity)?v1f:values.v1;
-  const vel2=elapsed>=((values.v1>values.v2)?3.96*8/(Math.max(1,canvas.clientWidth*.46-44)*(values.v1-values.v2)):Infinity)?v2f:values.v2;
+  const d=dynamics3D,vel1=elapsed>=((values.v1>values.v2)?(Math.max(1,canvas.clientWidth*.46-44))/(8*(values.v1-values.v2)):Infinity)?v1f:values.v1;
+  const vel2=elapsed>=((values.v1>values.v2)?(Math.max(1,canvas.clientWidth*.46-44))/(8*(values.v1-values.v2)):Infinity)?v2f:values.v2;
   const px1=d.collisionCart1?w*.5+d.collisionCart1.position.x*w*.105:w*.32;
   const px2=d.collisionCart2?w*.5+d.collisionCart2.position.x*w*.105:w*.68;
   const py=h*.57,scale=Math.min(12,h*.13/Math.max(Math.abs(vel1),Math.abs(vel2),1));
@@ -1140,7 +1140,7 @@ function drawConservation(w,h){
   drawArrow(px2,py,Math.abs(vel2)*scale,0,'#ef795d',Math.sign(vel2)||1,0);
   text('p до = '+p0.toFixed(2)+' кг·м/с',w*.07,h*.84,13,'#899c45',true);
   text('Eк до = '+k0.toFixed(2)+' Дж · Eк после = '+kf.toFixed(2)+' Дж',w*.07,h*.89,12);
-  const tc=(values.v1>values.v2)?3.96*8/(Math.max(1,canvas.clientWidth*.46-44)*(values.v1-values.v2)):Infinity;
+  const tc=(values.v1>values.v2)?(Math.max(1,canvas.clientWidth*.46-44))/(8*(values.v1-values.v2)):Infinity;
   const collided=elapsed>=tc;
   text(collided?(collisionMode==='elastic'?'Упругое столкновение · тела разлетаются':'Абсолютно неупругое · тела движутся вместе'):(values.v1>values.v2?'Тележки сближаются · наблюдай момент контакта':'Тележки не сближаются при выбранных скоростях'),w*.07,h*.95,11,'#899c45',true);
   return;
@@ -1459,6 +1459,13 @@ function setupDynamics3D(){
    for(let y=.45;y<2.9;y+=.38)dynBox(group,x,y,.09,.22,.025,.28,steel);
   }
   dynBox(group,0,.16,0,6.35,.20,1.42,darkSteel);
+  dynamics3D.staticsAnchorLeft=new THREE.Group();group.add(dynamics3D.staticsAnchorLeft);
+  dynamics3D.staticsAnchorRight=new THREE.Group();group.add(dynamics3D.staticsAnchorRight);
+  for(const anchor of [dynamics3D.staticsAnchorLeft,dynamics3D.staticsAnchorRight]){
+   dynBox(anchor,0,0,0,.42,.14,.38,brass);
+   dynCylinder(anchor,0,-.12,.08,.065,.065,.22,steel,28,'z');
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.026,10,28),brass);ring.position.set(0,-.23,.08);ring.rotation.x=Math.PI/2;anchor.add(ring);
+  }
   dynamics3D.staticsNode=new THREE.Mesh(new THREE.SphereGeometry(.17,40,32),brass);
   dynamics3D.staticsNode.castShadow=true;group.add(dynamics3D.staticsNode);
   const load=new THREE.Group();group.add(load);dynamics3D.staticsLoad=load;
@@ -1551,8 +1558,11 @@ function renderDynamics3D(){
    if(d[key]){d.group.remove(d[key]);d[key].geometry.dispose();}
    d[key]=dynLine(d.group,new THREE.Vector3(start[0],start[1],start[2]),new THREE.Vector3(end[0],end[1],end[2]),.035,d.materials.brass);
   };
-  replaceRope('staticsRopeLeft',[nodeX-runL,topY,.08],[nodeX,nodeY,.08]);
-  replaceRope('staticsRopeRight',[nodeX+runR,topY,.08],[nodeX,nodeY,.08]);
+  const leftAnchorX=nodeX-runL,rightAnchorX=nodeX+runR;
+  if(d.staticsAnchorLeft)d.staticsAnchorLeft.position.set(leftAnchorX,topY,.28);
+  if(d.staticsAnchorRight)d.staticsAnchorRight.position.set(rightAnchorX,topY,.28);
+  replaceRope('staticsRopeLeft',[leftAnchorX,topY,.28],[nodeX,nodeY,.28]);
+  replaceRope('staticsRopeRight',[rightAnchorX,topY,.28],[nodeX,nodeY,.28]);
   d.staticsLoad.rotation.set(0,0,0);
  }
  if(active==='staticsLever'&&d.leverLoad&&d.leverEffort){
