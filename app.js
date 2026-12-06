@@ -1508,8 +1508,8 @@ function renderDynamics3D(){
  if(active==='incline'&&d.ramp&&d.body){const a=v.incl*Math.PI/180;d.ramp.rotation.z=a;d.body.position.set(2.4,.58,0);d.body.rotation.z=0;}
 
  if(active==='collision'&&d.collisionCart1&&d.collisionCart2){
-  const [v1f,v2f]=calcCollision(),v1=Number(v.v1),v2=Number(v.v2),gap=4.08,rate=.32,approach=v1>v2;
-  const tc=approach?gap/(rate*(v1-v2)):Infinity,t=elapsed%10;
+  const [v1f,v2f]=calcCollision(),v1=Number(v.v1),v2=Number(v.v2),gap=3.96,approach=v1>v2;
+  const rate=gap*8/Math.max(20,canvas.clientWidth*.46-44),tc=approach?gap/(rate*(v1-v2)):Infinity,t=elapsed;
   let x1=-2.55+rate*v1*t,x2=2.55+rate*v2*t;
   if(approach&&t>=tc){
    const xc=-2.55+rate*v1*tc,after=t-tc;
