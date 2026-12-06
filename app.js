@@ -75,7 +75,6 @@ function drawParameterReadout(w,h){
 }
 function drawComputedReadout(w,h){
  if(!active||!catalog[active])return;
- // В кинематике уже есть подробные вычисленные подписи в самой сцене.
  if(['uniform','motion','freefall','circular','projectile'].includes(active))return;
  const raw=$('#result')?.textContent?.trim();if(!raw)return;
  const parts=raw.split(' · ').filter(Boolean),maxW=Math.min(w*.49,310),pad=9,lineH=16;
@@ -345,12 +344,11 @@ function drawEnergy(w,h){
   const L=12,hPhys=Math.min(h0,L*.95),a=g*hPhys/L,td=Math.sqrt(2*L/a),t=elapsed%(td+1.15),dist=Math.min(L,.5*a*Math.min(t,td)**2),hi=hPhys*(1-dist/L);
   v=Math.sqrt(Math.max(0,2*g*(hPhys-hi)));ep=m*g*hi;ek=.5*m*v*v;total=ep+ek;status='Скольжение без трения: Eₖ + Eₚ = const';
  }
- ctx.save();ctx.fillStyle='rgba(248,248,241,.90)';ctx.beginPath();ctx.roundRect(12,12,Math.min(330,w*.47),100,10);ctx.fill();ctx.strokeStyle='rgba(76,91,78,.35)';ctx.stroke();
- text('Eₚ = '+ep.toFixed(1)+' Дж',24,38,14,'#b77a28',true);
- text('Eₖ = '+ek.toFixed(1)+' Дж',24,61,14,'#899c45',true);
- text('E = '+total.toFixed(1)+' Дж · v = '+v.toFixed(2)+' м/с',24,84,12,'#34413b',true);
+ // Один блок результатов рисуется общей функцией drawComputedReadout() в верхнем левом углу.
+ // Здесь оставляем только наглядное сравнение долей потенциальной и кинетической энергии.
  const bx=w-65,by=h*.76,bw=18,bh=h*.43,base=h*.82,den=total||1;
- ctx.fillStyle='rgba(248,248,241,.9)';ctx.fillRect(bx-12,base-bh-28,58,bh+52);
+ ctx.save();
+ ctx.fillStyle='rgba(248,248,241,.94)';ctx.fillRect(bx-16,base-bh-30,68,bh+58);
  ctx.fillStyle='#e2d9c8';ctx.fillRect(bx,base-bh,bw,bh);
  ctx.fillStyle='#d18b38';ctx.fillRect(bx,base-bh*(ep/den),bw,bh*(ep/den));
  ctx.fillStyle='#899c45';ctx.fillRect(bx+25,base-bh*(ek/den),bw,bh*(ek/den));
@@ -1139,17 +1137,49 @@ function drawConservation(w,h){
  const y=h*.65;
  ctx.strokeStyle='#92978e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.1,y+28);ctx.lineTo(w*.9,y+28);ctx.stroke();
  if(active==='impulse'){
-  const m=values.mi,F=values.Fi,dt=values.ti,v0=values.v0i,a=F/m,J=F*dt,vf=v0+a*dt,t=elapsed;
-  const tAct=Math.min(t,dt),sAct=v0*tAct+.5*a*tAct*tAct,sNow=t<=dt?sAct:sAct+vf*(t-dt),vNow=t<=dt?v0+a*tAct:vf;
-  const scale=Math.min(7,w*.38/Math.max(3,Math.abs(sNow)+Math.abs(vf)*2)),bx=Math.max(w*.12+25,Math.min(w*.88-25,w*.5+sNow*scale));
-  ctx.fillStyle='#899c45';ctx.fillRect(bx-24,y-24,48,48);
-  ctx.fillStyle='#20242b';ctx.beginPath();ctx.arc(bx-14,y+24,7,0,Math.PI*2);ctx.arc(bx+14,y+24,7,0,Math.PI*2);ctx.fill();
-  if(F>0){const fl=Math.min(105,12+F*2);drawArrow(bx,y-45,fl,0,'#e08a32',1,0);text('F',bx+fl+5,y-48,13,'#e08a32',true);}
-  if(Math.abs(vNow)>.02){const vl=Math.min(105,12+Math.abs(vNow)*5);drawArrow(bx,y-64,vl,0,'#ef795d',Math.sign(vNow),0);text('v',bx+Math.sign(vNow)*(vl+6),y-67,13,'#ef795d',true);}
-  text('Импульс силы: J = F·Δt',w*.07,32,15,'#899c45',true);
-  text('J = '+J.toFixed(2)+' Н·с · Δv = '+(vf-v0).toFixed(2)+' м/с',w*.07,56,13);
-  text('v₀ = '+v0.toFixed(2)+' м/с → v = '+vf.toFixed(2)+' м/с',w*.07,80,13);
-  text(t<=dt?'Сила действует — скорость меняется':'Сила закончила действовать — тело продолжает движение',w*.07,h*.91,12);
+  const m=values.mi,F=values.Fi,dt=values.ti,v0=values.v0i,a=F/m,J=F*dt,t=elapsed;
+  const tAct=Math.min(t,dt),sAct=v0*tAct+.5*a*tAct*tAct,vf=v0+a*dt;
+  const sNow=t<=dt?sAct:sAct+vf*(t-dt),vNow=t<=dt?v0+a*tAct:vf;
+  const travelScale=Math.min(w*.018,w*.22/Math.max(1,Math.abs(sNow)));
+  const bx=Math.max(w*.36,Math.min(w*.79,w*.49+sNow*travelScale)),trackY=h*.72;
+  const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#f8f8f1');bg.addColorStop(1,'#e5e9e1');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  // Лабораторная оптическая скамья и направляющая с измерительной шкалой.
+  ctx.save();ctx.shadowColor='rgba(35,45,38,.18)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;
+  ctx.fillStyle='#f2f1e9';ctx.strokeStyle='#aab4aa';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(w*.055,h*.13,w*.89,h*.76,12);ctx.fill();ctx.stroke();ctx.restore();
+  const baseGrad=ctx.createLinearGradient(0,trackY+20,0,trackY+42);baseGrad.addColorStop(0,'#dfe5df');baseGrad.addColorStop(.45,'#87958c');baseGrad.addColorStop(1,'#56645b');
+  ctx.fillStyle=baseGrad;ctx.beginPath();ctx.roundRect(w*.11,trackY+20,w*.78,18,4);ctx.fill();ctx.strokeStyle='#536158';ctx.stroke();
+  ctx.strokeStyle='#66756b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w*.12,trackY+18);ctx.lineTo(w*.88,trackY+18);ctx.stroke();
+  for(let i=0;i<=30;i++){const x=w*.13+(w*.74)*i/30;ctx.strokeStyle='#7d8981';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,trackY+38);ctx.lineTo(x,trackY+(i%5===0?52:45));ctx.stroke();}
+  // Стационарная стойка и пневматический толкатель с датчиком силы.
+  const standX=w*.17;
+  const steel=ctx.createLinearGradient(standX-8,0,standX+9,0);steel.addColorStop(0,'#58665d');steel.addColorStop(.35,'#e1e6df');steel.addColorStop(.7,'#89968d');steel.addColorStop(1,'#4e5b53');
+  ctx.fillStyle=steel;ctx.beginPath();ctx.roundRect(standX-8,h*.34,17,trackY-h*.34+22,4);ctx.fill();ctx.strokeStyle='#526057';ctx.stroke();
+  ctx.fillStyle='#68766e';ctx.beginPath();ctx.roundRect(standX-28,trackY+32,56,10,3);ctx.fill();
+  for(const yy of [h*.38,h*.61]){ctx.fillStyle='#dce2dc';ctx.beginPath();ctx.arc(standX,yy,4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#647168';ctx.stroke();}
+  const pistonY=trackY-24;
+  ctx.save();ctx.shadowColor='rgba(30,40,34,.2)';ctx.shadowBlur=8;
+  ctx.fillStyle='#59675e';ctx.beginPath();ctx.roundRect(standX+12,pistonY-13,w*.105,26,6);ctx.fill();ctx.restore();
+  const rodEnd=Math.max(standX+w*.13,bx-37);
+  const rod=ctx.createLinearGradient(0,pistonY-4,0,pistonY+4);rod.addColorStop(0,'#f0f3ed');rod.addColorStop(.5,'#8d9a91');rod.addColorStop(1,'#526057');
+  ctx.fillStyle=rod;ctx.fillRect(standX+w*.115,pistonY-4,Math.max(8,rodEnd-(standX+w*.115)),8);
+  ctx.fillStyle='#b88d50';ctx.beginPath();ctx.roundRect(rodEnd-4,pistonY-12,12,24,3);ctx.fill();ctx.strokeStyle='#795f39';ctx.stroke();
+  // Тележка с металлическим корпусом, резиновыми колёсами и грузом m.
+  labCart(bx,trackY,.92,'#899c45',false);
+  const massGrad=ctx.createLinearGradient(bx-13,trackY-67,bx+13,trackY-42);massGrad.addColorStop(0,'#eef1eb');massGrad.addColorStop(.45,'#aeb9b0');massGrad.addColorStop(1,'#65736a');
+  ctx.fillStyle=massGrad;ctx.beginPath();ctx.roundRect(bx-14,trackY-68,28,18,4);ctx.fill();ctx.strokeStyle='#58665d';ctx.stroke();
+  text('m',bx-4,trackY-74,12,'#34423a',true);
+  // Силовой и скоростной векторы приложены к тележке и меняются вместе с параметрами.
+  if(F>0){const fl=Math.min(w*.14,18+F*1.6);drawArrow(bx,trackY-91,fl,0,'#e08a32',1,0);text('F',bx+fl+5,trackY-94,13,'#b87828',true);}
+  if(Math.abs(vNow)>.02){const vl=Math.min(w*.13,14+Math.abs(vNow)*3.2);drawArrow(bx,trackY-112,vl,0,'#ef795d',Math.sign(vNow),0);text('v',bx+Math.sign(vNow)*(vl+7),trackY-115,13,'#bd6653',true);}
+  // Датчик времени и шкала длительности воздействия.
+  ctx.fillStyle='#34413b';ctx.beginPath();ctx.roundRect(w*.68,h*.2,w*.2,38,7);ctx.fill();text('ДЛИТЕЛЬНОСТЬ Δt',w*.695,h*.225,8,'#e8eee6',true);
+  text(dt.toFixed(1)+' с',w*.695,h*.255,15,'#fff2d6',true);
+  const barX=w*.2,barY=h*.84,barW=w*.58;
+  ctx.fillStyle='#d9dfd7';ctx.beginPath();ctx.roundRect(barX,barY,barW,8,4);ctx.fill();
+  ctx.fillStyle='#899c45';ctx.beginPath();ctx.roundRect(barX,barY,barW*Math.min(1,t/Math.max(dt,.001)),8,4);ctx.fill();
+  text(t<=dt?'ТОЛКАТЕЛЬ ДЕЙСТВУЕТ':'ИМПУЛЬС ПЕРЕДАН · ТЕЛО ДВИЖЕТСЯ ПО ИНЕРЦИИ',w*.2,barY+27,10,'#526157',true);
+  text('ЛАБОРАТОРНЫЙ СТЕНД · ИМПУЛЬС СИЛЫ',w*.35,h*.17,11,'#526157',true);
   return;
  }
  const [v1f,v2f]=calcCollision(),p0=values.m1*values.v1+values.m2*values.v2,k0=.5*values.m1*values.v1**2+.5*values.m2*values.v2**2,kf=.5*values.m1*v1f**2+.5*values.m2*v2f**2;
