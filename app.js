@@ -1111,20 +1111,32 @@ function drawOptics(w,h){
   ctx2.fillStyle=color;ctx2.beginPath();ctx2.moveTo(x2,y2);ctx2.lineTo(x2-q*Math.cos(a-.48),y2-q*Math.sin(a-.48));ctx2.lineTo(x2-q*Math.cos(a+.48),y2-q*Math.sin(a+.48));ctx2.closePath();ctx2.fill();
  };
  const background=(subtitle)=>{
-  const g=ctx2.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f8fafb');g.addColorStop(.72,'#e9eff1');g.addColorStop(1,'#d7e0e3');ctx2.fillStyle=g;ctx2.fillRect(0,0,w,h);
-  ctx2.save();ctx2.globalAlpha=.16;for(let x=px(24);x<w;x+=px(42)){ctx2.strokeStyle='#a8b8c0';ctx2.lineWidth=1;ctx2.beginPath();ctx2.moveTo(x,0);ctx2.lineTo(x,h);ctx2.stroke();}ctx2.restore();
-  const by=h*.83;const bench=ctx2.createLinearGradient(0,by,0,h);bench.addColorStop(0,'#c7d1d5');bench.addColorStop(1,'#8e9da5');ctx2.fillStyle=bench;ctx2.fillRect(0,by,w,h-by);
-  ctx2.fillStyle='rgba(37,54,66,.12)';ctx2.fillRect(0,by,w,px(4));
-  rounded(px(18),px(16),Math.min(w-px(36),px(270)),px(34),px(8),'rgba(255,255,255,.82)','rgba(117,139,150,.25)');
-  label('LABEGE  /  ОПТИЧЕСКАЯ ЛАБОРАТОРИЯ',px(30),px(38),'#526978',10,true);
-  if(subtitle)label(subtitle,px(30),px(68),'#263e4d',15,true);
- };
- const rail=(y)=>{
-  const g=ctx2.createLinearGradient(0,y-px(7),0,y+px(8));g.addColorStop(0,'#f8fbfc');g.addColorStop(.45,'#81939d');g.addColorStop(.55,'#526772');g.addColorStop(1,'#dce4e7');
-  rounded(w*.08,y-px(7),w*.84,px(15),px(5),g,'#71848e');
-  for(let i=0;i<=40;i++){const x=w*.08+w*.84*i/40;ctx2.strokeStyle=i%5===0?'#344c5a':'rgba(52,76,90,.5)';ctx2.lineWidth=px(i%5===0?1.5:1);ctx2.beginPath();ctx2.moveTo(x,y-px(5));ctx2.lineTo(x,y-px(i%5===0?13:9));ctx2.stroke();}
- };
- const stand=(x,y)=>{
+  const g=ctx2.createLinearGradient(0,0,0,h);g.addColorStop(0,'#111a22');g.addColorStop(.58,'#1b2a34');g.addColorStop(1,'#0b1117');ctx2.fillStyle=g;ctx2.fillRect(0,0,w,h);
+  // Deep optical-lab wall, restrained instrument markings and soft practical lights.
+  ctx2.save();ctx2.globalAlpha=.22;
+  for(let x=px(24);x<w;x+=px(42)){ctx2.strokeStyle='#526875';ctx2.lineWidth=px(.7);ctx2.beginPath();ctx2.moveTo(x,px(74));ctx2.lineTo(x,h*.79);ctx2.stroke();}
+  for(let y=px(88);y<h*.79;y+=px(42)){ctx2.strokeStyle='#526875';ctx2.lineWidth=px(.7);ctx2.beginPath();ctx2.moveTo(px(12),y);ctx2.lineTo(w-px(12),y);ctx2.stroke();}
+  ctx2.restore();
+  const halo=ctx2.createRadialGradient(w*.52,h*.42,px(12),w*.52,h*.42,w*.58);halo.addColorStop(0,'rgba(81,145,168,.14)');halo.addColorStop(1,'rgba(10,18,24,0)');ctx2.fillStyle=halo;ctx2.fillRect(0,0,w,h*.82);
+  // Heavy graphite optical table with machined edge and a brushed-metal top.
+  const by=h*.83,bench=ctx2.createLinearGradient(0,by,0,h);bench.addColorStop(0,'#667985');bench.addColorStop(.08,'#344550');bench.addColorStop(.22,'#1d2b34');bench.addColorStop(1,'#0b1218');ctx2.fillStyle=bench;ctx2.fillRect(0,by,w,h-by);
+  ctx2.fillStyle='#9aabb3';ctx2.fillRect(0,by,w,px(2));ctx2.fillStyle='rgba(0,0,0,.42)';ctx2.fillRect(0,by+px(5),w,px(5));
+  ctx2.save();ctx2.globalAlpha=.18;for(let x=0;x<w;x+=px(5)){ctx2.strokeStyle='#d5e0e5';ctx2.lineWidth=px(.35);ctx2.beginPath();ctx2.moveTo(x,by+px(10));ctx2.lineTo(x,h);ctx2.stroke();}ctx2.restore();
+  rounded(px(18),px(14),Math.min(w-px(36),px(315)),px(40),px(6),'rgba(13,23,30,.88)','rgba(139,171,184,.35)');
+  label('LABEGE   /   PHOTONICS LAB',px(30),px(31),'#9db8c4',9,true);
+  if(subtitle)label(subtitle,px(30),px(67),'#e2edf1',15,true);
+  // Small calibrated instrument status strip.
+  rounded(w-px(166),px(17),px(148),px(25),px(4),'rgba(9,18,24,.82)','rgba(108,144,158,.28)');
+  ctx2.fillStyle='#54b8c5';ctx2.beginPath();ctx2.arc(w-px(153),px(29),px(3),0,Math.PI*2);ctx2.fill();
+  label('OPTICAL BENCH  ·  ACTIVE',w-px(143),px(32),'#8da9b5',8,true);
+ }; const rail=(y)=>{
+  // Extruded aluminium optical rail with dovetail profile and laser-etched scale.
+  ctx2.save();ctx2.shadowColor='rgba(0,0,0,.55)';ctx2.shadowBlur=px(12);ctx2.shadowOffsetY=px(6);
+  const g=ctx2.createLinearGradient(0,y-px(11),0,y+px(13));g.addColorStop(0,'#dbe5e9');g.addColorStop(.16,'#82959e');g.addColorStop(.34,'#3b505b');g.addColorStop(.52,'#172831');g.addColorStop(.72,'#72858e');g.addColorStop(1,'#263943');
+  rounded(w*.07,y-px(9),w*.86,px(22),px(4),g,'#9babb2');ctx2.restore();
+  ctx2.fillStyle='rgba(218,231,236,.85)';ctx2.fillRect(w*.07,y-px(9),w*.86,px(2));
+  for(let i=0;i<=60;i++){const x=w*.07+w*.86*i/60;ctx2.strokeStyle=i%5===0?'#dce7eb':'rgba(190,207,214,.55)';ctx2.lineWidth=px(i%5===0?1.4:.7);ctx2.beginPath();ctx2.moveTo(x,y-px(5));ctx2.lineTo(x,y-px(i%5===0?15:10));ctx2.stroke();if(i%10===0)label(String(i*2),x-px(4),y+px(20),'#a9bbc2',7,true);}
+ }; const stand=(x,y)=>{
   const g=ctx2.createLinearGradient(x-px(10),0,x+px(10),0);g.addColorStop(0,'#526873');g.addColorStop(.45,'#d8e1e4');g.addColorStop(1,'#647985');
   rounded(x-px(7),y-px(34),px(14),px(34),px(3),g,'#607782');rounded(x-px(22),y-px(3),px(44),px(8),px(3),'#647985','#435965');
  };
@@ -1134,27 +1146,36 @@ function drawOptics(w,h){
   rounded(x-px(4),baseY-px(38),px(8),px(5),px(2),'#b68b53','#886b45');
  };
  const lensShape=(x,y,kind)=>{
-  const hh=px(148),half=kind==='convex'?px(30):px(22),edge=px(4);
-  const grad=ctx2.createLinearGradient(x-half,0,x+half,0);
-  grad.addColorStop(0,'rgba(70,139,174,.22)');grad.addColorStop(.16,'rgba(190,237,250,.55)');grad.addColorStop(.34,'rgba(245,254,255,.88)');grad.addColorStop(.52,'rgba(117,190,218,.36)');grad.addColorStop(.72,'rgba(224,249,255,.78)');grad.addColorStop(1,'rgba(54,119,155,.3)');
-  ctx2.save();ctx2.shadowColor='rgba(28,66,88,.28)';ctx2.shadowBlur=px(18);ctx2.beginPath();
-  if(kind==='convex'){ctx2.moveTo(x,y-hh/2);ctx2.bezierCurveTo(x+half*1.85,y-hh*.22,x+half*1.85,y+hh*.22,x,y+hh/2);ctx2.bezierCurveTo(x-half*1.85,y+hh*.22,x-half*1.85,y-hh*.22,x,y-hh/2);}
-  else{ctx2.moveTo(x-half,y-hh/2);ctx2.bezierCurveTo(x+half*.7,y-hh*.2,x+half*.7,y+hh*.2,x-half,y+hh/2);ctx2.lineTo(x+half,y+hh/2);ctx2.bezierCurveTo(x-half*.7,y+hh*.2,x-half*.7,y-hh*.2,x+half,y-hh/2);}
-  ctx2.closePath();ctx2.fillStyle=grad;ctx2.fill();ctx2.strokeStyle='rgba(57,126,158,.95)';ctx2.lineWidth=px(2.2);ctx2.stroke();
-  ctx2.strokeStyle='rgba(255,255,255,.92)';ctx2.lineWidth=px(3);ctx2.beginPath();ctx2.moveTo(x-px(3),y-hh*.39);ctx2.bezierCurveTo(x+half*.55,y-hh*.2,x+half*.55,y+hh*.2,x-px(3),y+hh*.39);ctx2.stroke();
-  ctx2.strokeStyle='rgba(255,255,255,.5)';ctx2.lineWidth=px(1);ctx2.beginPath();ctx2.moveTo(x+px(5),y-hh*.42);ctx2.lineTo(x+px(5),y+hh*.42);ctx2.stroke();ctx2.restore();
-  // Machined optical holder and two adjustable clamps
-  const mountY=y+hh/2+px(12),metal=ctx2.createLinearGradient(x-px(22),0,x+px(22),0);metal.addColorStop(0,'#435965');metal.addColorStop(.3,'#d7e0e3');metal.addColorStop(.55,'#718792');metal.addColorStop(1,'#344c59');
-  rounded(x-px(5),mountY,px(10),px(28),px(3),metal,'#435965');rounded(x-px(24),mountY+px(25),px(48),px(8),px(3),metal,'#344c59');
-  rounded(x-half-px(7),y-hh*.37,px(12),px(7),px(2),metal,'#435965');rounded(x+half-px(5),y-hh*.37,px(12),px(7),px(2),metal,'#435965');
+  const hh=px(174),half=kind==='convex'?px(35):px(26);
+  const metal=ctx2.createLinearGradient(x-px(28),0,x+px(28),0);metal.addColorStop(0,'#192a33');metal.addColorStop(.22,'#d4e0e4');metal.addColorStop(.48,'#566d78');metal.addColorStop(.72,'#e1e9ec');metal.addColorStop(1,'#20343e');
+  // Optical glass: layered refraction tint, bright bevels and subtle internal caustics.
+  ctx2.save();ctx2.shadowColor='rgba(0,0,0,.62)';ctx2.shadowBlur=px(22);ctx2.shadowOffsetX=px(7);ctx2.shadowOffsetY=px(8);ctx2.beginPath();
+  if(kind==='convex'){ctx2.moveTo(x,y-hh/2);ctx2.bezierCurveTo(x+half*2.15,y-hh*.2,x+half*2.15,y+hh*.2,x,y+hh/2);ctx2.bezierCurveTo(x-half*2.15,y+hh*.2,x-half*2.15,y-hh*.2,x,y-hh/2);}
+  else{ctx2.moveTo(x-half,y-hh/2);ctx2.bezierCurveTo(x+half*.92,y-hh*.19,x+half*.92,y+hh*.19,x-half,y+hh/2);ctx2.lineTo(x+half,y+hh/2);ctx2.bezierCurveTo(x-half*.92,y+hh*.19,x-half*.92,y-hh*.19,x+half,y-hh/2);}
+  ctx2.closePath();
+  const glass=ctx2.createLinearGradient(x-half*1.8,0,x+half*1.8,0);glass.addColorStop(0,'rgba(45,111,145,.58)');glass.addColorStop(.12,'rgba(166,222,239,.58)');glass.addColorStop(.27,'rgba(246,254,255,.82)');glass.addColorStop(.43,'rgba(119,188,213,.27)');glass.addColorStop(.57,'rgba(238,252,255,.68)');glass.addColorStop(.78,'rgba(109,180,207,.34)');glass.addColorStop(1,'rgba(35,97,132,.62)');
+  ctx2.fillStyle=glass;ctx2.fill();ctx2.restore();
+  // Polished glass rim and curved specular highlights.
+  ctx2.save();ctx2.beginPath();
+  if(kind==='convex'){ctx2.moveTo(x,y-hh/2);ctx2.bezierCurveTo(x+half*2.15,y-hh*.2,x+half*2.15,y+hh*.2,x,y+hh/2);ctx2.bezierCurveTo(x-half*2.15,y+hh*.2,x-half*2.15,y-hh*.2,x,y-hh/2);}
+  else{ctx2.moveTo(x-half,y-hh/2);ctx2.bezierCurveTo(x+half*.92,y-hh*.19,x+half*.92,y+hh*.19,x-half,y+hh/2);ctx2.lineTo(x+half,y+hh/2);ctx2.bezierCurveTo(x-half*.92,y+hh*.19,x-half*.92,y-hh*.19,x+half,y-hh/2);}
+  ctx2.closePath();ctx2.strokeStyle='rgba(184,232,247,.95)';ctx2.lineWidth=px(2.2);ctx2.stroke();
+  ctx2.strokeStyle='rgba(255,255,255,.88)';ctx2.lineWidth=px(3);ctx2.beginPath();ctx2.moveTo(x-px(4),y-hh*.4);ctx2.bezierCurveTo(x+half*.72,y-hh*.2,x+half*.72,y+hh*.2,x-px(4),y+hh*.4);ctx2.stroke();
+  ctx2.strokeStyle='rgba(55,131,164,.75)';ctx2.lineWidth=px(1);ctx2.beginPath();ctx2.moveTo(x+px(8),y-hh*.42);ctx2.lineTo(x+px(8),y+hh*.42);ctx2.stroke();ctx2.restore();
+  // Black anodised lens cell, locking ring, vertical post and heavy dovetail foot.
+  ctx2.save();ctx2.shadowColor='rgba(0,0,0,.5)';ctx2.shadowBlur=px(8);rounded(x-half-px(12),y-hh*.42,px(10),hh*.84,px(3),metal,'#172a33');rounded(x+half+px(2),y-hh*.42,px(10),hh*.84,px(3),metal,'#172a33');ctx2.restore();
+  const mountY=y+hh/2+px(10);rounded(x-px(7),mountY,px(14),px(32),px(2),metal,'#182a33');rounded(x-px(27),mountY+px(28),px(54),px(10),px(2),metal,'#172a33');
+  rounded(x-px(19),mountY+px(31),px(38),px(4),px(1),'#d0dce0','#607781');
+  for(const side of [-1,1]){ctx2.fillStyle='#d5e0e4';ctx2.beginPath();ctx2.arc(x+side*(half+px(7)),y-hh*.34,px(3),0,Math.PI*2);ctx2.fill();ctx2.strokeStyle='#253b46';ctx2.lineWidth=px(1);ctx2.stroke();}
  }; const prism=(x,y,size,inverted=false)=>{
-  const g=ctx2.createLinearGradient(x-size*.55,y-size*.5,x+size*.5,y+size*.5);g.addColorStop(0,'rgba(200,241,255,.78)');g.addColorStop(.48,'rgba(125,194,224,.42)');g.addColorStop(1,'rgba(230,250,255,.82)');
-  ctx2.save();ctx2.shadowColor='rgba(37,85,110,.24)';ctx2.shadowBlur=px(16);ctx2.beginPath();
-  if(!inverted){ctx2.moveTo(x-size*.58,y+size*.42);ctx2.lineTo(x+size*.58,y+size*.42);ctx2.lineTo(x,y-size*.62);}
-  else{ctx2.moveTo(x-size*.58,y-size*.42);ctx2.lineTo(x+size*.58,y-size*.42);ctx2.lineTo(x,y+size*.62);}
-  ctx2.closePath();ctx2.fillStyle=g;ctx2.fill();ctx2.strokeStyle='#5797b2';ctx2.lineWidth=px(2.2);ctx2.stroke();ctx2.restore();
- };
- const colors=['#d94c43','#e88b36','#e6c94b','#55a66c','#398fbd','#5269b7','#8559a7'];
+  const g=ctx2.createLinearGradient(x-size*.6,y-size*.6,x+size*.6,y+size*.6);g.addColorStop(0,'rgba(226,249,255,.9)');g.addColorStop(.22,'rgba(119,193,222,.48)');g.addColorStop(.48,'rgba(246,254,255,.74)');g.addColorStop(.72,'rgba(88,163,197,.42)');g.addColorStop(1,'rgba(218,247,255,.84)');
+  const path=()=>{ctx2.beginPath();if(!inverted){ctx2.moveTo(x-size*.62,y+size*.46);ctx2.lineTo(x+size*.62,y+size*.46);ctx2.lineTo(x,y-size*.66);}else{ctx2.moveTo(x-size*.62,y-size*.46);ctx2.lineTo(x+size*.62,y-size*.46);ctx2.lineTo(x,y+size*.66);}ctx2.closePath();};
+  ctx2.save();ctx2.shadowColor='rgba(0,0,0,.58)';ctx2.shadowBlur=px(18);ctx2.shadowOffsetY=px(7);path();ctx2.fillStyle=g;ctx2.fill();ctx2.restore();
+  path();ctx2.strokeStyle='rgba(194,237,250,.98)';ctx2.lineWidth=px(2.5);ctx2.stroke();
+  ctx2.save();ctx2.globalAlpha=.8;ctx2.strokeStyle='rgba(255,255,255,.88)';ctx2.lineWidth=px(3);ctx2.beginPath();ctx2.moveTo(x-size*.52,y+size*.4);ctx2.lineTo(x,y-size*.55);ctx2.stroke();ctx2.strokeStyle='rgba(255,255,255,.5)';ctx2.lineWidth=px(1.5);ctx2.beginPath();ctx2.moveTo(x+size*.08,y-size*.52);ctx2.lineTo(x+size*.55,y+size*.38);ctx2.stroke();ctx2.restore();
+  // Precision prism carrier.
+  const mg=ctx2.createLinearGradient(x-size*.7,0,x+size*.7,0);mg.addColorStop(0,'#1c303a');mg.addColorStop(.4,'#c7d4d9');mg.addColorStop(.6,'#526b77');mg.addColorStop(1,'#1c303a');rounded(x-size*.42,y+size*.46, size*.84,px(12),px(3),mg,'#9bb0b9');
+ }; const colors=['#d94c43','#e88b36','#e6c94b','#55a66c','#398fbd','#5269b7','#8559a7'];
  // Each experiment uses a photographic-style optical-bench scene with the same physical parameters and calculations.
  if(active==='reflection'){
   background('ЗАКОН ОТРАЖЕНИЯ СВЕТА');const mirrorY=cy+px(35),a=values.ar*Math.PI/180,L=Math.min(w*.34,px(230));
