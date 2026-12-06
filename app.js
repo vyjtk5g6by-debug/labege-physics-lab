@@ -51,7 +51,8 @@ function openModel(id){if(id==='collision')collisionMode='elastic';active=id;fri
 function close(){cancelAnimationFrame(raf);active=null;$('#modal').classList.add('hidden');}
 function fitCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);const gr=graphCanvas.getBoundingClientRect();graphCanvas.width=Math.max(1,Math.round(gr.width*dpr));graphCanvas.height=Math.max(1,Math.round(gr.height*dpr));graphCtx.setTransform(dpr,0,0,dpr,0,0);}
 function loop(now){if(!active)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused){elapsed+=dt;if(active==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull;if(frictionVel<=1e-8&&F<=fr){frictionVel=0;}else{const acc=(F-fr)/m;frictionVel=Math.max(0,frictionVel+acc*dt);}frictionPos+=frictionVel*dt;if(frictionPos>105){frictionPos=0;frictionVel=0;}}if(active==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6;newtonVel+=(net/values.massN)*dt;newtonPos+=newtonVel*dt;if(Math.abs(newtonPos)>120){newtonPos=0;newtonVel=0;}}}drawAndUpdate();raf=requestAnimationFrame(loop);}
-function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;const threeModels=['spring','friction','buoyancy','incline','newton','energy','energyPend','energyFall','collision','impulse','staticsForces','staticsLever','staticsBeam','oscPend','oscSpring','oscHarm','oscDamped','oscRes'];const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';canvas.style.background=threeModels.includes(active)?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
+function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;const threeModels=['spring','friction','buoyancy','incline','newton','energy','energyPend','energyFall','collision','impulse','staticsForces','staticsLever','staticsBeam','oscPend','oscSpring','oscHarm','oscDamped','oscRes'];
+ const opticsModels=['reflection','optics','lens','diverging','prism','mirrors'];const opticsLayer=document.getElementById('optics3DCanvas');if(opticsLayer)opticsLayer.style.visibility=opticsModels.includes(active)?'visible':'hidden';const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';canvas.style.background=threeModels.includes(active)?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
 function drawParameterReadout(w,h){
  if(!active||!catalog[active]||!catalog[active].params.length)return;
  const items=catalog[active].params.map(p=>({label:p.label.replace(/\s+/g,' '),value:formatParamValue(values[p.key])+(p.unit?' '+p.unit:'')}));
@@ -1095,192 +1096,63 @@ function drawElectricConcept(w,h){
  label('Ток одинаков во всех элементах последовательной цепи',500,520,12,'#647066',false);
  label('СХЕМА: ИСТОЧНИК → КЛЮЧ → АМПЕРМЕТР → РЕЗИСТОР',500,542,10,'#8a938b',false);
 }
-function drawOptics(w,h){
- const ctx2=ctx,cx=w*.5,cy=h*.49,small=Math.min(w,h),scale=small/720;
- const px=v=>v*scale;
- const rounded=(x,y,ww,hh,r,fill,stroke)=>{
-  ctx2.beginPath();ctx2.moveTo(x+r,y);ctx2.arcTo(x+ww,y,x+ww,y+hh,r);ctx2.arcTo(x+ww,y+hh,x,y+hh,r);ctx2.arcTo(x,y+hh,x,y,r);ctx2.arcTo(x,y,x+ww,y,r);
-  if(fill){ctx2.fillStyle=fill;ctx2.fill();}if(stroke){ctx2.strokeStyle=stroke;ctx2.lineWidth=px(1.5);ctx2.stroke();}
- };
- const label=(s,x,y,color='#314454',size=12,bold=false)=>text(s,x,y,px(size),color,bold);
- const ray=(x1,y1,x2,y2,color='#f2b84b',width=3,dash=[])=>{
-  ctx2.save();ctx2.strokeStyle=color;ctx2.lineWidth=px(width);ctx2.lineCap='round';ctx2.setLineDash(dash.map(px));ctx2.shadowColor=color;ctx2.shadowBlur=px(7);ctx2.beginPath();ctx2.moveTo(x1,y1);ctx2.lineTo(x2,y2);ctx2.stroke();ctx2.restore();
- };
- const arrow=(x1,y1,x2,y2,color='#f2b84b',width=3)=>{
-  ray(x1,y1,x2,y2,color,width);const a=Math.atan2(y2-y1,x2-x1),q=px(10);
-  ctx2.fillStyle=color;ctx2.beginPath();ctx2.moveTo(x2,y2);ctx2.lineTo(x2-q*Math.cos(a-.48),y2-q*Math.sin(a-.48));ctx2.lineTo(x2-q*Math.cos(a+.48),y2-q*Math.sin(a+.48));ctx2.closePath();ctx2.fill();
- };
- const background=(subtitle)=>{
-  const g=ctx2.createLinearGradient(0,0,0,h);g.addColorStop(0,'#111a22');g.addColorStop(.58,'#1b2a34');g.addColorStop(1,'#0b1117');ctx2.fillStyle=g;ctx2.fillRect(0,0,w,h);
-  // Deep optical-lab wall, restrained instrument markings and soft practical lights.
-  ctx2.save();ctx2.globalAlpha=.22;
-  for(let x=px(24);x<w;x+=px(42)){ctx2.strokeStyle='#526875';ctx2.lineWidth=px(.7);ctx2.beginPath();ctx2.moveTo(x,px(74));ctx2.lineTo(x,h*.79);ctx2.stroke();}
-  for(let y=px(88);y<h*.79;y+=px(42)){ctx2.strokeStyle='#526875';ctx2.lineWidth=px(.7);ctx2.beginPath();ctx2.moveTo(px(12),y);ctx2.lineTo(w-px(12),y);ctx2.stroke();}
-  ctx2.restore();
-  const halo=ctx2.createRadialGradient(w*.52,h*.42,px(12),w*.52,h*.42,w*.58);halo.addColorStop(0,'rgba(81,145,168,.14)');halo.addColorStop(1,'rgba(10,18,24,0)');ctx2.fillStyle=halo;ctx2.fillRect(0,0,w,h*.82);
-  // Heavy graphite optical table with machined edge and a brushed-metal top.
-  const by=h*.83,bench=ctx2.createLinearGradient(0,by,0,h);bench.addColorStop(0,'#667985');bench.addColorStop(.08,'#344550');bench.addColorStop(.22,'#1d2b34');bench.addColorStop(1,'#0b1218');ctx2.fillStyle=bench;ctx2.fillRect(0,by,w,h-by);
-  ctx2.fillStyle='#9aabb3';ctx2.fillRect(0,by,w,px(2));ctx2.fillStyle='rgba(0,0,0,.42)';ctx2.fillRect(0,by+px(5),w,px(5));
-  ctx2.save();ctx2.globalAlpha=.18;for(let x=0;x<w;x+=px(5)){ctx2.strokeStyle='#d5e0e5';ctx2.lineWidth=px(.35);ctx2.beginPath();ctx2.moveTo(x,by+px(10));ctx2.lineTo(x,h);ctx2.stroke();}ctx2.restore();
-  rounded(px(18),px(14),Math.min(w-px(36),px(315)),px(40),px(6),'rgba(13,23,30,.88)','rgba(139,171,184,.35)');
-  label('LABEGE   /   PHOTONICS LAB',px(30),px(31),'#9db8c4',9,true);
-  if(subtitle)label(subtitle,px(30),px(67),'#e2edf1',15,true);
-  // Small calibrated instrument status strip.
-  rounded(w-px(166),px(17),px(148),px(25),px(4),'rgba(9,18,24,.82)','rgba(108,144,158,.28)');
-  ctx2.fillStyle='#54b8c5';ctx2.beginPath();ctx2.arc(w-px(153),px(29),px(3),0,Math.PI*2);ctx2.fill();
-  label('OPTICAL BENCH  ·  ACTIVE',w-px(143),px(32),'#8da9b5',8,true);
- }; const rail=(y)=>{
-  // Extruded aluminium optical rail with dovetail profile and laser-etched scale.
-  ctx2.save();ctx2.shadowColor='rgba(0,0,0,.55)';ctx2.shadowBlur=px(12);ctx2.shadowOffsetY=px(6);
-  const g=ctx2.createLinearGradient(0,y-px(11),0,y+px(13));g.addColorStop(0,'#dbe5e9');g.addColorStop(.16,'#82959e');g.addColorStop(.34,'#3b505b');g.addColorStop(.52,'#172831');g.addColorStop(.72,'#72858e');g.addColorStop(1,'#263943');
-  rounded(w*.07,y-px(9),w*.86,px(22),px(4),g,'#9babb2');ctx2.restore();
-  ctx2.fillStyle='rgba(218,231,236,.85)';ctx2.fillRect(w*.07,y-px(9),w*.86,px(2));
-  for(let i=0;i<=60;i++){const x=w*.07+w*.86*i/60;ctx2.strokeStyle=i%5===0?'#dce7eb':'rgba(190,207,214,.55)';ctx2.lineWidth=px(i%5===0?1.4:.7);ctx2.beginPath();ctx2.moveTo(x,y-px(5));ctx2.lineTo(x,y-px(i%5===0?15:10));ctx2.stroke();if(i%10===0)label(String(i*2),x-px(4),y+px(20),'#a9bbc2',7,true);}
- }; const stand=(x,y)=>{
-  const g=ctx2.createLinearGradient(x-px(10),0,x+px(10),0);g.addColorStop(0,'#526873');g.addColorStop(.45,'#d8e1e4');g.addColorStop(1,'#647985');
-  rounded(x-px(7),y-px(34),px(14),px(34),px(3),g,'#607782');rounded(x-px(22),y-px(3),px(44),px(8),px(3),'#647985','#435965');
- };
- const arrowObject=(x,baseY,topY,color='#b45c4a',dashed=false)=>{
-  stand(x,baseY);ray(x,topY,x,baseY-px(3),color,px(2.8),dashed?[5,4]:[]);
-  ctx2.fillStyle=color;ctx2.beginPath();ctx2.moveTo(x,topY-px(2));ctx2.lineTo(x-px(7),topY+px(10));ctx2.lineTo(x+px(7),topY+px(10));ctx2.closePath();ctx2.fill();
-  rounded(x-px(4),baseY-px(38),px(8),px(5),px(2),'#b68b53','#886b45');
- };
- const lensShape=(x,y,kind)=>{
-  const hh=px(174),half=kind==='convex'?px(35):px(26);
-  const metal=ctx2.createLinearGradient(x-px(28),0,x+px(28),0);metal.addColorStop(0,'#192a33');metal.addColorStop(.22,'#d4e0e4');metal.addColorStop(.48,'#566d78');metal.addColorStop(.72,'#e1e9ec');metal.addColorStop(1,'#20343e');
-  // Optical glass: layered refraction tint, bright bevels and subtle internal caustics.
-  ctx2.save();ctx2.shadowColor='rgba(0,0,0,.62)';ctx2.shadowBlur=px(22);ctx2.shadowOffsetX=px(7);ctx2.shadowOffsetY=px(8);ctx2.beginPath();
-  if(kind==='convex'){ctx2.moveTo(x,y-hh/2);ctx2.bezierCurveTo(x+half*2.15,y-hh*.2,x+half*2.15,y+hh*.2,x,y+hh/2);ctx2.bezierCurveTo(x-half*2.15,y+hh*.2,x-half*2.15,y-hh*.2,x,y-hh/2);}
-  else{ctx2.moveTo(x-half,y-hh/2);ctx2.bezierCurveTo(x+half*.92,y-hh*.19,x+half*.92,y+hh*.19,x-half,y+hh/2);ctx2.lineTo(x+half,y+hh/2);ctx2.bezierCurveTo(x-half*.92,y+hh*.19,x-half*.92,y-hh*.19,x+half,y-hh/2);}
-  ctx2.closePath();
-  const glass=ctx2.createLinearGradient(x-half*1.8,0,x+half*1.8,0);glass.addColorStop(0,'rgba(45,111,145,.58)');glass.addColorStop(.12,'rgba(166,222,239,.58)');glass.addColorStop(.27,'rgba(246,254,255,.82)');glass.addColorStop(.43,'rgba(119,188,213,.27)');glass.addColorStop(.57,'rgba(238,252,255,.68)');glass.addColorStop(.78,'rgba(109,180,207,.34)');glass.addColorStop(1,'rgba(35,97,132,.62)');
-  ctx2.fillStyle=glass;ctx2.fill();ctx2.restore();
-  // Polished glass rim and curved specular highlights.
-  ctx2.save();ctx2.beginPath();
-  if(kind==='convex'){ctx2.moveTo(x,y-hh/2);ctx2.bezierCurveTo(x+half*2.15,y-hh*.2,x+half*2.15,y+hh*.2,x,y+hh/2);ctx2.bezierCurveTo(x-half*2.15,y+hh*.2,x-half*2.15,y-hh*.2,x,y-hh/2);}
-  else{ctx2.moveTo(x-half,y-hh/2);ctx2.bezierCurveTo(x+half*.92,y-hh*.19,x+half*.92,y+hh*.19,x-half,y+hh/2);ctx2.lineTo(x+half,y+hh/2);ctx2.bezierCurveTo(x-half*.92,y+hh*.19,x-half*.92,y-hh*.19,x+half,y-hh/2);}
-  ctx2.closePath();ctx2.strokeStyle='rgba(184,232,247,.95)';ctx2.lineWidth=px(2.2);ctx2.stroke();
-  ctx2.strokeStyle='rgba(255,255,255,.88)';ctx2.lineWidth=px(3);ctx2.beginPath();ctx2.moveTo(x-px(4),y-hh*.4);ctx2.bezierCurveTo(x+half*.72,y-hh*.2,x+half*.72,y+hh*.2,x-px(4),y+hh*.4);ctx2.stroke();
-  ctx2.strokeStyle='rgba(55,131,164,.75)';ctx2.lineWidth=px(1);ctx2.beginPath();ctx2.moveTo(x+px(8),y-hh*.42);ctx2.lineTo(x+px(8),y+hh*.42);ctx2.stroke();ctx2.restore();
-  // Black anodised lens cell, locking ring, vertical post and heavy dovetail foot.
-  ctx2.save();ctx2.shadowColor='rgba(0,0,0,.5)';ctx2.shadowBlur=px(8);rounded(x-half-px(12),y-hh*.42,px(10),hh*.84,px(3),metal,'#172a33');rounded(x+half+px(2),y-hh*.42,px(10),hh*.84,px(3),metal,'#172a33');ctx2.restore();
-  const mountY=y+hh/2+px(10);rounded(x-px(7),mountY,px(14),px(32),px(2),metal,'#182a33');rounded(x-px(27),mountY+px(28),px(54),px(10),px(2),metal,'#172a33');
-  rounded(x-px(19),mountY+px(31),px(38),px(4),px(1),'#d0dce0','#607781');
-  for(const side of [-1,1]){ctx2.fillStyle='#d5e0e4';ctx2.beginPath();ctx2.arc(x+side*(half+px(7)),y-hh*.34,px(3),0,Math.PI*2);ctx2.fill();ctx2.strokeStyle='#253b46';ctx2.lineWidth=px(1);ctx2.stroke();}
- }; const prism=(x,y,size,inverted=false)=>{
-  const g=ctx2.createLinearGradient(x-size*.6,y-size*.6,x+size*.6,y+size*.6);g.addColorStop(0,'rgba(226,249,255,.9)');g.addColorStop(.22,'rgba(119,193,222,.48)');g.addColorStop(.48,'rgba(246,254,255,.74)');g.addColorStop(.72,'rgba(88,163,197,.42)');g.addColorStop(1,'rgba(218,247,255,.84)');
-  const path=()=>{ctx2.beginPath();if(!inverted){ctx2.moveTo(x-size*.62,y+size*.46);ctx2.lineTo(x+size*.62,y+size*.46);ctx2.lineTo(x,y-size*.66);}else{ctx2.moveTo(x-size*.62,y-size*.46);ctx2.lineTo(x+size*.62,y-size*.46);ctx2.lineTo(x,y+size*.66);}ctx2.closePath();};
-  ctx2.save();ctx2.shadowColor='rgba(0,0,0,.58)';ctx2.shadowBlur=px(18);ctx2.shadowOffsetY=px(7);path();ctx2.fillStyle=g;ctx2.fill();ctx2.restore();
-  path();ctx2.strokeStyle='rgba(194,237,250,.98)';ctx2.lineWidth=px(2.5);ctx2.stroke();
-  ctx2.save();ctx2.globalAlpha=.8;ctx2.strokeStyle='rgba(255,255,255,.88)';ctx2.lineWidth=px(3);ctx2.beginPath();ctx2.moveTo(x-size*.52,y+size*.4);ctx2.lineTo(x,y-size*.55);ctx2.stroke();ctx2.strokeStyle='rgba(255,255,255,.5)';ctx2.lineWidth=px(1.5);ctx2.beginPath();ctx2.moveTo(x+size*.08,y-size*.52);ctx2.lineTo(x+size*.55,y+size*.38);ctx2.stroke();ctx2.restore();
-  // Precision prism carrier.
-  const mg=ctx2.createLinearGradient(x-size*.7,0,x+size*.7,0);mg.addColorStop(0,'#1c303a');mg.addColorStop(.4,'#c7d4d9');mg.addColorStop(.6,'#526b77');mg.addColorStop(1,'#1c303a');rounded(x-size*.42,y+size*.46, size*.84,px(12),px(3),mg,'#9bb0b9');
- }; const colors=['#d94c43','#e88b36','#e6c94b','#55a66c','#398fbd','#5269b7','#8559a7'];
- // Each experiment uses a photographic-style optical-bench scene with the same physical parameters and calculations.
- if(active==='reflection'){
-  background('ЗАКОН ОТРАЖЕНИЯ СВЕТА');const mirrorY=cy+px(35),a=values.ar*Math.PI/180,L=Math.min(w*.34,px(230));
-  rail(h*.78);const mg=ctx2.createLinearGradient(0,mirrorY-px(8),0,mirrorY+px(8));mg.addColorStop(0,'#f7fbfd');mg.addColorStop(.35,'#9fb5c0');mg.addColorStop(.55,'#536c79');mg.addColorStop(1,'#dce6e9');
-  rounded(cx-L*.78,mirrorY-px(8),L*1.56,px(16),px(4),mg,'#526a76');ctx2.fillStyle='rgba(45,69,82,.18)';ctx2.fillRect(cx-L*.78,mirrorY+px(9),L*1.56,px(5));
-  // normal and equal incident/reflected angles measured from it
-  ray(cx,mirrorY-L*.82,cx,mirrorY+L*.52,'#8296a0',1.5,[5,5]);
-  const sx=cx-L*Math.sin(a),sy=mirrorY-L*Math.cos(a),ex=cx+L*Math.sin(a),ey=mirrorY-L*Math.cos(a);
-  arrow(sx,sy,cx,mirrorY,'#e2a33d',3.8);arrow(cx,mirrorY,ex,ey,'#39a1bd',3.8);
-  ctx2.strokeStyle='#d5a04b';ctx2.lineWidth=px(1.6);ctx2.beginPath();ctx2.arc(cx,mirrorY,px(38),-Math.PI/2-a,-Math.PI/2);ctx2.stroke();
-  ctx2.strokeStyle='#48a4bd';ctx2.beginPath();ctx2.arc(cx,mirrorY,px(38),-Math.PI/2,-Math.PI/2+a);ctx2.stroke();
-  rounded(px(22),h*.12,px(170),px(72),px(9),'rgba(255,255,255,.88)','rgba(93,123,137,.25)');
-  label('ПАДАЮЩИЙ ЛУЧ',px(34),h*.12+px(20),'#b47a2c',10,true);label('ОТРАЖЁННЫЙ ЛУЧ',px(34),h*.12+px(43),'#2688a4',10,true);label('α = β = '+values.ar+'°',px(34),h*.12+px(62),'#304b5a',12,true);
-  label('НОРМАЛЬ',cx+px(10),mirrorY-L*.66,'#647c88',10,true);label('ПЛОСКОЕ ЗЕРКАЛО',cx+L*.48,mirrorY+px(27),'#3c5664',10,true);return;
- }
- if(active==='mirrors'){
-  background('ПЛОСКОЕ ЗЕРКАЛО · ПОСТРОЕНИЕ ИЗОБРАЖЕНИЯ');const d=values.dm,scaleX=Math.min(w*.36,px(245))/80,mirrorX=cx,ox=mirrorX-d*scaleX,oy=cy-values.my*scaleX*.85,ix=mirrorX+d*scaleX,iy=oy,objH=px(100);
-  rail(h*.78);
-  const mg=ctx2.createLinearGradient(mirrorX-px(12),0,mirrorX+px(12),0);mg.addColorStop(0,'#415d6b');mg.addColorStop(.25,'#d8edf4');mg.addColorStop(.5,'#6e9caf');mg.addColorStop(.75,'#e9f5f8');mg.addColorStop(1,'#385563');
-  rounded(mirrorX-px(8),cy-px(155),px(16),px(310),px(5),mg,'#476574');
-  for(let yy=cy-px(145);yy<cy+px(150);yy+=px(14)){ray(mirrorX+px(10),yy,mirrorX+px(20),yy+px(10),'rgba(67,99,114,.55)',1);}
-  arrowObject(ox,oy,objH*.0+oy-objH,'#b66a4f');
-  // virtual image is same size, upright, and equally far behind the mirror
-  ray(ix,iy-objH,ix,iy,'#d46f5d',3,[6,5]);ctx2.fillStyle='rgba(212,111,93,.22)';ctx2.beginPath();ctx2.arc(ix,iy-objH,px(7),0,Math.PI*2);ctx2.fill();
-  ctx2.strokeStyle='#d46f5d';ctx2.lineWidth=px(2);ctx2.beginPath();ctx2.moveTo(ix,iy-objH);ctx2.lineTo(ix-px(8),iy-objH+px(13));ctx2.lineTo(ix+px(8),iy-objH+px(13));ctx2.closePath();ctx2.stroke();
-  ray(ox,oy-objH*.55,mirrorX,oy-objH*.55,'#dca342',2,[5,4]);ray(mirrorX,oy-objH*.55,ix,iy-objH*.55,'#dca342',2,[5,4]);
-  const by=cy+px(155);ray(ox,by,mirrorX,by,'#b16c4e',1.5,[4,4]);ray(mirrorX,by,ix,by,'#b16c4e',1.5,[4,4]);
-  label('ПРЕДМЕТ',ox-px(29),oy-objH-px(12),'#9d573f',10,true);label('МНИМОЕ ИЗОБРАЖЕНИЕ',ix-px(58),iy-objH-px(15),'#b65f50',9,true);label('ЗЕРКАЛО',mirrorX+px(15),cy+px(170),'#355568',10,true);
-  rounded(px(22),px(82),px(174),px(66),px(9),'rgba(255,255,255,.88)','rgba(93,123,137,.25)');label('dпред = dизобр',px(35),px(106),'#344e5c',13,true);label('d = '+d+' см · y = '+values.my+' см',px(35),px(129),'#a65d4e',11,true);return;
- }
- if(active==='lens'||active==='diverging'){
-  const collecting=active==='lens',focal=collecting?values.fl:-values.fd,d=collecting?values.do:values.dd,den=1/focal-1/d,di=Math.abs(den)<1e-9?Infinity:1/den,mag=Number.isFinite(di)?-di/d:Infinity;
-  background(collecting?'СОБИРАЮЩАЯ ЛИНЗА':'РАССЕИВАЮЩАЯ ЛИНЗА');const axisY=cy+px(22),worldScale=Math.min(w*.35,px(245))/90,objX=cx-d*worldScale,imgX=cx+(Number.isFinite(di)?di*worldScale:worldScale*2),objH=px(90),F=Math.abs(focal)*worldScale;
-  rail(h*.78);ray(w*.07,axisY,w*.93,axisY,'#627b87',1.5);
-  // principal focal marks
-  for(const sign of [-1,1]){const x=cx+sign*F;ray(x,axisY-px(10),x,axisY+px(10),'#c18a37',2);ctx2.fillStyle='#c18a37';ctx2.beginPath();ctx2.arc(x,axisY,px(4),0,Math.PI*2);ctx2.fill();label('F',x-px(4),axisY+px(25),'#a9762d',12,true);}
-  lensShape(cx,axisY,collecting?'convex':'concave');
-  // principal rays from the top of the object
-  const topX=objX,topY=axisY-objH;
-  if(collecting){
-   ray(topX,topY,cx,topY,'#d99a37',2.4);ray(cx,topY,imgX,axisY-mag*objH,'#d99a37',2.4);
-   ray(topX,topY,cx,axisY,'#3b9ab7',2.4);ray(cx,axisY,imgX,axisY-mag*objH,'#3b9ab7',2.4);
-   if(Number.isFinite(di)&&di<0){ray(cx,topY,cx+F,axisY,'#d99a37',2,[5,4]);}
-  }else{
-   ray(topX,topY,cx,topY,'#d99a37',2.4);ray(cx,topY,w*.91,topY+Math.abs(w*.91-cx)*Math.tan(Math.atan2(objH,Math.max(F,1))),'#d99a37',2.4);
-   ray(cx,topY,cx+F,axisY,'#d99a37',1.8,[5,4]);ray(topX,topY,cx,axisY,'#3b9ab7',2.4);ray(cx,axisY,w*.9,axisY+(w*.9-cx)*((topY-axisY)/(topX-cx)),'#3b9ab7',2.4);
+let optics3D={renderer:null,scene:null,camera:null,group:null,signature:''};
+function opticsMat(color,metalness=.25,roughness=.35,transparent=false,opacity=1){return new THREE.MeshStandardMaterial({color,metalness,roughness,transparent,opacity,side:THREE.DoubleSide});}
+function opticsBox(g,x,y,z,sx,sy,sz,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
+function opticsCylinder(g,x,y,z,r1,r2,len,mat,axis='y'){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,48),mat);m.position.set(x,y,z);if(axis==='x')m.rotation.z=Math.PI/2;if(axis==='z')m.rotation.x=Math.PI/2;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;}
+function opticsLine(g,points,color=0xffbd55,dashed=false){const geo=new THREE.BufferGeometry().setFromPoints(points);const mat=dashed?new THREE.LineDashedMaterial({color,dashSize:.12,gapSize:.09}):new THREE.LineBasicMaterial({color});const line=new THREE.Line(geo,mat);if(dashed)line.computeLineDistances();g.add(line);return line;}
+function opticsRod(g,a,b,r,mat){const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),20),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;g.add(m);return m;}
+function opticsArrow(g,x,y,z,height,mat){opticsCylinder(g,x,y-height/2,z,.035,.035,height,mat,'y');const tip=new THREE.Mesh(new THREE.ConeGeometry(.12,.25,24),mat);tip.position.set(x,y-height-.12,z);g.add(tip);}
+function opticsMount(g,x,mat){opticsBox(g,x,.66,0,.52,.12,.72,mat);opticsBox(g,x,.98,0,.13,.58,.13,mat);opticsBox(g,x,1.28,0,.42,.12,.34,mat);opticsCylinder(g,x,1.39,0,.11,.11,.12,mat,'y');}
+function opticsLens(g,x,kind,glass,metal){const pts=kind==='convex'?[new THREE.Vector2(0,-.18),new THREE.Vector2(.30,-.14),new THREE.Vector2(.48,0),new THREE.Vector2(.30,.14),new THREE.Vector2(0,.18)]:[new THREE.Vector2(0,-.07),new THREE.Vector2(.40,-.15),new THREE.Vector2(.48,0),new THREE.Vector2(.40,.15),new THREE.Vector2(0,.07)];const geo=new THREE.LatheGeometry(pts,80);geo.rotateZ(Math.PI/2);const lens=new THREE.Mesh(geo,glass);lens.position.set(x,2.2,0);lens.castShadow=true;g.add(lens);for(const z of [-.27,.27]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.49,.035,12,72),metal);ring.position.set(x,2.2,z);ring.rotation.y=Math.PI/2;g.add(ring);}opticsMount(g,x,metal);return lens;}
+function opticsRail(g,metal,dark){opticsBox(g,0,.42,0,8.5,.20,1.12,dark);opticsBox(g,0,.55,0,8.35,.08,.92,metal);for(let i=0;i<=40;i++){const x=-4+i*.2;opticsBox(g,x,.602,.48,.012,i%5===0?.10:.045,.018,dark);}for(let x=-3.8;x<=3.81;x+=.4)opticsBox(g,x,.602,-.48,.018,.045,.018,dark);for(const x of [-3.1,0,3.1]){opticsBox(g,x,.16,-.32,.22,.52,.22,dark);opticsBox(g,x,.16,.32,.22,.52,.22,dark);}}
+function opticsRay(g,a,b,color=0xffbd55,r=.018){opticsLine(g,[a,b],color);const d=new THREE.Vector3().subVectors(b,a).normalize(),cone=new THREE.Mesh(new THREE.ConeGeometry(r*3,r*7,16),new THREE.MeshBasicMaterial({color}));cone.position.copy(b);cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);g.add(cone);}
+function setupOptics3D(){
+ if(!window.THREE)return false;const sim=document.querySelector('.sim');if(!sim)return false;
+ let layer=document.getElementById('optics3DCanvas');if(!layer){layer=document.createElement('canvas');layer.id='optics3DCanvas';layer.setAttribute('aria-hidden','true');sim.insertBefore(layer,canvas);}
+ sim.style.position='relative';layer.style.position='absolute';layer.style.left='0';layer.style.top=(sim.querySelector('.sim-head')?.offsetHeight||44)+'px';layer.style.width='100%';layer.style.height=canvas.clientHeight+'px';layer.style.zIndex='0';layer.style.pointerEvents='none';canvas.style.position='relative';canvas.style.zIndex='1';canvas.style.background='transparent';
+ if(!optics3D.renderer){try{optics3D.renderer=new THREE.WebGLRenderer({canvas:layer,antialias:true,alpha:true});optics3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));optics3D.renderer.shadowMap.enabled=true;optics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;optics3D.renderer.outputEncoding=THREE.sRGBEncoding;optics3D.renderer.toneMapping=THREE.ACESFilmicToneMapping;optics3D.renderer.toneMappingExposure=1.08;}catch(e){return false;}}
+ const signature=active+'|'+JSON.stringify(values);
+ if(optics3D.signature!==signature){
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#e9edf0');scene.fog=new THREE.Fog('#e9edf0',13,25);
+  const camera=new THREE.PerspectiveCamera(36,1,.1,60);camera.position.set(0,4.9,10.8);camera.lookAt(0,1.65,0);
+  scene.add(new THREE.HemisphereLight(0xeaf4ff,0x69737b,2.0));const key=new THREE.DirectionalLight(0xfff3dc,3.1);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1536,1536);scene.add(key);const fill=new THREE.DirectionalLight(0xc5e4ff,1.4);fill.position.set(5,4,-5);scene.add(fill);
+  const group=new THREE.Group();scene.add(group);
+  const steel=opticsMat('#8d9ba3',.86,.24),dark=opticsMat('#27343b',.78,.31),brass=opticsMat('#b58a4d',.78,.24),glass=new THREE.MeshPhysicalMaterial({color:'#b8e9f5',metalness:.02,roughness:.08,transmission:.82,transparent:true,opacity:.48,thickness:.45,ior:1.5,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide}),mirrorMat=opticsMat('#d9edf3',1,.045),screenMat=opticsMat('#f5f2e8',.02,.8),red=opticsMat('#c94f43',.45,.28),black=opticsMat('#20282d',.65,.3);
+  opticsRail(group,steel,dark);const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),opticsMat('#d9dfe1',.05,.85));ground.rotation.x=-Math.PI/2;ground.position.y=-.01;ground.receiveShadow=true;scene.add(ground);
+  if(active==='reflection'){
+   opticsMount(group,0,steel);opticsBox(group,0,2.18,0,.075,2.1,.88,mirrorMat);opticsBox(group,-.06,2.18,.46,.18,2.18,.08,dark);
+   const a=values.ar*Math.PI/180,hit=new THREE.Vector3(0,2.15,0),len=3,incident=new THREE.Vector3(-len*Math.cos(a),len*Math.sin(a),0),reflected=new THREE.Vector3(-len*Math.cos(a),-len*Math.sin(a),0);
+   opticsRay(group,hit.clone().add(incident),hit,0xffb33e,.022);opticsRay(group,hit,hit.clone().add(reflected),0x27a1c1,.022);opticsLine(group,[new THREE.Vector3(0,.9,0),new THREE.Vector3(0,3.5,0)],0x667984,true);
+   opticsBox(group,-3.15,2.15,0,.38,.28,.36,black);opticsCylinder(group,-3,2.15,0,.16,.16,.55,brass,'x');
+  }else if(active==='mirrors'){
+   opticsMount(group,0,steel);opticsBox(group,0,2.15,0,.07,2.55,.88,mirrorMat);opticsBox(group,-.05,2.15,.46,.16,2.62,.08,dark);
+   const d=values.dm/80*2.7,y=2.15-values.my/35*.8;opticsArrow(group,-d,y,0,.92,red);opticsArrow(group,d,y,0,.92,brass);
+   opticsRay(group,new THREE.Vector3(-d,y+.85,0),new THREE.Vector3(0,y+.85,0),0xe2a13c,.016);opticsRay(group,new THREE.Vector3(0,y+.85,0),new THREE.Vector3(d,y+.85,0),0xe2a13c,.016);
+   opticsLine(group,[new THREE.Vector3(-d,y,0),new THREE.Vector3(d,y,0)],0x6d7d84,true);opticsBox(group,-d,1.02,0,.22,.14,.5,dark);opticsBox(group,d,1.02,0,.22,.14,.5,dark);
+  }else if(active==='lens'||active==='diverging'){
+   const collecting=active==='lens',f=collecting?values.fl:-values.fd,d=collecting?values.do:values.dd,di=1/(1/f-1/d),objX=-Math.max(1,Math.min(3,d/80*3)),imgX=Number.isFinite(di)?Math.max(-3.6,Math.min(3.6,di/80*3)):3.7;
+   opticsLens(group,0,collecting?'convex':'concave',glass,steel);opticsBox(group,3.55,2.15,0,.06,2.1,1.05,screenMat);
+   for(const sign of [-1,1])opticsCylinder(group,sign*Math.abs(f)/80*3.2,1.92,0,.055,.055,.12,brass,'y');
+   opticsArrow(group,objX,2.15,0,.92,red);if(Number.isFinite(di))opticsArrow(group,imgX,2.15,0,Math.max(.18,Math.min(1.2,.92*Math.abs(di/d))),di>0?brass:red);
+   const top=new THREE.Vector3(objX,3.07,0),center=new THREE.Vector3(0,2.15,0),imagePoint=new THREE.Vector3(imgX,2.15-.92*di/d,0);
+   if(collecting){opticsRay(group,top,new THREE.Vector3(0,3.07,0),0xe4a43e,.015);opticsRay(group,new THREE.Vector3(0,3.07,0),imagePoint,0xe4a43e,.015);opticsRay(group,top,center,0x239dbd,.015);opticsRay(group,center,imagePoint,0x239dbd,.015);}
+   else{opticsRay(group,top,new THREE.Vector3(3.45,3.07+.92*3.45/Math.max(.5,Math.abs(f)/15),0),0xe4a43e,.015);opticsRay(group,top,center,0x239dbd,.015);opticsLine(group,[center,new THREE.Vector3(-Math.abs(f)/80*3.2,2.15,0)],0xe4a43e,true);}
+  }else if(active==='prism'){
+   const shape=new THREE.Shape();shape.moveTo(-.9,-.65);shape.lineTo(.9,-.65);shape.lineTo(0,.82);shape.closePath();const prismGeo=new THREE.ExtrudeGeometry(shape,{depth:.75,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.045});
+   const prismMesh=new THREE.Mesh(prismGeo,glass);prismMesh.position.set(-.35,2.1,-.38);prismMesh.castShadow=true;group.add(prismMesh);opticsMount(group,-.35,steel);opticsBox(group,3.1,2.15,0,.08,2,1,screenMat);opticsRay(group,new THREE.Vector3(-3.5,2.1,0),new THREE.Vector3(-.75,2.1,0),0xffffff,.035);
+   [0xe34b42,0xf08b32,0xe9cb42,0x58a96b,0x3999c4,0x5367b7,0x8658a6].forEach((c,i)=>{const off=(i-3)*(.12+(values.dp-20)*.004);opticsRay(group,new THREE.Vector3(.18,2.1,0),new THREE.Vector3(1.15,2.1+off,0),c,.014);opticsRay(group,new THREE.Vector3(1.15,2.1+off,0),new THREE.Vector3(3.05,2.1+off*1.65,0),c,.014);});
+  }else if(active==='optics'){
+   const alpha=values.alpha*Math.PI/180,n1=values.n1,n2=1.5,beta=Math.asin(Math.max(-1,Math.min(1,n1*Math.sin(alpha)/n2)));
+   opticsBox(group,0,1.67,0,8.2,.035,1.05,opticsMat('#6daec4',.02,.16,true,.34));opticsBox(group,0,1.64,0,8.2,.045,1.05,glass);opticsLine(group,[new THREE.Vector3(-4,1.68,0),new THREE.Vector3(4,1.68,0)],0x4c7e91);opticsLine(group,[new THREE.Vector3(0,.75,0),new THREE.Vector3(0,3.75,0)],0x667984,true);
+   const hit=new THREE.Vector3(0,1.68,0),len=3;opticsRay(group,new THREE.Vector3(-len*Math.sin(alpha),1.68+len*Math.cos(alpha),0),hit,0xe6a13d,.022);opticsRay(group,hit,new THREE.Vector3(len*Math.sin(beta),1.68-len*Math.cos(beta),0),0x299fbe,.022);
+   opticsBox(group,-3.25,2.15,0,.36,.25,.34,black);opticsCylinder(group,-3.05,2.15,0,.14,.14,.55,brass,'x');
   }
-  arrowObject(objX,axisY,topY,'#a85e48');
-  if(Number.isFinite(di)){
-   const imageH=Math.max(px(9),Math.min(px(125),objH*Math.abs(mag))),imageTop=mag<0?axisY+imageH:axisY-imageH;
-   ray(imgX,axisY,imgX,imageTop,collecting&&di>0?'#2d8ca6':'#c36a58',3,di<0||!collecting?[6,5]:[]);
-   ctx2.strokeStyle=collecting&&di>0?'#2d8ca6':'#c36a58';ctx2.lineWidth=px(2.5);ctx2.beginPath();ctx2.moveTo(imgX,imageTop);ctx2.lineTo(imgX-px(8),imageTop+(imageTop<axisY?px(12):-px(12)));ctx2.lineTo(imgX+px(8),imageTop+(imageTop<axisY?px(12):-px(12)));ctx2.closePath();ctx2.stroke();
-  }
-  rounded(px(20),px(82),px(190),px(82),px(9),'rgba(255,255,255,.9)','rgba(93,123,137,.25)');
-  label('f = '+focal+' см   d = '+d+' см',px(34),px(106),'#344e5c',12,true);
-  label(Number.isFinite(di)?'F′ = '+di.toFixed(1)+' см · Γ = '+Math.abs(mag).toFixed(2):'Предмет в фокусе',px(34),px(130),'#a65d4e',11,true);
-  label(collecting?(di>0?'Действительное, перевёрнутое':'Мнимое, прямое'):'Мнимое, прямое, уменьшенное',px(34),px(151),'#3c778b',10,true);
-  label('ПРЕДМЕТ',objX-px(27),axisY+px(27),'#9d573f',9,true);if(Number.isFinite(di))label('ИЗОБРАЖЕНИЕ',imgX-px(36),axisY+px(45),'#a65d4e',9,true);return;
+  optics3D.scene=scene;optics3D.camera=camera;optics3D.group=group;optics3D.signature=signature;
  }
- if(active==='prism'){
-  background('ДИСПЕРСИЯ БЕЛОГО СВЕТА');const angle=values.dp,spread=px(8+(angle-20)*.42),py=cy+px(12),rad=Math.min(w*.105,px(88)),p1=w*.36,p2=w*.70;
-  rail(h*.78);
-  prism(p1,py,rad*1.65,false);prism(p2,py,rad*1.65,true);
-  ray(w*.07,py,w*.36-rad*.56,py,'#f2c64f',5);
-  const entry=p1+rad*.18,exit=p2-rad*.18;
-  for(let i=0;i<7;i++){
-   const off=(i-3)*spread,midY=py+off*.45,outY=py+off;
-   ray(entry,py,exit,midY,colors[i],2.1);
-   ray(exit,midY,p2+rad*.48,outY,colors[i],2.3);
-   ray(p2+rad*.48,outY,w*.9,py,colors[i],2.1);
-  }
-  ray(p2+rad*.48,py,w*.93,py,'#f2c64f',4);
-  rounded(px(22),px(82),px(178),px(64),px(9),'rgba(255,255,255,.9)','rgba(93,123,137,.25)');
-  label('УГОЛ ПРИЗМЫ',px(35),px(106),'#526978',10,true);label(angle+'°',px(35),px(132),'#344e5c',17,true);
-  label('БЕЛЫЙ СВЕТ',w*.08,py-px(18),'#9b772a',10,true);label('СПЕКТР',w*.49,py+spread*3.9,'#49616e',10,true);label('СОБРАННЫЙ ЛУЧ',w*.78,py-px(18),'#9b772a',9,true);
-  label('Короткие волны отклоняются сильнее длинных',px(24),h*.92,'#415a68',11,true);return;
- }
- // Refraction: adjustable incident medium n1, fixed optical glass n2=1.50.
- background('ПРЕЛОМЛЕНИЕ СВЕТА · ЗАКОН СНЕЛЛИУСА');
- const alphaDeg=values.alpha,n1=values.n1,n2=1.5,alpha=alphaDeg*Math.PI/180,sinBeta=n1*Math.sin(alpha)/n2;
- const beta=Math.asin(Math.max(-1,Math.min(1,sinBeta))),interfaceY=cy+px(8),L=Math.min(w*.31,px(220));
- const upper=ctx2.createLinearGradient(0,0,0,interfaceY);upper.addColorStop(0,'#f8fbfc');upper.addColorStop(1,'#e7eef1');ctx2.fillStyle=upper;ctx2.fillRect(0,0,w,interfaceY);
- const lower=ctx2.createLinearGradient(0,interfaceY,0,h);lower.addColorStop(0,'rgba(116,194,218,.42)');lower.addColorStop(.45,'rgba(70,145,178,.34)');lower.addColorStop(1,'rgba(31,91,125,.52)');ctx2.fillStyle=lower;ctx2.fillRect(0,interfaceY,w,h-interfaceY);
- ctx2.save();ctx2.globalAlpha=.16;for(let yy=interfaceY+px(18);yy<h;yy+=px(24)){ctx2.strokeStyle='#d8f5ff';ctx2.lineWidth=px(1);ctx2.beginPath();ctx2.moveTo(0,yy);ctx2.lineTo(w,yy);ctx2.stroke();}ctx2.restore();
- // Boundary glass cell with polished edge and refraction contact point
- ray(0,interfaceY,w,interfaceY,'#4e7889',3);ray(0,interfaceY-px(3),w,interfaceY-px(3),'rgba(255,255,255,.9)',1.2);
- ray(cx,px(82),cx,h*.86,'#718b96',1.5,[6,5]);
- const sx=cx-L*Math.sin(alpha),sy=interfaceY-L*Math.cos(alpha),ex=cx+L*Math.sin(beta),ey=interfaceY+L*Math.cos(beta);
- arrow(sx,sy,cx,interfaceY,'#e0a13c',4);arrow(cx,interfaceY,ex,ey,'#39a6c2',4);
- ctx2.save();ctx2.fillStyle='#f9fcfd';ctx2.beginPath();ctx2.arc(cx,interfaceY,px(5),0,Math.PI*2);ctx2.fill();ctx2.strokeStyle='#426b7c';ctx2.lineWidth=px(1.5);ctx2.stroke();ctx2.restore();
- // Angle arcs are measured from the normal, not from the boundary.
- ctx2.strokeStyle='#d99c3b';ctx2.lineWidth=px(2);ctx2.beginPath();ctx2.arc(cx,interfaceY,px(43),-Math.PI/2-alpha,-Math.PI/2);ctx2.stroke();
- ctx2.strokeStyle='#39a6c2';ctx2.beginPath();ctx2.arc(cx,interfaceY,px(43),Math.PI/2-beta,Math.PI/2);ctx2.stroke();
- rounded(px(20),px(82),px(190),px(104),px(10),'rgba(255,255,255,.94)','rgba(76,112,128,.3)');
- label('СРЕДА 1 · n₁ = '+n1.toFixed(2),px(34),px(107),'#9b702f',11,true);
- label('СТЕКЛО · n₂ = 1,50',px(34),px(132),'#287e9b',11,true);
- label('α = '+alphaDeg.toFixed(1)+'°',px(34),px(157),'#9b702f',12,true);
- label('β = '+(beta*180/Math.PI).toFixed(1)+'°',px(34),px(178),'#287e9b',12,true);
- label('НОРМАЛЬ',cx+px(10),px(102),'#617d89',10,true);
- label('ПАДАЮЩИЙ ЛУЧ',sx-px(20),sy-px(16),'#a7752e',10,true);
- label('ПРЕЛОМЛЁННЫЙ ЛУЧ',ex-px(24),ey+px(24),'#287e9b',10,true);
- label('ВОЗДУХ / ОПТИЧЕСКАЯ СРЕДА',px(26),interfaceY-px(12),'#647d88',9,true);
- label('ПРОЗРАЧНОЕ СТЕКЛО',px(26),h*.91,'#e5f7fc',10,true);
-
+ const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return true;layer.style.visibility='visible';optics3D.renderer.setSize(r.width,r.height,false);optics3D.camera.aspect=r.width/r.height;optics3D.camera.updateProjectionMatrix();optics3D.renderer.render(optics3D.scene,optics3D.camera);return true;
 }
+function drawOptics(w,h){ctx.clearRect(0,0,w,h);if(!setupOptics3D()){ctx.fillStyle='#e9edf0';ctx.fillRect(0,0,w,h);text('Для объёмной оптической установки нужен WebGL',24,36,13,'#33434b',true);}}
 function calcCollision(){const m1=values.m1,m2=values.m2,u1=values.v1,u2=values.v2;if(active==='collision'&&collisionMode==='inelastic'){const v=(m1*u1+m2*u2)/(m1+m2);return [v,v];}return [((m1-m2)*u1+2*m2*u2)/(m1+m2),((m2-m1)*u2+2*m1*u1)/(m1+m2)];}
 function drawConservation(w,h){
  if(active==='collision'){
