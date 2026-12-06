@@ -1356,14 +1356,14 @@ function setupDynamics3D(){
   };
   const addSpring=(cx,width)=>{
    dynBox(group,cx-width/2,1.82,0,.13,3.35,.2,darkSteel);
-   dynBox(group,cx,3.45,0,width,.15,.48,steel);
+   const topBeam=dynBox(group,cx,3.45,0,width,.15,.48,steel);
    dynBox(group,cx,.43,0,width+.18,.16,.82,darkSteel);
    dynBox(group,cx,.535,.43,width-.12,.035,.035,white);
    const mass=new THREE.Group();mass.position.set(cx,1.2,.43);group.add(mass);
    dynBox(mass,0,0,0,.76,.58,.72,brass);
    dynBox(mass,0,.12,.38,.42,.12,.035,dynMat('#e4d4ad',.55,.25));
    dynBox(mass,0,-.31,0,.22,.07,.24,darkSteel);
-   return {mass,cx,eqY:1.2,coil:null,topBeam:group.children[group.children.length-1],topY:3.22};
+   return {mass,cx,eqY:1.2,coil:null,topBeam,topY:3.22};
   };
   if(m==='oscPend'){
    dynamics3D.oscPendulum=addPendulum(0,2.75);
