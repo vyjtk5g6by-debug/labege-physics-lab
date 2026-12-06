@@ -1734,7 +1734,7 @@ function drawStatics(w,h){
   const m=values.mL,l1=values.aL,l2=values.bL,P=m*g,F=P*l1/l2,pivot=w*.5,y=h*.57,arm=w*.14;
   const loadX=pivot-l1*arm,effortX=pivot+l2*arm,scale=Math.min(62,h*.15)/Math.max(P,F);
   drawArrow(loadX,y-15,P*scale,0,'#e08a32',0,1);
-  drawArrow(effortX,y+15,F*scale,0,'#ef795d',0,-1);
+  drawArrow(effortX,y+15,F*scale,0,'#ef795d',0,1);
   text('P = mg',loadX-27,y-22,12,'#b77a28',true);
   text('F',effortX+8,y+15-F*scale-8,13,'#ef795d',true);
   text('l₁ = '+l1.toFixed(2)+' м',loadX-24,y+31,11,'#465047',true);
