@@ -1363,7 +1363,7 @@ function setupDynamics3D(){
    dynBox(mass,0,0,0,.76,.58,.72,brass);
    dynBox(mass,0,.12,.38,.42,.12,.035,dynMat('#e4d4ad',.55,.25));
    dynBox(mass,0,-.31,0,.22,.07,.24,darkSteel);
-   return {mass,cx,eqY:1.2,coil:null,topBeam,topY:3.22};
+   return {mass,cx,eqY:1.2,coil:null,topBeam,topY:3.37};
   };
   if(m==='oscPend'){
    dynamics3D.oscPendulum=addPendulum(0,2.75);
