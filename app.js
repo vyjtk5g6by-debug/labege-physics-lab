@@ -1507,7 +1507,7 @@ function setupDynamics3D(){
   dynBox(group,0,.25,0,6.85,.06,1.72,steel);
   for(let x=-3.1;x<=3.1;x+=.25)dynBox(group,x,.30,-.72,.018,x%1===0?.12:.055,.018,x%1===0?brass:darkSteel);
   if(m==='energy'){
-   const ramp=new THREE.Group();ramp.position.set(-2.55,.42,0);group.add(ramp);dynamics3D.energyRamp=ramp;
+   const ramp=new THREE.Group();ramp.position.set(-2.55,2.48,0);ramp.rotation.z=-.42;group.add(ramp);dynamics3D.energyRamp=ramp;
    dynBox(ramp,2.45,.12,0,4.9,.22,1.28,steel);
    dynBox(ramp,2.45,.25,.68,4.9,.035,.035,brass);
    for(let x=.25;x<4.8;x+=.22)dynBox(ramp,x,.27,.70,.018,.045,.018,white);
@@ -1598,7 +1598,6 @@ function renderDynamics3D(){
   const g=10,L=12,h0=Math.min(v.h,L*.95),a=g*h0/L,tDown=Math.sqrt(2*L/a),t=elapsed%(tDown+1.15),dist=Math.min(L,.5*a*Math.min(t,tDown)**2),q=dist/L;
   const x=-2.5+4.9*q,y=2.85-2.25*q;
   d.energyBall.position.set(x,y,.05);d.energyBall.scale.setScalar(Math.max(.82,Math.min(1.3,Math.sqrt(v.m))));
-  d.energyRamp.rotation.z=0;
  }
  if(active==='energyPend'&&d.energyPendulumBob){
   const Lp=12,theta0=Math.acos(Math.max(-1,Math.min(1,1-v.h/Lp))),correction=1+theta0**2/16+11*theta0**4/3072+173*theta0**6/737280,T=2*Math.PI*Math.sqrt(Lp/10)*correction,angle=theta0*Math.cos(2*Math.PI*(elapsed%T)/T),len=2.35;
