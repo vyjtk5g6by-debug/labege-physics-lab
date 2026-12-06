@@ -1133,10 +1133,7 @@ function drawConservation(w,h){
   text(collided?(collisionMode==='elastic'?'Упругое столкновение · тела разлетаются':'Абсолютно неупругое · тела движутся вместе'):(values.v1>values.v2?'Тележки сближаются · наблюдай момент контакта':'Тележки не сближаются при выбранных скоростях'),w*.07,h*.95,11,'#899c45',true);
   return;
  }
- grid(w,h);
- const y=h*.65;
- ctx.strokeStyle='#92978e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.1,y+28);ctx.lineTo(w*.9,y+28);ctx.stroke();
- if(active==='impulse'){
+  if(active==='impulse'){
   renderDynamics3D();
   const m=values.mi,F=values.Fi,dt=values.ti,v0=values.v0i,a=F/m,J=F*dt,t=elapsed;
   const tAct=Math.min(t,dt),vf=v0+a*dt,vNow=t<=dt?v0+a*tAct:vf;
@@ -1150,6 +1147,10 @@ function drawConservation(w,h){
   text('J = F·Δt = '+J.toFixed(2)+' Н·с',w*.07,h*.95,12,'#899c45',true);
   return;
  }
+ grid(w,h);
+ const y=h*.65;
+ ctx.strokeStyle='#92978e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(w*.1,y+28);ctx.lineTo(w*.9,y+28);ctx.stroke();
+
  const [v1f,v2f]=calcCollision(),p0=values.m1*values.v1+values.m2*values.v2,k0=.5*values.m1*values.v1**2+.5*values.m2*values.v2**2,kf=.5*values.m1*v1f**2+.5*values.m2*v2f**2;
  const scale=8,margin=30,rad=22,start1=w*.27,start2=w*.73,approach=values.v1>values.v2,tc=approach?((start2-start1-2*rad)/(scale*(values.v1-values.v2))):Infinity,collided=active==='collision'&&approach&&elapsed>=tc;
  let x1,x2,vel1=values.v1,vel2=values.v2;
