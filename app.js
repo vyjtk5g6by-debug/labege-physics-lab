@@ -30,9 +30,9 @@ indFaraday:{area:'electricity',tag:'ЭЛЕКТРОДИНАМИКА · ЭЛЕКТ
 indLenz:{area:'electricity',tag:'ЭЛЕКТРОДИНАМИКА · ЭЛЕКТРОМАГНИТНАЯ ИНДУКЦИЯ',title:'Правило Ленца',desc:'Наблюдай за магнитом, катушкой и током. Индукционный ток создаёт поле, противодействующее изменению магнитного потока.',params:[{key:'Nind',label:'Число витков N',min:10,max:200,step:10,val:100,unit:''},{key:'zind',label:'Положение магнита x',min:-20,max:20,step:1,val:-10,unit:'см'},{key:'vind',label:'Скорость магнита v',min:-2,max:2,step:.1,val:1,unit:'м/с'},{key:'aind',label:'Радиус катушки a',min:3,max:8,step:.5,val:5,unit:'см'},{key:'Rind',label:'Сопротивление R',min:10,max:100,step:5,val:20,unit:'Ом'}],formula:'Bинд противодействует изменению Φ; ε = −N·dΦ₁/dt',explain:'Когда магнит приближается, катушка препятствует увеличению потока; когда удаляется — препятствует его уменьшению. Поэтому сила со стороны катушки тормозит магнит в обоих случаях.'},
 indTransformer:{area:'electricity',tag:'ЭЛЕКТРОДИНАМИКА · ЭЛЕКТРОМАГНИТНАЯ ИНДУКЦИЯ',title:'Трансформатор',desc:'Меняй напряжение на первичной обмотке и число витков обеих обмоток.',params:[{key:'Utr',label:'Напряжение U₁',min:1,max:120,step:1,val:24,unit:'В'},{key:'N1tr',label:'Витки N₁',min:10,max:500,step:10,val:100,unit:''},{key:'N2tr',label:'Витки N₂',min:10,max:500,step:10,val:200,unit:''}],formula:'U₂/U₁ = N₂/N₁',explain:'Идеальный трансформатор изменяет переменное напряжение в соответствии с отношением числа витков. Он работает благодаря переменному магнитному потоку.'},
 reflection:{area:'optics',tag:'ОПТИКА · ОТРАЖЕНИЕ',title:'Отражение света',desc:'Измени угол падения на зеркало.',params:[{key:'ar',label:'Угол падения α',min:5,max:80,step:1,val:35,unit:'°'}],formula:'α = β',explain:'Угол отражения равен углу падения. Углы измеряются от нормали.'},
-lens:{area:'optics',tag:'ОПТИКА · ЛИНЗЫ',title:'Собирающая линза',desc:'Меняй фокусное расстояние и расстояние до предмета.',params:[{key:'fl',label:'Фокусное расстояние f',min:5,max:40,step:1,val:15,unit:'см'},{key:'do',label:'Расстояние до предмета d',min:10,max:80,step:1,val:40,unit:'см'}],formula:'1/f = 1/d + 1/F',explain:'Положение изображения определяется формулой тонкой линзы; тип и размер изображения зависят от положения предмета.'},diverging:{area:'optics',tag:'ОПТИКА · ЛИНЗЫ',title:'Рассеивающая линза',desc:'У рассеивающей линзы фокусное расстояние отрицательное; изображение виртуальное, прямое и уменьшенное.',params:[{key:'fd',label:'|f| фокусное расстояние',min:5,max:40,step:1,val:15,unit:'см'},{key:'dd',label:'Расстояние до предмета d',min:10,max:80,step:1,val:40,unit:'см'}],formula:'1/f = 1/d + 1/F (f < 0)',explain:'Рассеивающая линза формирует виртуальное, прямое и уменьшенное изображение.'},
-prism:{area:'optics',tag:'ОПТИКА · ДИСПЕРСИЯ',title:'Дисперсия света',desc:'Наблюдай разложение белого света в спектр.',params:[{key:'dp',label:'Угол призмы',min:20,max:60,step:1,val:40,unit:'°'}],formula:'Отклонение зависит от длины волны',explain:'Разные длины волн преломляются по-разному, разделяя белый свет на цветовой спектр.'},
-mirrors:{area:'optics',tag:'ОПТИКА · ЗЕРКАЛА',title:'Плоское зеркало',desc:'Перемещай предмет по горизонтали и вертикали и меняй его расстояние до зеркала.',params:[{key:'dm',label:'Расстояние d',min:10,max:80,step:1,val:40,unit:'см'},{key:'my',label:'Смещение по вертикали y',min:-35,max:35,step:1,val:0,unit:'см'}],formula:'dизобр = dпред',explain:'Изображение плоского зеркала виртуальное, прямое, равное предмету и расположено на равном расстоянии за зеркалом.'},
+lens:{area:'optics',tag:'ОПТИКА · ЛИНЗЫ',title:'Собирающая линза',desc:'Красная стрелка — предмет. Лучи выходят из её вершины, проходят через линзу и строят изображение.',params:[{key:'fl',label:'Фокусное расстояние f',min:5,max:40,step:1,val:15,unit:'см'},{key:'do',label:'Расстояние до предмета d',min:10,max:80,step:1,val:40,unit:'см'}],formula:'1/f = 1/d + 1/F',explain:'Положение изображения определяется формулой тонкой линзы; тип и размер изображения зависят от положения предмета.'},diverging:{area:'optics',tag:'ОПТИКА · ЛИНЗЫ',title:'Рассеивающая линза',desc:'Красная стрелка — предмет. После линзы лучи расходятся, а их продолжения показывают мнимое изображение.',params:[{key:'fd',label:'|f| фокусное расстояние',min:5,max:40,step:1,val:15,unit:'см'},{key:'dd',label:'Расстояние до предмета d',min:10,max:80,step:1,val:40,unit:'см'}],formula:'1/f = 1/d + 1/F (f < 0)',explain:'Рассеивающая линза формирует виртуальное, прямое и уменьшенное изображение.'},
+prism:{area:'optics',tag:'ОПТИКА · ДИСПЕРСИЯ',title:'Дисперсия света',desc:'Первая призма разлагает белый свет на спектр, вторая перевёрнутая призма собирает цвета обратно в белый луч.',params:[{key:'dp',label:'Угол призмы',min:20,max:60,step:1,val:40,unit:'°'}],formula:'Отклонение зависит от длины волны',explain:'Разные длины волн преломляются по-разному, разделяя белый свет на цветовой спектр.'},
+mirrors:{area:'optics',tag:'ОПТИКА · ЗЕРКАЛА',title:'Плоское зеркало',desc:'Красная стрелка — предмет перед зеркалом, золотая — его мнимое изображение за зеркалом. Лучи показывают ход отражения.',params:[{key:'dm',label:'Расстояние d',min:10,max:80,step:1,val:40,unit:'см'},{key:'my',label:'Смещение по вертикали y',min:-35,max:35,step:1,val:0,unit:'см'}],formula:'dизобр = dпред',explain:'Изображение плоского зеркала виртуальное, прямое, равное предмету и расположено на равном расстоянии за зеркалом.'},
  optics:{area:'optics',tag:'ОПТИКА · ПРЕЛОМЛЕНИЕ',title:'Преломление света',desc:'Изменяй угол падения α и показатель преломления первой среды n₁. Угол преломления β рассчитывается автоматически; вторая среда — стекло n₂ = 1,50.',params:[{key:'alpha',label:'Угол падения α',min:5,max:80,step:1,val:35,unit:'°'},{key:'n1',label:'Показатель первой среды n₁',min:1,max:1.45,step:.01,val:1,unit:''}],formula:'n₁ sin α = n₂ sin β · n₂ = 1,50',explain:'Угол α отсчитывается от нормали. При переходе в оптически более плотную среду луч отклоняется к нормали.'}
 };
 const areas={mechanics:{name:'Механика',subtitle:'Выбери один из пяти подразделов механики'},electricity:{name:'Электродинамика',subtitle:'Выбери подраздел: постоянный ток, электростатика, магнитное поле или электромагнитная индукция'},optics:{name:'Оптика',subtitle:'Отражение, преломление, линзы и дисперсия',models:['reflection','optics','lens','diverging','prism','mirrors']}};
@@ -1180,7 +1180,7 @@ function setupOptics3D(){
  const signature=active+'|'+JSON.stringify(values);
  if(optics3D.signature!==signature){
   const scene=new THREE.Scene();scene.background=new THREE.Color('#e9edf0');scene.fog=new THREE.Fog('#e9edf0',15,27);
-  const camera=new THREE.PerspectiveCamera(39,1,.1,60);camera.position.set(0,3.35,14.2);camera.lookAt(0,1.05,0);
+  const camera=new THREE.PerspectiveCamera(33,1,.1,60);camera.position.set(0,3.15,11.7);camera.lookAt(0,1.12,0);
   scene.add(new THREE.HemisphereLight(0xeaf4ff,0x69737b,2.0));
   const key=new THREE.DirectionalLight(0xfff3dc,3.1);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1536,1536);scene.add(key);
   const fill=new THREE.DirectionalLight(0xc5e4ff,1.4);fill.position.set(5,4,-5);scene.add(fill);
@@ -1201,10 +1201,9 @@ function setupOptics3D(){
    const mirror=opticsBox(group,0,axisY,0,.075,2.25,.88,mirrorMat);
    mirror.rotation.z=alpha;
    const backing=opticsBox(group,-.06,axisY,.46,.18,2.3,.08,dark);backing.rotation.z=alpha;
-   const source=new THREE.Vector3(3.2,axisY,0),incoming=new THREE.Vector3(-1,0,0);
+   const source=new THREE.Vector3(3.35,axisY,0);
    const reflected=new THREE.Vector3(Math.cos(2*alpha),Math.sin(2*alpha),0);
-   opticsFlashlight(group,source,incoming,dark,brass,glass);
-   opticsRay(group,source,hit,0xffa51e,.038);
+   opticsRay(group,source,hit,0xfff0c2,.045);
    opticsRay(group,hit,hit.clone().addScaledVector(reflected,3.5),0xffc247,.038);
    const normalEnd=new THREE.Vector3(1.9*Math.cos(alpha),axisY+1.9*Math.sin(alpha),0);
    opticsLine(group,[hit,normalEnd],0x315e76,true);
@@ -1240,56 +1239,79 @@ function setupOptics3D(){
    opticsLine(group,arcB,0x168bb9);
   }else if(active==='lens'||active==='diverging'){
    const collecting=active==='lens',f=collecting?values.fl:-values.fd,d=collecting?values.do:values.dd;
-   const imageDistance=1/(1/f-1/d),scale=.035,objectX=-Math.max(.45,Math.min(2.85,d*scale));
-   const fScaled=f*scale,imgX=Number.isFinite(imageDistance)?Math.max(-3.65,Math.min(3.65,imageDistance*scale)):3.65;
-   const objectY=axisY+.58,aperture=new THREE.Vector3(objectX,objectY,0);
-   const aim=new THREE.Vector3(0,axisY,0).sub(aperture).normalize();
-   opticsFlashlight(group,aperture,aim,dark,brass,glass);
+   const denominator=1/f-1/d,atFocus=Math.abs(denominator)<.0001;
+   const imageDistance=atFocus?(collecting?100:-100):1/denominator;
+   const scale=.045,objectX=-Math.max(.45,Math.min(2.85,d*scale));
+   const fScaled=f*scale,imgX=Math.max(-3.65,Math.min(3.65,imageDistance*scale));
+   const objectHeight=.78,objectY=axisY+objectHeight,objectTip=new THREE.Vector3(objectX,objectY,0);
+   const magnification=Math.max(-1.55,Math.min(1.55,-imageDistance/d)),imageHeight=objectHeight*magnification;
+   const imageY=axisY+imageHeight;
    opticsLens(group,0,collecting?'convex':'concave',glass,steel);
-   addScreen(3.55);
-   // Three rays leave one illuminated point and refract at the lens.
-   const offsets=[-.36,0,.36],colors=[0x35a5c5,0xffb33e,0x35a5c5];
-   const imagePoints=[];
-   offsets.forEach((offset,i)=>{
-    const yAtLens=axisY+offset;
-    const incomingSlope=(yAtLens-objectY)/Math.abs(objectX);
-    const outgoingSlope=incomingSlope-offset/fScaled;
-    const start=aperture.clone(),atLens=new THREE.Vector3(0,yAtLens,0);
-    const end=new THREE.Vector3(3.35,axisY+offset+outgoingSlope*3.35,0);
-    opticsRay(group,start,atLens,colors[i],.016);
-    opticsRay(group,atLens,end,colors[i],.016);
-    imagePoints.push(new THREE.Vector3(imgX,axisY+offset+outgoingSlope*imgX,0));
-    if(imgX<0)opticsLine(group,[new THREE.Vector3(imgX,axisY+offset+outgoingSlope*imgX,0),atLens],colors[i],true);
-   });
-   const magnification=-imageDistance/d,arrowHeight=Math.max(.16,Math.min(1.05,.58*Math.abs(magnification)));
-   opticsArrow(group,objectX,objectY,0,.58,red);
-   opticsArrow(group,imgX,axisY,0,imageDistance>0?-arrowHeight:arrowHeight,imageDistance>0?brass:red);
-   opticsLine(group,[new THREE.Vector3(objectX,axisY,0),new THREE.Vector3(3.5,axisY,0)],0x89979b,true);
+   addScreen(3.72);
+   // The red arrow is the real object. Principal rays start at its tip.
+   opticsArrow(group,objectX,axisY,0,objectHeight,red);
+   opticsLine(group,[new THREE.Vector3(-3.9,axisY,0),new THREE.Vector3(3.55,axisY,0)],0x89979b,true);
+   const lensTop=new THREE.Vector3(0,objectY,0),lensCenter=new THREE.Vector3(0,axisY,0);
+   const imagePoint=new THREE.Vector3(imgX,imageY,0);
+   // Ray 1: parallel to the principal axis before the lens; after refraction it passes through the image point.
+   opticsRay(group,objectTip,lensTop,0xe2a13b,.022);
+   const slope1=(imageY-objectY)/(Math.abs(imgX)<.001?3.65:imgX);
+   opticsRay(group,lensTop,new THREE.Vector3(3.5,objectY+slope1*3.5,0),0xe2a13b,.022);
+   // Ray 2: through the optical centre, without changing direction.
+   opticsRay(group,objectTip,lensCenter,0x239dbd,.022);
+   const slope2=(axisY-objectY)/(-objectX);
+   opticsRay(group,lensCenter,new THREE.Vector3(3.5,axisY+slope2*3.5,0),0x239dbd,.022);
+   // Ray 3: through the near focus (or aimed at the far focus for a diverging lens).
+   const focusX=collecting?-Math.abs(fScaled):Math.abs(fScaled);
+   if(Math.abs(focusX-objectX)>.06){
+    const t=-objectX/(focusX-objectX);
+    const yAtLens=objectY+(axisY-objectY)*t;
+    const thirdHit=new THREE.Vector3(0,yAtLens,0);
+    opticsRay(group,objectTip,thirdHit,0x4c9a70,.022);
+    opticsRay(group,thirdHit,new THREE.Vector3(3.5,yAtLens,0),0x4c9a70,.022);
+    if(imageDistance<0)opticsLine(group,[imagePoint,thirdHit],0x4c9a70,true);
+   }
+   if(imageDistance<0){
+    opticsLine(group,[imagePoint,lensTop],0xe2a13b,true);
+    opticsLine(group,[imagePoint,lensCenter],0x239dbd,true);
+   }
+   opticsArrow(group,imgX,axisY,0,imageHeight,imageDistance>0?brass:red);
    opticsCylinder(group,Math.max(-3.2,Math.min(3.2,fScaled)),.72,0,.045,.045,.12,brass,'y');
   }else if(active==='prism'){
-   const shape=new THREE.Shape();shape.moveTo(-.9,-.65);shape.lineTo(.9,-.65);shape.lineTo(0,.82);shape.closePath();
-   const prismGeo=new THREE.ExtrudeGeometry(shape,{depth:.82,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.045,bevelThickness:.045});
-   const prismMesh=new THREE.Mesh(prismGeo,glass);prismMesh.position.set(-.25,axisY,-.41);prismMesh.castShadow=true;group.add(prismMesh);
-   opticsMount(group,-.25,steel,1.45);addScreen(3.45);
-   const aperture=new THREE.Vector3(-3.65,axisY,0),entry=new THREE.Vector3(-.72,axisY,0);
-   opticsFlashlight(group,aperture,new THREE.Vector3(1,0,0),dark,brass,glass);
-   opticsRay(group,aperture,entry,0xffffff,.027);
-   [0xe34b42,0xf08b32,0xe9cb42,0x58a96b,0x3999c4,0x5367b7,0x8658a6].forEach((c,i)=>{
-    const off=(i-3)*(.10+(values.dp-20)*.0035);
-    opticsRay(group,new THREE.Vector3(.18,axisY,0),new THREE.Vector3(1.05,axisY+off,0),c,.013);
-    opticsRay(group,new THREE.Vector3(1.05,axisY+off,0),new THREE.Vector3(3.35,axisY+off*1.65,0),c,.013);
+   const prismShape=(halfWidth,up)=>{const sh=new THREE.Shape();if(up){sh.moveTo(-halfWidth,-.72);sh.lineTo(halfWidth,-.72);sh.lineTo(0,.82);}else{sh.moveTo(-halfWidth,.72);sh.lineTo(halfWidth,.72);sh.lineTo(0,-.82);}sh.closePath();return sh;};
+   const halfWidth=.72*Math.tan(values.dp*Math.PI/360)/Math.tan(20*Math.PI/180);
+   const prismGeo1=new THREE.ExtrudeGeometry(prismShape(halfWidth,true),{depth:.82,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.035,bevelThickness:.035});
+   const prismGeo2=new THREE.ExtrudeGeometry(prismShape(halfWidth,false),{depth:.82,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.035,bevelThickness:.035});
+   const prism1=new THREE.Mesh(prismGeo1,glass),prism2=new THREE.Mesh(prismGeo2,glass);
+   prism1.position.set(-1.85,axisY,-.41);prism2.position.set(1.15,axisY,-.41);
+   prism1.castShadow=prism2.castShadow=true;group.add(prism1,prism2);
+   opticsMount(group,-1.85,steel,1.42);opticsMount(group,1.15,steel,1.42);
+   opticsRay(group,new THREE.Vector3(-4.05,axisY,0),new THREE.Vector3(-2.58,axisY,0),0xffffff,.045);
+   const spectrum=[0xe34b42,0xf08b32,0xe9cb42,0x58a96b,0x3999c4,0x5367b7,0x8658a6];
+   spectrum.forEach((c,i)=>{
+    const off=(i-3)*(.13+(values.dp-20)*.004);
+    const fanStart=new THREE.Vector3(-1.08,axisY,0),fanEnd=new THREE.Vector3(.48,axisY+off,0);
+    const combinePoint=new THREE.Vector3(2.05,axisY,0);
+    opticsRay(group,fanStart,fanEnd,c,.018);
+    opticsRay(group,fanEnd,combinePoint,c,.018);
    });
+   opticsRay(group,new THREE.Vector3(2.05,axisY,0),new THREE.Vector3(3.95,axisY,0),0xffffff,.045);
   }else if(active==='mirrors'){
    opticsMount(group,0,steel,1.05);
    opticsBox(group,0,axisY,0,.075,2.35,.88,mirrorMat);
    opticsBox(group,-.06,axisY,.46,.18,2.4,.08,dark);
-   const d=Math.max(.55,Math.min(2.8,values.dm/80*2.8)),y=axisY+values.my/35*.68;
-   opticsArrow(group,-d,y,0,.88,red);opticsArrow(group,d,y,0,.88,brass);
-   const aperture=new THREE.Vector3(-d-.45,y+.42,0),hit=new THREE.Vector3(0,y+.42,0);
-   opticsFlashlight(group,aperture,new THREE.Vector3(1,0,0),dark,brass,glass);
-   opticsRay(group,aperture,hit,0xffb33e,.02);
-   opticsRay(group,hit,new THREE.Vector3(-d-1.3,y+.42,0),0x299fbe,.02);
-   opticsLine(group,[new THREE.Vector3(-d,y,0),new THREE.Vector3(d,y,0)],0x6d7d84,true);
+   const d=Math.max(.75,Math.min(2.8,values.dm/80*2.8)),y=axisY+values.my/35*.68,h=.88;
+   const objectTip=new THREE.Vector3(-d,y+h,0),imageTip=new THREE.Vector3(d,y+h,0);
+   opticsArrow(group,-d,y,0,h,red);opticsArrow(group,d,y,0,h,brass);
+   opticsLine(group,[new THREE.Vector3(-3.8,axisY,0),new THREE.Vector3(3.8,axisY,0)],0x89979b,true);
+   // Two rays leave the object, reflect at the mirror and appear to originate at its virtual image.
+   [-.28,.28].forEach((off,i)=>{
+    const hit=new THREE.Vector3(0,y+h+off,0),color=i?0x299fbe:0xffb33e;
+    const reflectedEnd=new THREE.Vector3(-3.7,hit.y+(hit.y-objectTip.y)*(3.7/d),0);
+    opticsRay(group,objectTip,hit,color,.021);
+    opticsRay(group,hit,reflectedEnd,color,.021);
+    opticsLine(group,[hit,imageTip],color,true);
+   });
   }
   optics3D.scene=scene;optics3D.camera=camera;optics3D.group=group;optics3D.signature=signature;
  }
@@ -1302,17 +1324,31 @@ function drawOptics(w,h){
  ctx.clearRect(0,0,w,h);
  if(!setupOptics3D()){ctx.fillStyle='#e9edf0';ctx.fillRect(0,0,w,h);text('Для объёмной оптической установки нужен WebGL',24,36,13,'#33434b',true);return;}
  if(active==='reflection'){
-  text('N — нормаль, перпендикулярная зеркалу',w*.055,h*.13,12,'#315e76',true);
-  text('α — угол между падающим лучом и нормалью',w*.055,h*.18,12,'#a36b13',true);
-  text('Угол отсчитывается от нормали, не от зеркала',w*.055,h*.23,11,'#52636b',true);
-  text('α = β',w*.69,h*.32,14,'#a36b13',true);
+  text('ПАДАЮЩИЙ ЛУЧ',w*.06,h*.15,12,'#a36b13',true);
+  text('N — нормаль к поверхности зеркала',w*.06,h*.21,12,'#315e76',true);
+  text('α = β · углы отсчитываются от нормали',w*.06,h*.27,12,'#a36b13',true);
  }else if(active==='optics'){
   text('ВОЗДУХ',w*.06,h*.76,12,'#52636b',true);
   text('ВОДА · n₂ = 1,50',w*.68,h*.18,12,'#167da5',true);
   text('α',w*.29,h*.68,15,'#a36b13',true);
   text('β',w*.58,h*.38,15,'#167da5',true);
+ }else if(active==='lens'||active==='diverging'){
+  text('ПРЕДМЕТ',w*.08,h*.19,12,'#c94f43',true);
+  text('ЛИНЗА',w*.47,h*.13,12,'#315e76',true);
+  text(imageText(),w*.70,h*.19,12,'#a36b13',true);
+ }else if(active==='mirrors'){
+  text('ПРЕДМЕТ',w*.08,h*.18,12,'#c94f43',true);
+  text('ПЛОСКОЕ ЗЕРКАЛО',w*.43,h*.13,12,'#315e76',true);
+  text('МНИМОЕ ИЗОБРАЖЕНИЕ',w*.70,h*.18,11,'#a36b13',true);
+ }else if(active==='prism'){
+  text('БЕЛЫЙ СВЕТ',w*.04,h*.22,12,'#52636b',true);
+  text('1 · РАЗЛОЖЕНИЕ',w*.27,h*.13,12,'#315e76',true);
+  text('СПЕКТР',w*.48,h*.13,12,'#a36b13',true);
+  text('2 · СОЕДИНЕНИЕ ЦВЕТОВ',w*.69,h*.13,11,'#315e76',true);
+  text('СНОВА БЕЛЫЙ ЛУЧ',w*.82,h*.22,11,'#52636b',true);
  }
 }
+function imageText(){const d=active==='lens'?values.do:values.dd,f=active==='lens'?values.fl:-values.fd;return 1/f-1/d>0?'ДЕЙСТВИТЕЛЬНОЕ ИЗОБРАЖЕНИЕ':'МНИМОЕ ИЗОБРАЖЕНИЕ';}
 function calcCollision(){const m1=values.m1,m2=values.m2,u1=values.v1,u2=values.v2;if(active==='collision'&&collisionMode==='inelastic'){const v=(m1*u1+m2*u2)/(m1+m2);return [v,v];}return [((m1-m2)*u1+2*m2*u2)/(m1+m2),((m2-m1)*u2+2*m1*u1)/(m1+m2)];}
 function drawConservation(w,h){
  if(active==='collision'){
