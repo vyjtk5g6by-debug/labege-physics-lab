@@ -55,6 +55,7 @@ function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeig
  const opticsModels=['reflection','optics','lens','diverging','prism','mirrors'];const opticsLayer=document.getElementById('optics3DCanvas');if(opticsLayer)opticsLayer.style.visibility=opticsModels.includes(active)?'visible':'hidden';const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';canvas.style.background=(threeModels.includes(active)||opticsModels.includes(active))?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
 function drawParameterReadout(w,h){
  if(!active||!catalog[active]||!catalog[active].params.length)return;
+ if(['reflection','optics','lens','diverging','prism','mirrors'].includes(active))return;
  const items=catalog[active].params.map(p=>({label:p.label.replace(/\s+/g,' '),value:formatParamValue(values[p.key])+(p.unit?' '+p.unit:'')}));
  ctx.save();
  const pad=8,lineH=17,maxW=Math.min(Math.max(142,w*.38),230),x0=w-maxW-9;
@@ -76,6 +77,7 @@ function drawParameterReadout(w,h){
 }
 function drawComputedReadout(w,h){
  if(!active||!catalog[active])return;
+ if(['reflection','optics','lens','diverging','prism','mirrors'].includes(active))return;
  if(['uniform','motion','freefall','circular','projectile'].includes(active))return;
  const raw=$('#result')?.textContent?.trim();if(!raw)return;
  const parts=raw.split(' · ').filter(Boolean),maxW=Math.min(w*.49,310),pad=9,lineH=16;
@@ -1280,12 +1282,20 @@ function setupOptics3D(){
   }else if(active==='prism'){
    const prismShape=(halfWidth,up)=>{const sh=new THREE.Shape();if(up){sh.moveTo(-halfWidth,-.72);sh.lineTo(halfWidth,-.72);sh.lineTo(0,.82);}else{sh.moveTo(-halfWidth,.72);sh.lineTo(halfWidth,.72);sh.lineTo(0,-.82);}sh.closePath();return sh;};
    const halfWidth=.72*Math.tan(values.dp*Math.PI/360)/Math.tan(20*Math.PI/180);
-   const prismGeo1=new THREE.ExtrudeGeometry(prismShape(halfWidth,true),{depth:.82,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.035,bevelThickness:.035});
-   const prismGeo2=new THREE.ExtrudeGeometry(prismShape(halfWidth,false),{depth:.82,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.035,bevelThickness:.035});
-   const prism1=new THREE.Mesh(prismGeo1,glass),prism2=new THREE.Mesh(prismGeo2,glass);
-   prism1.position.set(-1.85,axisY,-.41);prism2.position.set(1.15,axisY,-.41);
-   prism1.castShadow=prism2.castShadow=true;group.add(prism1,prism2);
+   const prismGeo1=new THREE.ExtrudeGeometry(prismShape(halfWidth,true),{depth:1.02,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.055,bevelThickness:.055});
+   const prismGeo2=new THREE.ExtrudeGeometry(prismShape(halfWidth,false),{depth:1.02,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.055,bevelThickness:.055});
+   // Give both prisms a visible glass body plus a bright optical-glass edge.
+   const prismGlass=new THREE.MeshPhongMaterial({color:'#86cde3',specular:'#ffffff',shininess:110,transparent:true,opacity:.48,side:THREE.DoubleSide,depthWrite:false});
+   const prismEdge=new THREE.LineBasicMaterial({color:'#e4fbff',transparent:true,opacity:.98});
+   const prism1=new THREE.Mesh(prismGeo1,prismGlass),prism2=new THREE.Mesh(prismGeo2,prismGlass);
+   prism1.position.set(-1.85,axisY,-.51);prism2.position.set(1.15,axisY,-.51);
+   prism1.castShadow=prism2.castShadow=true;
+   const edge1=new THREE.LineSegments(new THREE.EdgesGeometry(prismGeo1,8),prismEdge);
+   const edge2=new THREE.LineSegments(new THREE.EdgesGeometry(prismGeo2,8),prismEdge);
+   edge1.position.copy(prism1.position);edge2.position.copy(prism2.position);
+   group.add(prism1,prism2,edge1,edge2);
    opticsMount(group,-1.85,steel,1.42);opticsMount(group,1.15,steel,1.42);
+   // Distinct triangular outlines remain visible even against the white background.
    opticsRay(group,new THREE.Vector3(-4.05,axisY,0),new THREE.Vector3(-2.58,axisY,0),0xffffff,.045);
    const spectrum=[0xe34b42,0xf08b32,0xe9cb42,0x58a96b,0x3999c4,0x5367b7,0x8658a6];
    spectrum.forEach((c,i)=>{
