@@ -76,7 +76,6 @@ function drawParameterReadout(w,h){
 }
 function drawComputedReadout(w,h){
  if(!active||!catalog[active])return;
- if(['reflection','optics','lens','diverging','prism','mirrors'].includes(active))return;
  if(['uniform','motion','freefall','circular','projectile'].includes(active))return;
  const raw=$('#result')?.textContent?.trim();if(!raw)return;
  const parts=raw.split(' · ').filter(Boolean),maxW=Math.min(w*.49,310),pad=9,lineH=16;
