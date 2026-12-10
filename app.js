@@ -1335,7 +1335,8 @@ function drawOptics(w,h){
  }else if(active==='lens'||active==='diverging'){
   text('ПРЕДМЕТ',w*.08,h*.19,12,'#c94f43',true);
   text('ЛИНЗА',w*.47,h*.13,12,'#315e76',true);
-  text(imageText(),w*.70,h*.19,12,'#a36b13',true);
+  const virtualImage=(1/(active==='lens'?values.fl:-values.fd)-1/(active==='lens'?values.do:values.dd))<0;
+  text(imageText(),virtualImage?w*.23:w*.70,h*.19,12,'#a36b13',true);
  }else if(active==='mirrors'){
   text('ПРЕДМЕТ',w*.08,h*.18,12,'#c94f43',true);
   text('ПЛОСКОЕ ЗЕРКАЛО',w*.43,h*.13,12,'#315e76',true);
