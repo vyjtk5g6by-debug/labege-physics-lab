@@ -1296,11 +1296,11 @@ function setupOptics3D(){
    group.add(prism1,prism2,edge1,edge2);
    opticsMount(group,-1.85,steel,1.42);opticsMount(group,1.15,steel,1.42);
    // Distinct triangular outlines remain visible even against the white background.
-   opticsRay(group,new THREE.Vector3(-4.05,axisY,0),new THREE.Vector3(-2.58,axisY,0),0xffffff,.045);
+   opticsRay(group,new THREE.Vector3(-4.05,axisY,0),new THREE.Vector3(-2.22,axisY,0),0xffffff,.045);
    const spectrum=[0xe34b42,0xf08b32,0xe9cb42,0x58a96b,0x3999c4,0x5367b7,0x8658a6];
    spectrum.forEach((c,i)=>{
     const off=(i-3)*(.13+(values.dp-20)*.004);
-    const fanStart=new THREE.Vector3(-1.08,axisY,0),fanEnd=new THREE.Vector3(.48,axisY+off,0);
+    const fanStart=new THREE.Vector3(-1.43,axisY,0),fanEnd=new THREE.Vector3(.48,axisY+off,0);
     const combinePoint=new THREE.Vector3(2.05,axisY,0);
     opticsRay(group,fanStart,fanEnd,c,.018);
     opticsRay(group,fanEnd,combinePoint,c,.018);
