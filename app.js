@@ -55,7 +55,6 @@ function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeig
  const opticsModels=['reflection','optics','lens','diverging','prism','mirrors'];const opticsLayer=document.getElementById('optics3DCanvas');if(opticsLayer)opticsLayer.style.visibility=opticsModels.includes(active)?'visible':'hidden';const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';canvas.style.background=(threeModels.includes(active)||opticsModels.includes(active))?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
 function drawParameterReadout(w,h){
  if(!active||!catalog[active]||!catalog[active].params.length)return;
- if(['reflection','optics','lens','diverging','prism','mirrors'].includes(active))return;
  const items=catalog[active].params.map(p=>({label:p.label.replace(/\s+/g,' '),value:formatParamValue(values[p.key])+(p.unit?' '+p.unit:'')}));
  ctx.save();
  const pad=8,lineH=17,maxW=Math.min(Math.max(142,w*.38),230),x0=w-maxW-9;
@@ -1182,7 +1181,7 @@ function setupOptics3D(){
  const signature=active+'|'+JSON.stringify(values);
  if(optics3D.signature!==signature){
   const scene=new THREE.Scene();scene.background=new THREE.Color('#e9edf0');scene.fog=new THREE.Fog('#e9edf0',15,27);
-  const camera=new THREE.PerspectiveCamera(33,1,.1,60);camera.position.set(0,3.15,11.7);camera.lookAt(0,1.12,0);
+  const camera=new THREE.PerspectiveCamera(33,1,.1,60);camera.position.set(0,4.0,11.7);camera.lookAt(0,1.97,0);
   scene.add(new THREE.HemisphereLight(0xeaf4ff,0x69737b,2.0));
   const key=new THREE.DirectionalLight(0xfff3dc,3.1);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1536,1536);scene.add(key);
   const fill=new THREE.DirectionalLight(0xc5e4ff,1.4);fill.position.set(5,4,-5);scene.add(fill);
