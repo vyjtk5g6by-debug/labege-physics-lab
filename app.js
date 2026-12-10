@@ -1276,7 +1276,9 @@ function setupOptics3D(){
     opticsLine(group,[imagePoint,lensCenter],0x239dbd,true);
    }
    opticsArrow(group,imgX,axisY,0,imageHeight,imageDistance>0?brass:red);
-   opticsCylinder(group,Math.max(-3.2,Math.min(3.2,fScaled)),.72,0,.045,.045,.12,brass,'y');
+   // Focal markers are mirrored around the lens: one on each side at |f|.
+   const focalMark=Math.max(.15,Math.min(3.2,Math.abs(fScaled)));
+   [-1,1].forEach(side=>opticsCylinder(group,side*focalMark,.72,0,.045,.045,.12,brass,'y'));
   }else if(active==='prism'){
    const prismShape=(halfWidth,up)=>{const sh=new THREE.Shape();if(up){sh.moveTo(-halfWidth,-.72);sh.lineTo(halfWidth,-.72);sh.lineTo(0,.82);}else{sh.moveTo(-halfWidth,.72);sh.lineTo(halfWidth,.72);sh.lineTo(0,-.82);}sh.closePath();return sh;};
    const halfWidth=.72*Math.tan(values.dp*Math.PI/360)/Math.tan(20*Math.PI/180);
@@ -1286,24 +1288,25 @@ function setupOptics3D(){
    const prismGlass=new THREE.MeshPhongMaterial({color:'#86cde3',specular:'#ffffff',shininess:110,transparent:true,opacity:.48,side:THREE.DoubleSide,depthWrite:false});
    const prismEdge=new THREE.LineBasicMaterial({color:'#e4fbff',transparent:true,opacity:.98});
    const prism1=new THREE.Mesh(prismGeo1,prismGlass),prism2=new THREE.Mesh(prismGeo2,prismGlass);
-   prism1.position.set(-1.85,axisY,-.51);prism2.position.set(1.15,axisY,-.51);
+   prism1.position.set(-1.85,axisY,-.51);prism2.position.set(1.62,axisY,-.51);
    prism1.castShadow=prism2.castShadow=true;
    const edge1=new THREE.LineSegments(new THREE.EdgesGeometry(prismGeo1,8),prismEdge);
    const edge2=new THREE.LineSegments(new THREE.EdgesGeometry(prismGeo2,8),prismEdge);
    edge1.position.copy(prism1.position);edge2.position.copy(prism2.position);
    group.add(prism1,prism2,edge1,edge2);
-   opticsMount(group,-1.85,steel,1.42);opticsMount(group,1.15,steel,1.42);
-   // Distinct triangular outlines remain visible even against the white background.
+   const secondPrismX=1.62,combineX=3.08;
+   opticsMount(group,-1.85,steel,1.42);opticsMount(group,secondPrismX,steel,1.42);
+   // Spectrum remains separated through the inverted prism; it recombines only beyond its far face.
    opticsRay(group,new THREE.Vector3(-4.05,axisY,0),new THREE.Vector3(-2.22,axisY,0),0xffffff,.045);
    const spectrum=[0xe34b42,0xf08b32,0xe9cb42,0x58a96b,0x3999c4,0x5367b7,0x8658a6];
    spectrum.forEach((c,i)=>{
-    const off=(i-3)*(.13+(values.dp-20)*.004);
+    const off=(i-3)*(.075+(values.dp-20)*.001);
     const fanStart=new THREE.Vector3(-1.43,axisY,0),fanEnd=new THREE.Vector3(.48,axisY+off,0);
-    const combinePoint=new THREE.Vector3(2.05,axisY,0);
+    const combinePoint=new THREE.Vector3(combineX,axisY,0);
     opticsRay(group,fanStart,fanEnd,c,.018);
     opticsRay(group,fanEnd,combinePoint,c,.018);
    });
-   opticsRay(group,new THREE.Vector3(2.05,axisY,0),new THREE.Vector3(3.95,axisY,0),0xffffff,.045);
+   opticsRay(group,new THREE.Vector3(combineX,axisY,0),new THREE.Vector3(4.05,axisY,0),0xffffff,.045);
   }else if(active==='mirrors'){
    opticsMount(group,0,steel,1.05);
    opticsBox(group,0,axisY,0,.075,2.35,.88,mirrorMat);
