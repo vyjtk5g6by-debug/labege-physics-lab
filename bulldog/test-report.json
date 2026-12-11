@@ -1,0 +1,21 @@
+{
+  "tested_at": "2026-12-11",
+  "total": 209,
+  "passed": 208,
+  "failed": 1,
+  "unique_topics": 197,
+  "notes": "Local logic-level regression test of the same matching and multi-topic rules. Browser rendering and GitHub Pages deployment are not covered.",
+  "failures": [
+    {
+      "prompt": "Чем отличаются сила тяжести и вес тела?",
+      "missing": [
+        "force_gravity_weight"
+      ],
+      "multiOk": true,
+      "got": [
+        "force_concept",
+        "weight_body"
+      ]
+    }
+  ]
+}
