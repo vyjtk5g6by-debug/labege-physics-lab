@@ -4,6 +4,6 @@
   "passed": 1103,
   "failed": 0,
   "unique_topics": 197,
-  "notes": "Local logic-level regression test of the matching and multi-topic rules. Browser rendering and GitHub Pages deployment are not covered.",
+  "notes": "Executed the committed engine.js directly against the deduplicated 197-topic knowledge base. Browser rendering and GitHub Pages deployment are not covered.",
   "failures": []
 }
