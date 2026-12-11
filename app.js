@@ -2308,16 +2308,16 @@ function thermoLabMetal(x,y,w,h,mat,hot){thermoLabShadow(x+w/2,y+h+5,w*.58,11);c
 function thermoLabCrucible(x,y,w,mat,frac){thermoLabShadow(x+w/2,y+132,w*.6,10);const g=ctx.createLinearGradient(x,y,x+w,y+125);g.addColorStop(0,"#68746d");g.addColorStop(.5,"#29342f");g.addColorStop(1,"#111a16");ctx.beginPath();ctx.moveTo(x+8,y);ctx.lineTo(x+23,y+112);ctx.quadraticCurveTo(x+w/2,y+142,x+w-23,y+112);ctx.lineTo(x+w-8,y);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#202a25";ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.ellipse(x+w/2,y+5,w/2-7,10,0,0,Math.PI*2);ctx.fillStyle="#101816";ctx.fill();ctx.strokeStyle="#89958c";ctx.lineWidth=3;ctx.stroke();const molten=ctx.createLinearGradient(0,y,0,y+35);molten.addColorStop(0,"#fff0ad");molten.addColorStop(.35,mat==="iron"?"#ff8738":"#ffad4b");molten.addColorStop(1,"#a83e23");ctx.beginPath();ctx.ellipse(x+w/2,y+10,w*.39,6,0,0,Math.PI*2);ctx.fillStyle=molten;ctx.fill();for(let i=0;i<4;i++){const xx=x+24+(i*37+elapsed*12)%(w-48),yy=y-8-((elapsed*13+i*19)%32);ctx.beginPath();ctx.arc(xx,yy,2,0,Math.PI*2);ctx.fillStyle="rgba(255,218,156,.7)";ctx.fill();}}
 function thermoLabSteam(x,y){ctx.save();ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.beginPath();for(let j=0;j<=12;j++){const xx=x+(i-1.5)*13+Math.sin(j*.55+elapsed+i)*5,yy=y-j*5-(elapsed*8%18);if(!j)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}ctx.stroke();}ctx.restore();}
 function thermoLabFlame(x,y,w,h){
-  const cx=x+w/2,base=y+h*.92,pulse=Math.sin(elapsed*7)*2;
-  const glow=ctx.createRadialGradient(cx,base-22,3,cx,base-22,w*.42);glow.addColorStop(0,"rgba(73,177,255,.28)");glow.addColorStop(1,"rgba(73,177,255,0)");
-  ctx.fillStyle=glow;ctx.fillRect(x-w*.12,y-h*.1,w*1.24,h*1.2);
-  for(let i=0;i<7;i++){
-    const xx=x+w*(.16+i*.113),lean=Math.sin(elapsed*5+i*1.8)*4;
-    ctx.beginPath();ctx.moveTo(xx-8,base);ctx.bezierCurveTo(xx-17+lean,base-h*.35,xx-3+lean,base-h*.66,xx+lean,base-h*(.78+(i%3)*.035));
-    ctx.bezierCurveTo(xx+15+lean,base-h*.55,xx+12,base-h*.22,xx+8,base);ctx.closePath();
-    const g=ctx.createLinearGradient(0,base-h,0,base);g.addColorStop(0,"rgba(116,213,255,.94)");g.addColorStop(.42,"rgba(40,151,235,.9)");g.addColorStop(1,"rgba(18,73,145,.72)");ctx.fillStyle=g;ctx.fill();
-    ctx.beginPath();ctx.moveTo(xx-3,base);ctx.bezierCurveTo(xx-7,base-h*.3,xx+2+lean,base-h*.48,xx+lean,base-h*.58);ctx.bezierCurveTo(xx+8,base-h*.36,xx+5,base-h*.16,xx+3,base);ctx.closePath();
-    const core=ctx.createLinearGradient(0,base-h*.6,0,base);core.addColorStop(0,"rgba(232,250,255,.92)");core.addColorStop(1,"rgba(93,194,255,.72)");ctx.fillStyle=core;ctx.fill();
+  const base=y+h*.92,glow=ctx.createRadialGradient(x+w/2,base-5,2,x+w/2,base-5,w*.55);
+  glow.addColorStop(0,"rgba(69,174,255,.32)");glow.addColorStop(1,"rgba(69,174,255,0)");
+  ctx.fillStyle=glow;ctx.fillRect(x-w*.08,y-h*.08,w*1.16,h*1.16);
+  // Compact blue burner jets. The beaker is drawn afterwards, so the flame stays outside it.
+  for(let i=0;i<5;i++){
+    const xx=x+w*(.16+i*.17),pulse=1+Math.sin(elapsed*8+i*1.4)*.08,hh=h*(.68+(i%2)*.08)*pulse,ww=w*.075;
+    ctx.beginPath();ctx.moveTo(xx-ww/2,base);ctx.quadraticCurveTo(xx-ww*.7,base-hh*.35,xx,base-hh);ctx.quadraticCurveTo(xx+ww*.7,base-hh*.35,xx+ww/2,base);ctx.closePath();
+    const outer=ctx.createLinearGradient(0,base-hh,0,base);outer.addColorStop(0,"rgba(133,218,255,.96)");outer.addColorStop(.55,"rgba(39,142,224,.9)");outer.addColorStop(1,"rgba(18,73,145,.7)");ctx.fillStyle=outer;ctx.fill();
+    ctx.beginPath();ctx.moveTo(xx-ww*.16,base);ctx.quadraticCurveTo(xx-ww*.25,base-hh*.3,xx,base-hh*.72);ctx.quadraticCurveTo(xx+ww*.25,base-hh*.3,xx+ww*.16,base);ctx.closePath();
+    const core=ctx.createLinearGradient(0,base-hh*.72,0,base);core.addColorStop(0,"rgba(255,255,255,.98)");core.addColorStop(1,"rgba(125,215,255,.78)");ctx.fillStyle=core;ctx.fill();
   }
 }
 function thermoLabSample(x,y,mat,hot,isPhase,frac,massKg=1){
@@ -2361,7 +2361,7 @@ function drawThermoLabScene(w,h){
     ctx.strokeStyle="#d18a45";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(300,H*.55);ctx.lineTo(410,H*.55);ctx.stroke();ctx.beginPath();ctx.moveTo(400,H*.535);ctx.lineTo(410,H*.55);ctx.lineTo(400,H*.565);ctx.stroke();
     thermoLabText("ТЕПЛО ПЕРЕХОДИТ К ХОЛОДНОМУ ТЕЛУ",180,H*.74,12,"#805b3b",700);thermoLabText("Общая температура после равновесия",710,H*.20,11,"#64736a",700);
   }else{
-    if(active==="thBurn"){thermoLabFlame(280,H*.52,210,100);thermoLabHotplate(270,H*.69,230);}else thermoLabHotplate(270,H*.69,230);
+    if(active==="thBurn"){thermoLabFlame(335,H*.69-52,120,34);thermoLabHotplate(270,H*.69,230);}else thermoLabHotplate(270,H*.69,230);
     const sampleMass=active==="thHeating"?values.mHeat:active==="thPhase"?values.mPhase:active==="thBurn"?values.mtarget:1;
     thermoLabSample(290,H*.69-215,mat,active==="thHeating"||active==="thBurn",active==="thPhase",frac,sampleMass);
     if(active==="thHeating")thermoLabText("Начальная температура: 20 °C",260,H*.88,13,"#65736b",600);
@@ -2388,9 +2388,6 @@ updateResults=function(){thermoResultsOriginalRealistic();if(!active)return;cons
   else if(active==="thBalance"){const a=thMat[th.matA],b=thMat[th.matB],t=(v.mA*a.c*v.tA+v.mB*b.c*v.tB)/(v.mA*a.c+v.mB*b.c),q1=v.mA*a.c*(t-v.tA),q2=v.mB*b.c*(t-v.tB);$("#result").textContent="Tравн = "+t.toFixed(2)+" °C = "+(t+273.15).toFixed(2)+" K · "+a.n+": "+(q1<0?"отдано ":"получено ")+Math.abs(q1).toFixed(0)+" Дж · "+b.n+": "+(q2<0?"отдано ":"получено ")+Math.abs(q2).toFixed(0)+" Дж.";}
   else if(active==="thBurn"){const a=thMat[th.mat],q=thFuel[th.fuel].q*1e6*(v.mfuel/1000),received=q*v.capture/100,t=20+received/(v.mtarget*a.c);$("#result").textContent="Выделено "+(q/1000).toFixed(1)+" кДж · телу передано "+(received/1000).toFixed(1)+" кДж · Tрасч = "+t.toFixed(1)+" °C = "+(t+273.15).toFixed(2)+" K. Упрощённый расчёт без фазовых переходов.";}
 };
-
-const requestedModel=new URLSearchParams(location.search).get('model');if(requestedModel&&catalog[requestedModel])setTimeout(()=>openModel(requestedModel),0);
-})();
 
 function thermoMktSphere(x,y,r,color,alpha=1){
   const g=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.08,x,y,r*1.15);
@@ -2480,3 +2477,6 @@ function drawThermoMKT(w,h){
 }
 
 const thermoDrawMKTPrevious=drawThermo;drawThermo=function(w,h){if(active==='thMolecules'||active==='thGas'||active==='thWork'||active==='thFirstLaw'){drawThermoMKT(w,h);return;}thermoDrawMKTPrevious(w,h);};
+
+const requestedModel=new URLSearchParams(location.search).get('model');if(requestedModel&&catalog[requestedModel])setTimeout(()=>openModel(requestedModel),0);
+})();
