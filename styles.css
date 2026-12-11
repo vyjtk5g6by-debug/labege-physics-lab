@@ -363,3 +363,89 @@ body{background:var(--ui-bg);color:var(--ui-ink)}
 .model-insight{background:var(--ui-soft);border-color:var(--ui-line);color:var(--ui-ink)}
 .param-input-row input[type=range]{accent-color:var(--ui-accent)}
 :root[data-theme="dark"] .sim-head{background:var(--ui-soft);color:var(--ui-ink)}
+
+
+/* LABEGE model UI — final cohesive theme pass */
+:root{--scene-ink:var(--ui-ink);--scene-muted:var(--ui-muted);--scene-soft:var(--ui-soft);--scene-accent:var(--ui-accent-strong)}
+:root[data-theme="blue"]{--scene-soft:#e0efff}
+:root[data-theme="green"]{--scene-soft:#e1f3e7}
+:root[data-theme="purple"]{--scene-soft:#ece5fb}
+:root[data-theme="light"]{--scene-soft:#e9edf2}
+:root[data-theme="dark"]{--scene-soft:#30343d;--scene-panel:#292d35;--scene-bg:#22252d;--scene-grid:#414754}
+#modal .modal-shell{background:var(--ui-bg)!important;color:var(--ui-ink);border:1px solid var(--ui-line);box-shadow:0 24px 70px color-mix(in srgb,var(--ui-ink) 13%,transparent)}
+#modal .modal-shell>h2{color:var(--ui-ink);letter-spacing:-.035em}
+#modal .modal-shell>p{color:var(--ui-muted)}
+#modal .work{align-items:start;gap:16px}
+#modal .sim{background:var(--scene-bg)!important;border:1px solid var(--ui-line)!important;border-radius:20px;overflow:hidden;box-shadow:0 8px 26px color-mix(in srgb,var(--ui-ink) 6%,transparent)}
+#modal .sim-head{background:var(--ui-soft)!important;color:var(--ui-muted)!important;border-bottom:1px solid var(--ui-line)!important}
+#modal .sim-head span{color:var(--ui-accent-strong)!important}
+#modal #labCanvas,#modal .graph-canvas{background:var(--scene-bg)!important}
+#modal .sim-tools{background:var(--ui-card)!important;color:var(--ui-muted)!important;border-top:1px solid var(--ui-line)!important}
+#modal .sim-tools b,#modal .time-scrub span{color:var(--ui-accent-strong)!important}
+#modal .time-scrub input,#modal .param input[type=range],#modal .param-input-row input[type=range]{accent-color:var(--ui-accent)!important}
+#modal .model-insight{margin:12px 14px!important;padding:13px 15px!important;background:var(--ui-soft)!important;color:var(--ui-muted)!important;border:1px solid var(--ui-line)!important;border-radius:15px!important;font-size:13px;line-height:1.55}
+#modal .model-insight::before{color:var(--ui-accent-strong)!important}
+#modal .buttons{display:flex;gap:10px;padding:12px 14px 14px!important;background:var(--scene-bg)!important}
+#modal .buttons button{flex:1;min-height:48px;border:1px solid var(--ui-line)!important;border-radius:14px!important;background:var(--ui-soft)!important;color:var(--ui-accent-strong)!important;font-weight:700;transition:background .18s,transform .18s}
+#modal .buttons button:hover{background:var(--ui-line)!important;transform:translateY(-1px)}
+#modal .controls{background:var(--ui-card)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-line)!important;border-radius:20px!important;box-shadow:0 8px 26px color-mix(in srgb,var(--ui-ink) 5%,transparent);padding:20px!important}
+#modal .controls h3{color:var(--ui-ink)!important;margin:0 0 18px;font-size:21px}
+#modal .param{margin:0 0 18px;padding:0 0 16px;border-bottom:1px solid var(--ui-line)}
+#modal .param label{color:var(--ui-ink);font-size:14px;gap:12px}
+#modal .param label b{color:var(--ui-accent-strong);font-variant-numeric:tabular-nums}
+#modal .param-input-row{gap:12px}
+#modal .param-input-row input[type=range]{height:24px;min-width:0}
+#modal .param-input-row input[type=number]{background:var(--ui-bg)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-line)!important;border-radius:12px!important;min-height:42px;padding:8px 11px;font-variant-numeric:tabular-nums}
+#modal .param-input-row input[type=number]:focus{outline:2px solid color-mix(in srgb,var(--ui-accent) 28%,transparent)!important;border-color:var(--ui-accent)!important}
+#modal .collision-select{background:var(--ui-bg)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-line)!important;border-radius:12px!important;min-height:44px}
+#modal .formula{margin-top:18px;padding:17px!important;border-radius:16px!important;background:var(--ui-soft)!important;border:1px solid var(--ui-line)!important}
+#modal .formula small{color:var(--ui-muted)!important;letter-spacing:.1em}
+#modal .formula strong,#modal .formula #result{color:var(--ui-ink)!important}
+#modal .formula strong{display:block;font-size:24px;line-height:1.3;margin:7px 0}
+#modal .formula #result{font-size:14px;line-height:1.6;margin-top:8px}
+#modal .controls #explain{color:var(--ui-muted)!important;line-height:1.65;margin:15px 2px 0}
+#modal .sim-tools .tool-toggle{background:var(--ui-soft)!important;color:var(--ui-accent-strong)!important;border:1px solid var(--ui-line)!important;border-radius:11px!important}
+#modal .sim-tools .tool-toggle.active{background:var(--ui-accent)!important;color:white!important;border-color:var(--ui-accent)!important}
+#modal .graph-canvas{border-top:1px solid var(--ui-line)!important}
+:root[data-theme="dark"] #modal .formula,:root[data-theme="dark"] #modal .model-insight{background:var(--ui-soft)!important}
+:root[data-theme="dark"] #modal .formula strong,:root[data-theme="dark"] #modal .formula #result{color:var(--ui-ink)!important}
+:root[data-theme="dark"] #modal .buttons button{background:var(--ui-soft)!important;color:var(--ui-accent-strong)!important}
+@media(max-width:800px){
+ #modal{padding:10px!important;place-items:center}
+ #modal .modal-shell{width:min(100%,680px)!important;max-height:calc(100dvh - 20px)!important;overflow:auto;padding:20px!important;border-radius:22px!important}
+ #modal .work{grid-template-columns:1fr!important;gap:12px!important}
+ #modal .sim{border-radius:17px!important}
+ #modal #labCanvas,#modal #dynamics3DCanvas{height:clamp(230px,43vh,340px)!important}
+ #modal .controls{padding:17px!important}
+ #modal .controls h3{font-size:19px;margin-bottom:15px}
+ #modal .param{margin-bottom:15px;padding-bottom:13px}
+ #modal .formula{margin-top:12px}
+}
+@media(max-width:560px){
+ #modal{padding:0!important;place-items:stretch!important}
+ #modal .modal-shell{width:100%!important;max-height:100dvh!important;height:100dvh;border-radius:0!important;padding:18px 14px calc(18px + env(safe-area-inset-bottom))!important;border:0!important;background:var(--ui-bg)!important}
+ #modal .close{position:sticky;float:right;top:0;right:0;z-index:5;width:40px;height:40px;margin:0 0 -40px auto;background:var(--ui-card)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-line)!important}
+ #modal .modal-shell>.kicker{padding-top:2px;font-size:10px}
+ #modal .modal-shell>h2{font-size:24px;margin:9px 48px 6px 0}
+ #modal .modal-shell>p{font-size:13px;line-height:1.5;margin:0 0 13px}
+ #modal .work{margin-top:0!important;gap:11px!important}
+ #modal .sim-head{padding:11px 13px!important;font-size:9px}
+ #modal #labCanvas,#modal #dynamics3DCanvas{height:clamp(205px,34vh,285px)!important}
+ #modal #dynamics3DCanvas{top:42px!important}
+ #modal .sim-tools{display:flex;flex-wrap:wrap;gap:8px;padding:9px 11px!important;font-size:10px}
+ #modal .time-scrub{flex:1;min-width:150px;justify-content:flex-end}
+ #modal .time-scrub input{width:min(35vw,145px)}
+ #modal .sim-tools .tool-toggle{padding:8px 10px;font-size:10px}
+ #modal .model-insight{margin:9px 10px!important;padding:11px 12px!important;font-size:12px}
+ #modal .buttons{padding:8px 10px 11px!important}
+ #modal .buttons button{min-height:45px;font-size:13px}
+ #modal .controls{padding:15px!important;border-radius:17px!important}
+ #modal .controls h3{font-size:18px;margin-bottom:14px}
+ #modal .param label{font-size:13px}
+ #modal .param-input-row{grid-template-columns:minmax(0,1fr) 88px;gap:9px}
+ #modal .param-input-row input[type=number]{width:88px;min-height:40px}
+ #modal .formula{padding:14px!important}
+ #modal .formula strong{font-size:22px}
+ #modal .formula #result{font-size:13px}
+ #modal .controls #explain{font-size:12px}
+}
