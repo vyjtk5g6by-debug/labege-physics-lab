@@ -9,18 +9,16 @@ const qwords=n.split(' ').filter(x=>x.length>2&&!STOP.has(x));const corpus=norm(
 function matches(query,topics){return topics.map(t=>({t,s:score(query,t)})).filter(x=>x.s>=13).sort((a,b)=>b.s-a.s)}
 function detectConcepts(query,topics){
 const qwords=norm(query).split(' ').filter(w=>w.length>3&&!STOP.has(w));
-const generic=new Set(['соединение','проводников','проводник','тело','тел','формула','закон','физика','явление','движение','сила','энергия']);
+const generic=new Set(['соединение','проводников','проводник','тело','тел','формула','закон','физика','явление','движение','сила','энергия','насыщенный','ненасыщенный','пар','оптический','оптические','приборы']);
 const found=[];
 for(const t of topics){
- const labels=[t.title,...(t.aliases||[])].map(norm);
  let best=0;
- for(const label of labels){
-  const words=label.split(' ').filter(w=>w.length>3&&!STOP.has(w)&&!generic.has(w));
+ for(const label of [t.title,...(t.aliases||[]),...(t.keywords||[])].map(norm)){
+  const words=[...new Set(label.split(' ').filter(w=>w.length>3&&!STOP.has(w)&&!generic.has(w)))];
   if(!words.length)continue;
-  const hits=words.filter(w=>qwords.some(q=>stemMatch(q,w))).length;
-  if(hits===words.length)best=Math.max(best,100+hits);
-  else if(words.length===1&&hits===1)best=Math.max(best,65);
-  else if(hits>=2)best=Math.max(best,70+hits);
+  const hits=words.filter(w=>qwords.some(q=>stemMatch(q,w)));
+  if(words.length===1&&hits.length===1&&words[0].length>=7)best=Math.max(best,100);
+  else if(words.length>=2&&hits.length===words.length)best=Math.max(best,100+hits.length);
  }
  if(best)found.push({t,s:best});
 }
