@@ -2303,16 +2303,28 @@ function thermoLabShadow(x,y,rx,ry){ctx.save();ctx.fillStyle="rgba(39,53,45,.18)
 function thermoLabRound(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();}}
 function thermoLabHotplate(x,y,w){thermoLabShadow(x+w/2,y+22,w*.56,12);const g=ctx.createLinearGradient(x,y,x,y+34);g.addColorStop(0,"#68756d");g.addColorStop(.45,"#303a35");g.addColorStop(1,"#111a16");thermoLabRound(x,y,w,30,7,g,"#202a24");ctx.strokeStyle="#ed9871";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x+w/2,y+7,w*.3,5,0,0,Math.PI*2);ctx.stroke();const glow=ctx.createRadialGradient(x+w/2,y+7,2,x+w/2,y+7,w*.38);glow.addColorStop(0,"rgba(255,176,91,.55)");glow.addColorStop(1,"rgba(239,121,93,0)");ctx.fillStyle=glow;ctx.fillRect(x,y-10,w,25);}
 function thermoLabBeaker(x,y,w,h,mat,hot,frac){thermoLabShadow(x+w/2,y+h+5,w*.55,10);ctx.beginPath();ctx.moveTo(x+13,y);ctx.lineTo(x+13,y+h-20);ctx.quadraticCurveTo(x+13,y+h,x+w/2,y+h);ctx.quadraticCurveTo(x+w-13,y+h,x+w-13,y+h-20);ctx.lineTo(x+w-13,y);ctx.closePath();const glass=ctx.createLinearGradient(x,0,x+w,0);glass.addColorStop(0,"rgba(149,184,190,.18)");glass.addColorStop(.22,"rgba(255,255,255,.7)");glass.addColorStop(.55,"rgba(188,220,224,.13)");glass.addColorStop(1,"rgba(255,255,255,.55)");ctx.fillStyle=glass;ctx.fill();ctx.strokeStyle="#8ca7a9";ctx.lineWidth=3;ctx.stroke();const phaseEvap=active==="thPhase"&&th.phase==="vaporize";const level=y+h*(.57+(phaseEvap?(th.direction==="heat"?frac*.25:-frac*.25):0));ctx.save();ctx.beginPath();ctx.moveTo(x+17,y+5);ctx.lineTo(x+17,y+h-21);ctx.quadraticCurveTo(x+17,y+h-4,x+w/2,y+h-4);ctx.quadraticCurveTo(x+w-17,y+h-4,x+w-17,y+h-21);ctx.lineTo(x+w-17,y+5);ctx.closePath();ctx.clip();const liq=ctx.createLinearGradient(0,level,0,y+h);liq.addColorStop(0,mat==="ethanol"?"rgba(194,192,220,.28)":"rgba(103,179,211,.62)");liq.addColorStop(1,mat==="ethanol"?"rgba(160,166,200,.22)":"rgba(52,125,170,.62)");ctx.fillStyle=liq;ctx.fillRect(x+16,level,w-32,h);ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+17,level+2);ctx.quadraticCurveTo(x+w/2,level-5,x+w-17,level+2);ctx.stroke();for(let i=0;i<Math.round(3+frac*7);i++){const bx=x+25+(i*37+elapsed*9)%(w-50),by=y+h-24-((elapsed*(hot?19:8)+i*31)%(h*.35));ctx.beginPath();ctx.arc(bx,by,2+i%3,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.65)";ctx.fill();}ctx.restore();ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x+w/2,y+2,w/2-9,7,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#8ca2a1";ctx.lineWidth=1;for(let i=0;i<6;i++){const yy=y+27+i*22;ctx.beginPath();ctx.moveTo(x+w-23,yy);ctx.lineTo(x+w-15-(i%2?0:7),yy);ctx.stroke();}ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+24,y+18);ctx.lineTo(x+24,y+h-27);ctx.stroke();}
-function thermoLabIce(x,y,s){const g=ctx.createLinearGradient(x,y,x+s,y+s);g.addColorStop(0,"rgba(255,255,255,.96)");g.addColorStop(.5,"rgba(173,220,239,.8)");g.addColorStop(1,"rgba(95,164,197,.8)");ctx.beginPath();ctx.moveTo(x+5,y);ctx.lineTo(x+s-3,y+3);ctx.lineTo(x+s,y+s-8);ctx.lineTo(x+7,y+s);ctx.lineTo(x,y+8);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="white";ctx.lineWidth=2;ctx.stroke();}
+function thermoLabIce(x,y,s,variant=0){const g=ctx.createLinearGradient(x,y,x+s,y+s);g.addColorStop(0,"rgba(255,255,255,.98)");g.addColorStop(.28,"rgba(220,246,255,.92)");g.addColorStop(.7,"rgba(132,199,225,.78)");g.addColorStop(1,"rgba(73,145,180,.82)");ctx.save();ctx.beginPath();ctx.moveTo(x+s*.12,y+s*.08);ctx.lineTo(x+s*.76,y);ctx.lineTo(x+s,y+s*.24);ctx.lineTo(x+s*.88,y+s*.82);ctx.lineTo(x+s*.3,y+s);ctx.lineTo(x,y+s*.58);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=1.8;ctx.stroke();ctx.beginPath();ctx.moveTo(x+s*.12,y+s*.08);ctx.lineTo(x+s*.42,y+s*.42);ctx.lineTo(x+s*.76,y);ctx.moveTo(x+s*.42,y+s*.42);ctx.lineTo(x+s*.3,y+s);ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=1.2;ctx.stroke();ctx.beginPath();ctx.ellipse(x+s*.36,y+s*.26,s*.12,s*.05,-.5,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();ctx.restore();}
 function thermoLabMetal(x,y,w,h,mat,hot){thermoLabShadow(x+w/2,y+h+5,w*.58,11);const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,hot?"#f1bd8b":"#edf0ef");g.addColorStop(.22,mat==="iron"?"#687781":"#aab5ba");g.addColorStop(.52,hot?"#a85b3c":"#66747d");g.addColorStop(.8,hot?"#e6a16c":"#d4dadd");g.addColorStop(1,hot?"#754337":"#52616a");thermoLabRound(x,y,w,h,8,g,"#53616a");ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+12,y+7);ctx.lineTo(x+w-18,y+7);ctx.stroke();if(hot){const glow=ctx.createRadialGradient(x+w/2,y+h/2,2,x+w/2,y+h/2,w*.65);glow.addColorStop(0,"rgba(255,178,103,.32)");glow.addColorStop(1,"rgba(239,121,93,0)");ctx.fillStyle=glow;ctx.fillRect(x-25,y-25,w+50,h+50);}}
 function thermoLabCrucible(x,y,w,mat,frac){thermoLabShadow(x+w/2,y+132,w*.6,10);const g=ctx.createLinearGradient(x,y,x+w,y+125);g.addColorStop(0,"#68746d");g.addColorStop(.5,"#29342f");g.addColorStop(1,"#111a16");ctx.beginPath();ctx.moveTo(x+8,y);ctx.lineTo(x+23,y+112);ctx.quadraticCurveTo(x+w/2,y+142,x+w-23,y+112);ctx.lineTo(x+w-8,y);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#202a25";ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.ellipse(x+w/2,y+5,w/2-7,10,0,0,Math.PI*2);ctx.fillStyle="#101816";ctx.fill();ctx.strokeStyle="#89958c";ctx.lineWidth=3;ctx.stroke();const molten=ctx.createLinearGradient(0,y,0,y+35);molten.addColorStop(0,"#fff0ad");molten.addColorStop(.35,mat==="iron"?"#ff8738":"#ffad4b");molten.addColorStop(1,"#a83e23");ctx.beginPath();ctx.ellipse(x+w/2,y+10,w*.39,6,0,0,Math.PI*2);ctx.fillStyle=molten;ctx.fill();for(let i=0;i<4;i++){const xx=x+24+(i*37+elapsed*12)%(w-48),yy=y-8-((elapsed*13+i*19)%32);ctx.beginPath();ctx.arc(xx,yy,2,0,Math.PI*2);ctx.fillStyle="rgba(255,218,156,.7)";ctx.fill();}}
 function thermoLabSteam(x,y){ctx.save();ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.beginPath();for(let j=0;j<=12;j++){const xx=x+(i-1.5)*13+Math.sin(j*.55+elapsed+i)*5,yy=y-j*5-(elapsed*8%18);if(!j)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}ctx.stroke();}ctx.restore();}
 function thermoLabFlame(x,y,w,h){const glow=ctx.createRadialGradient(x+w/2,y+h*.6,2,x+w/2,y+h*.6,w*.7);glow.addColorStop(0,"rgba(255,167,60,.55)");glow.addColorStop(1,"rgba(255,116,43,0)");ctx.fillStyle=glow;ctx.fillRect(x-w*.25,y-h*.25,w*1.5,h*1.5);for(let i=0;i<5;i++){const xx=x+w*(.18+i*.16),f=Math.sin(elapsed*8+i*1.7)*5;ctx.beginPath();ctx.moveTo(xx-10,y+h);ctx.bezierCurveTo(xx-22,y+h*.55,xx+8+f,y+h*.42,xx,y);ctx.bezierCurveTo(xx+22,y+h*.48,xx+17,y+h*.78,xx+10,y+h);ctx.closePath();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,"#fff1a7");g.addColorStop(.4,"#ffb23f");g.addColorStop(1,"#e85a32");ctx.fillStyle=g;ctx.fill();}}
-function thermoLabSample(x,y,mat,hot,isPhase,frac){
-  const metal=mat==="aluminum"||mat==="iron";
-  if(metal){if(isPhase&&(th.phase==="melt"||th.phase==="vaporize"))thermoLabCrucible(x+5,y+42,185,mat,frac);else thermoLabMetal(x+8,y+110,174,88,mat,hot);}
-  else{thermoLabBeaker(x,y+25,190,190,mat,hot,frac);if(isPhase&&th.phase==="melt"&&(mat==="water"||mat==="ethanol")){const solidPart=th.direction==="heat"?1-frac:frac;for(let i=0;i<Math.max(0,Math.round(solidPart*5));i++)thermoLabIce(x+34+(i%3)*38,y+116-Math.floor(i/3)*31,30);}if(isPhase&&th.phase==="vaporize")thermoLabSteam(x+95,y+12);}
-  thermoLabText(thMat[mat].n,x+12,y+246,18,"#34443c",700);
+function thermoLabSample(x,y,mat,hot,isPhase,frac,massKg=1){
+  const metal=mat==="aluminum"||mat==="iron",massScale=Math.max(.55,Math.min(1.75,Math.sqrt(Math.max(.05,massKg))));
+  if(metal){
+    const bw=174*massScale,bh=88*massScale,bx=x+95-bw/2,by=y+154-bh/2;
+    if(isPhase&&(th.phase==="melt"||th.phase==="vaporize"))thermoLabCrucible(x+95-92*massScale,y+42,185*massScale,mat,frac);
+    else thermoLabMetal(bx,by,bw,bh,mat,hot);
+  }else{
+    const bw=150*massScale,bh=190*massScale,bx=x+95-bw/2,by=y+25+(190-bh);
+    thermoLabBeaker(bx,by,bw,bh,mat,hot,frac);
+    if(isPhase&&th.phase==="melt"&&(mat==="water"||mat==="ethanol")){
+      const solidPart=th.direction==="heat"?1-frac:frac;
+      const count=Math.max(0,Math.round(solidPart*(2+massScale*5)));
+      for(let i=0;i<count;i++){const col=i%3,row=Math.floor(i/3);thermoLabIce(bx+28+col*(bw-66)/2,by+bh-75-row*24,Math.min(31,bw*.2),i);}
+    }
+    if(isPhase&&th.phase==="vaporize")thermoLabSteam(bx+bw/2,by-12);
+  }
+  thermoLabText(thMat[mat].n+" · "+massKg.toFixed(1)+" кг",x+12,y+246,18,"#34443c",700);
 }
 function thermoLabThermometer(x,y,label,value,unit,min,max){
   const top=y+20,bottom=y+174,cx=x+30;thermoLabShadow(cx,bottom+24,22,7);
@@ -2333,19 +2345,27 @@ function drawThermoLabScene(w,h){
   else if(active==="thBurn")temp=20+(thFuel[th.fuel].q*1e6*(values.mfuel/1000)*values.capture/100)/(values.mtarget*m.c);
   if(active==="thBalance"){
     thermoLabText(thMat[th.matA].n+" · "+values.tA+" °C",105,H*.24,15,"#a45b35",700);thermoLabText(thMat[th.matB].n+" · "+values.tB+" °C",430,H*.24,15,"#4f8198",700);
-    thermoLabSample(95,H*.28,th.matA,false,false,.3);thermoLabSample(420,H*.28,th.matB,false,false,.3);
+    thermoLabSample(95,H*.28,th.matA,false,false,.3,values.mA);thermoLabSample(420,H*.28,th.matB,false,false,.3,values.mB);
     ctx.strokeStyle="#d18a45";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(300,H*.55);ctx.lineTo(410,H*.55);ctx.stroke();ctx.beginPath();ctx.moveTo(400,H*.535);ctx.lineTo(410,H*.55);ctx.lineTo(400,H*.565);ctx.stroke();
     thermoLabText("ТЕПЛО ПЕРЕХОДИТ К ХОЛОДНОМУ ТЕЛУ",180,H*.74,12,"#805b3b",700);thermoLabText("Общая температура после равновесия",710,H*.20,11,"#64736a",700);
   }else{
     if(active==="thBurn"){thermoLabFlame(280,H*.52,210,100);thermoLabHotplate(270,H*.69,230);}else thermoLabHotplate(270,H*.69,230);
-    thermoLabSample(290,H*.69-215,mat,active==="thHeating"||active==="thBurn",active==="thPhase",frac);
+    const sampleMass=active==="thHeating"?values.mHeat:active==="thPhase"?values.mPhase:active==="thBurn"?values.mtarget:1;
+    thermoLabSample(290,H*.69-215,mat,active==="thHeating"||active==="thBurn",active==="thPhase",frac,sampleMass);
     if(active==="thHeating")thermoLabText("Начальная температура: 20 °C",260,H*.88,13,"#65736b",600);
     if(active==="thPhase"){const name=th.phase==="melt"?(th.direction==="heat"?"Плавление":"Кристаллизация"):(th.direction==="heat"?"Парообразование":"Конденсация");thermoLabText(name+" · "+temp.toFixed(1)+" °C",260,H*.88,14,"#65736b",700);}
     if(active==="thBurn")thermoLabText("Источник: "+thFuel[th.fuel].n+" · передача тепла: "+values.capture+"%",230,H*.91,12,"#65736b",600);
   }
-  const kelvin=temp+273.15,ty=Math.max(84,Math.min(H*.25,145)),span=Math.max(20,Math.abs(temp)*.35),kspan=Math.max(20,Math.abs(kelvin)*.35);
-  thermoLabThermometer(760,ty,"ЦЕЛЬСИЙ",temp,"°C",temp-span,temp+span);thermoLabThermometer(860,ty,"КЕЛЬВИН",kelvin,"K",Math.max(0,kelvin-kspan),kelvin+kspan);
-  thermoLabText("ΔT = +"+(active==="thHeating"?values.dtHeat:0).toFixed(1)+" °C",748,H*.865,11,"#52675b",700);thermoLabText("ΔT = +"+(active==="thHeating"?values.dtHeat:0).toFixed(1)+" K",852,H*.865,11,"#52675b",700);thermoLabText("Одинаковый шаг шкалы: 1 K = 1 °C",750,H*.89,10,"#6b7971",600);ctx.restore();
+  const kelvin=temp+273.15,ty=Math.max(84,Math.min(H*.25,145));
+  let cMin=0,cMax=100;
+  if(mat==="ethanol"){cMin=-120;cMax=120;}else if(mat==="aluminum"){cMin=0;cMax=750;}else if(mat==="iron"){cMin=0;cMax=1700;}
+  if(active==="thPhase"){cMin=Math.min(cMin,temp-25);cMax=Math.max(cMax,temp+25);}
+  if(active==="thBalance"){cMin=0;cMax=100;}
+  if(active==="thBurn"){cMin=0;cMax=Math.max(100,Math.ceil(temp/100)*100);}
+  const kMin=cMin+273.15,kMax=cMax+273.15;
+  thermoLabThermometer(760,ty,"ЦЕЛЬСИЙ",temp,"°C",cMin,cMax);thermoLabThermometer(860,ty,"КЕЛЬВИН",kelvin,"K",kMin,kMax);
+  if(active==="thHeating"){thermoLabText("ΔT = +"+values.dtHeat.toFixed(1)+" °C",748,H*.865,11,"#52675b",700);thermoLabText("ΔT = +"+values.dtHeat.toFixed(1)+" K",852,H*.865,11,"#52675b",700);thermoLabText("Одинаковый шаг шкалы: 1 K = 1 °C",750,H*.89,10,"#6b7971",600);}
+  ctx.restore();
 }
 const thermoDrawOriginalRealistic = drawThermo;
 drawThermo=function(w,h){if(active==="thHeating"||active==="thPhase"||active==="thBalance"||active==="thBurn"){drawThermoLabScene(w,h);return;}thermoDrawOriginalRealistic(w,h);};
