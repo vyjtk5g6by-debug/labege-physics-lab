@@ -2470,11 +2470,12 @@ function thermoMktDrawMolecule(p,q,gasKey){
   const r=4.8+q.z*2.0,ang=p.angle||0,tilt=p.tilt||0;
   const dx=Math.cos(ang)*r*1.48,dy=Math.sin(ang)*r*1.05+tilt*r*.45;
   let atoms;
-  if(gasKey==="co2") atoms=[{x:-dx,y:-dy*.45,r:r*.83,c:"#d95e56"},{x:0,y:0,r:r*.72,c:"#606e73"},{x:dx,y:dy*.45,r:r*.83,c:"#d95e56"}];
-  else if(gasKey==="h2") atoms=[{x:-dx*.68,y:-dy*.68,r:r*.72,c:"#e9f4f6"},{x:dx*.68,y:dy*.68,r:r*.72,c:"#b8dce8"}];
+  if(gasKey==="helium") atoms=[{x:0,y:0,r:r*.92,c:"#e6a23c"}];
+  else if(gasKey==="co2") atoms=[{x:-dx,y:-dy*.45,r:r*.83,c:"#d95e56"},{x:0,y:0,r:r*.72,c:"#606e73"},{x:dx,y:dy*.45,r:r*.83,c:"#d95e56"}];
   else {
     const oxygen=(Math.abs(Math.sin((p.x*91+p.y*47)))>.58);
-    atoms=[{x:-dx*.72,y:-dy*.72,r:r*.78,c:oxygen?"#df655b":"#547fbd"},{x:dx*.72,y:dy*.72,r:r*.78,c:oxygen?"#df655b":"#547fbd"}];
+    const atomColor=oxygen?"#df655b":"#547fbd";
+    atoms=[{x:-dx*.72,y:-dy*.72,r:r*.78,c:atomColor},{x:dx*.72,y:dy*.72,r:r*.78,c:atomColor}];
   }
   for(let i=0;i<atoms.length-1;i++)thermoMktBond(q.x+atoms[i].x,q.y+atoms[i].y,q.x+atoms[i+1].x,q.y+atoms[i+1].y,r);
   for(const a of atoms)thermoMktAtom(q.x+a.x,q.y+a.y,a.r,a.c);
@@ -2492,7 +2493,7 @@ function thermoMktDrawPiston(x,y,w,h,depth,volume,particles,temp,gasKey){
   const body=ctx.createLinearGradient(x,0,x+w,0);body.addColorStop(0,"rgba(113,158,174,.22)");body.addColorStop(.18,"rgba(255,255,255,.42)");body.addColorStop(.78,"rgba(174,209,218,.12)");body.addColorStop(1,"rgba(79,125,144,.3)");
   ctx.fillStyle=body;ctx.fill();
   ctx.beginPath();ctx.rect(x+9,pistonY+7,w-18,y+h-pistonY-18);ctx.clip();
-  const pts=particles.map(p=>({p,q:{x:x+14+p.x*(w-28)+p.z*depth*.35,y:pistonY+10+p.y*(y+h-pistonY-28)}})).sort((a,b)=>a.p.z-b.p.z);
+  const pts=particles.map(p=>({p,q:{x:x+14+p.x*(w-28)+p.z*depth*.35,y:pistonY+10+p.y*(y+h-pistonY-28),z:p.z}})).sort((a,b)=>a.p.z-b.p.z);
   for(const o of pts)thermoMktDrawMolecule(o.p,o.q,gasKey||"air");
   ctx.restore();
   // Machined piston, rod and cap.
@@ -2538,7 +2539,7 @@ function drawThermoMKT(w,h){
     const dt=thermoMktSim.key===key?Math.max(0,Math.min(.05,elapsed-thermoMktSim.last)):.016;
     const particles=thermoMktUpdate(key,count,temp,dt);
     const bx=work?355:first?355:355,by=185,bw=245,bh=340,dep=90;
-    const unitParticles=particles.map(p=>({x:p.x,y:p.y,z:p.z}));
+    const unitParticles=particles;
     const box=thermoMktDrawPiston(bx,by,bw,bh,dep,volume,unitParticles,temp,th.gas);
     thermoLabText(first?"ПЕРВЫЙ ЗАКОН ТЕРМОДИНАМИКИ":work?"РАБОТА ГАЗА":"ИДЕАЛЬНЫЙ ГАЗ",30,38,14,"#76847b",700);
     thermoLabText(first?"ИЗМЕНЕНИЕ ВНУТРЕННЕЙ ЭНЕРГИИ":work?"РАСШИРЕНИЕ И СЖАТИЕ":"ДАВЛЕНИЕ И ТЕМПЕРАТУРА",30,70,21,"#293a32",700);
