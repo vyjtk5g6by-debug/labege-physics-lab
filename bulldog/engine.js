@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const STOP=new Set(['объясни','расскажи','пожалуйста','почему','как','что','такое','найди','найти','реши','задача','формула','помоги','мне','это','для','если','когда','будет','равен','равна','тему','тема','не','понимаю','про','об','чем','между','сравни','отличается','отличаются','разница','разницу','в','на','и','а','но','или','ли','по','из','при','над','под','к','с','со']);
 function norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9μρ]+/gi,' ').replace(/\s+/g,' ').trim()}
-function stem(w){return w.replace(/(иями|ями|ами|ого|ему|ому|ыми|ими|ая|яя|ое|ее|ые|ие|ую|юю|ого|его|ому|ему|ых|их|ым|им|ой|ей|ом|ем|ов|ев|ам|ям|ах|ях|а|я|ы|и|е|у|ю|ь)$/,'')}
+function stem(w){return w.replace(/(иями|ями|ами|ием|ого|ему|ому|ыми|ими|ая|яя|ое|ее|ые|ие|ую|юю|ого|его|ому|ему|ых|их|ым|им|ой|ей|ом|ем|ов|ев|ам|ям|ах|ях|а|я|ы|и|е|у|ю|ь)$/,'')}
 function stemMatch(a,b){if(a===b)return true;const x=stem(a),y=stem(b);return x.length>=3&&y.length>=3&&(x===y||x.startsWith(y)||y.startsWith(x))}
 function score(query,t){const n=norm(query),title=norm(t.title),qset=n.split(' ');let s=0;if(n===title)s+=140;else if(title.length>=4&&(title.includes(' ')?n.includes(title):(qset.length===1&&qset.includes(title))))s+=100;
 const fields=[...(t.aliases||[]),...(t.keywords||[])];for(const p of fields){const x=norm(p);if(!x)continue;if(n===x)s=Math.max(s,125);else if(x.length>5&&n.includes(x))s+=34}
