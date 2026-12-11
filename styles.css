@@ -366,3 +366,9 @@ body{background:var(--ui-bg);color:var(--ui-ink)}
 .panel-foot{color:var(--ui-muted)!important}
 .panel-foot b{color:var(--ui-accent-strong)!important}
 @media(max-width:560px){.lever-weight.shukher-weight{left:11%;width:88px;height:96px;top:-15px}}
+
+/* Section illustrations inspired by the LABEGE homepage concept */
+.area-illustration{width:148px;height:112px;right:18px;bottom:22px;display:grid;place-items:center;opacity:.94;pointer-events:none}
+.area-illustration svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 7px 8px color-mix(in srgb,var(--ui-accent-strong) 13%,transparent))}
+.area:nth-child(1) .area-illustration{color:#8c6b8d}.area:nth-child(2) .area-illustration{color:#b46d86}.area:nth-child(3) .area-illustration{color:#8b76bd}.area:nth-child(4) .area-illustration{color:#b17b51}
+@media(max-width:560px){.area-illustration{width:105px;height:86px;right:6px;bottom:20px}}
