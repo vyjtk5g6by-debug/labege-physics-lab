@@ -2398,7 +2398,7 @@ function thermoMktReset(key,count,temp){
     const theta=rnd()*Math.PI*2,phi=Math.acos(2*rnd()-1),speed=.19+rnd()*.12;
     particles.push({x:.12+rnd()*.76,y:.12+rnd()*.76,z:.12+rnd()*.76,
       vx:Math.cos(theta)*Math.sin(phi)*speed,vy:Math.sin(theta)*Math.sin(phi)*speed,vz:Math.cos(phi)*speed,
-      trail:[]});
+      trail:[],angle:rnd()*Math.PI*2,tilt:(rnd()-.5)*.8,spin:(rnd()-.5)*1.8});
   }
   thermoMktSim={key,particles,last:elapsed,temp,count};
 }
@@ -2410,7 +2410,7 @@ function thermoMktUpdate(key,count,temp,dt){
   for(let k=0;k<steps;k++){
     const ps=sim.particles;
     for(const p of ps){
-      p.x+=p.vx*step*3.1;p.y+=p.vy*step*3.1;p.z+=p.vz*step*3.1;
+      p.x+=p.vx*step*3.1;p.y+=p.vy*step*3.1;p.z+=p.vz*step*3.1;p.angle+=p.spin*step;p.tilt+=Math.sin(p.angle*.7)*step*.12;
       for(const axis of ["x","y","z"]){if(p[axis]<.055){p[axis]=.055;p["v"+axis]=Math.abs(p["v"+axis]);}else if(p[axis]>.945){p[axis]=.945;p["v"+axis]=-Math.abs(p["v"+axis]);}}
     }
     // Equal-mass elastic collisions: exchange normal components along the line of centres.
@@ -2452,12 +2452,36 @@ function thermoMktDrawCube(x,y,w,h,depth){
   for(const l of lines){ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]);ctx.stroke();}
   ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+9,y+8);ctx.lineTo(x+9,y+h-10);ctx.stroke();
 }
-function thermoMktDrawParticles(particles,x,y,w,h,depth,color){
-  const sorted=particles.map(p=>({p,q:thermoMktProject(x,y,w,h,p)})).sort((a,b)=>a.q.z-b.q.z);
-  for(const o of sorted){
-    const r=3.8+o.q.z*2.7;
-    thermoMktSphere3D(o.q.x,o.q.y,r,color,.8);
+function thermoMktBond(x1,y1,x2,y2,r){
+  ctx.save();ctx.lineCap="round";
+  ctx.strokeStyle="rgba(48,65,68,.72)";ctx.lineWidth=Math.max(2,r*.48);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.62)";ctx.lineWidth=Math.max(1,r*.14);
+  ctx.beginPath();ctx.moveTo(x1,y1-r*.12);ctx.lineTo(x2,y2-r*.12);ctx.stroke();ctx.restore();
+}
+function thermoMktAtom(x,y,r,color){
+  const g=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.04,x,y,r*1.08);
+  g.addColorStop(0,"#ffffff");g.addColorStop(.2,color);g.addColorStop(.72,color);g.addColorStop(1,"#26383c");
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle="rgba(31,48,53,.42)";ctx.lineWidth=.8;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x-r*.28,y-r*.34,r*.23,r*.12,-.45,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.86)";ctx.fill();
+}
+function thermoMktDrawMolecule(p,q,gasKey){
+  const r=4.8+q.z*2.0,ang=p.angle||0,tilt=p.tilt||0;
+  const dx=Math.cos(ang)*r*1.48,dy=Math.sin(ang)*r*1.05+tilt*r*.45;
+  let atoms;
+  if(gasKey==="co2") atoms=[{x:-dx,y:-dy*.45,r:r*.83,c:"#d95e56"},{x:0,y:0,r:r*.72,c:"#606e73"},{x:dx,y:dy*.45,r:r*.83,c:"#d95e56"}];
+  else if(gasKey==="h2") atoms=[{x:-dx*.68,y:-dy*.68,r:r*.72,c:"#e9f4f6"},{x:dx*.68,y:dy*.68,r:r*.72,c:"#b8dce8"}];
+  else {
+    const oxygen=(Math.abs(Math.sin((p.x*91+p.y*47)))>.58);
+    atoms=[{x:-dx*.72,y:-dy*.72,r:r*.78,c:oxygen?"#df655b":"#547fbd"},{x:dx*.72,y:dy*.72,r:r*.78,c:oxygen?"#df655b":"#547fbd"}];
   }
+  for(let i=0;i<atoms.length-1;i++)thermoMktBond(q.x+atoms[i].x,q.y+atoms[i].y,q.x+atoms[i+1].x,q.y+atoms[i+1].y,r);
+  for(const a of atoms)thermoMktAtom(q.x+a.x,q.y+a.y,a.r,a.c);
+}
+function thermoMktDrawParticles(particles,x,y,w,h,depth,color,gasKey){
+  const sorted=particles.map(p=>({p,q:thermoMktProject(x,y,w,h,p)})).sort((a,b)=>a.q.z-b.q.z);
+  for(const o of sorted)thermoMktDrawMolecule(o.p,o.q,gasKey||"air");
 }
 function thermoMktDrawPiston(x,y,w,h,depth,volume,particles,temp,gasKey){
   const vol=Math.max(.08,Math.min(1,(volume-2)/18)),pistonY=y+h*(1-vol);
@@ -2469,7 +2493,7 @@ function thermoMktDrawPiston(x,y,w,h,depth,volume,particles,temp,gasKey){
   ctx.fillStyle=body;ctx.fill();
   ctx.beginPath();ctx.rect(x+9,pistonY+7,w-18,y+h-pistonY-18);ctx.clip();
   const pts=particles.map(p=>({p,q:{x:x+14+p.x*(w-28)+p.z*depth*.35,y:pistonY+10+p.y*(y+h-pistonY-28)}})).sort((a,b)=>a.p.z-b.p.z);
-  for(const o of pts)thermoMktSphere3D(o.q.x,o.q.y,3.8+o.p.z*2.1,(thGas[gasKey]||thGas.air).col,.8);
+  for(const o of pts)thermoMktDrawMolecule(o.p,o.q,gasKey||"air");
   ctx.restore();
   // Machined piston, rod and cap.
   const metal=ctx.createLinearGradient(x,0,x+w,0);metal.addColorStop(0,"#35434a");metal.addColorStop(.18,"#f1f5f2");metal.addColorStop(.48,"#7c8e91");metal.addColorStop(.78,"#e7eeeb");metal.addColorStop(1,"#35434a");
@@ -2491,7 +2515,7 @@ function drawThermoMKT(w,h){
     thermoLabText(gas.n+"  ·  T = "+T+" K",34,105,15,"#52675b",700);
     const bx=195,by=165,bw=455,bh=300,dep=122;
     thermoMktDrawCube(bx,by,bw,bh,dep);
-    thermoMktDrawParticles(particles,bx,by,bw,bh,dep,gas.col);
+    thermoMktDrawParticles(particles,bx,by,bw,bh,dep,gas.col,th.gas);
     // Repaint front glass edges over particles.
     ctx.strokeStyle="rgba(255,255,255,.82)";ctx.lineWidth=3;ctx.strokeRect(bx,by,bw,bh);
     thermoLabText("УПРУГИЕ СТОЛКНОВЕНИЯ",205,by+bh+55,12,"#718078",700);
