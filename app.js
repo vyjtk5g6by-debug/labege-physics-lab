@@ -1538,16 +1538,16 @@ function setupDynamics3D(){
  layer.style.position='absolute';layer.style.left='0';layer.style.top=(sim.querySelector('.sim-head')?.offsetHeight||44)+'px';layer.style.width='100%';layer.style.height=canvas.clientHeight+'px';layer.style.zIndex='0';layer.style.pointerEvents='none';
  canvas.style.position='relative';canvas.style.zIndex='1';canvas.style.background='transparent';
  if(!dynamics3D.renderer){try{dynamics3D.renderer=new THREE.WebGLRenderer({canvas:layer,antialias:true,alpha:true});dynamics3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));dynamics3D.renderer.shadowMap.enabled=true;dynamics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;dynamics3D.renderer.outputEncoding=THREE.sRGBEncoding;dynamics3D.renderer.toneMapping=THREE.ACESFilmicToneMapping;dynamics3D.renderer.toneMappingExposure=1.15;}catch(err){dynamics3D.renderer=null;return;}}
- const scene=new THREE.Scene();scene.background=new THREE.Color('#f5f4ed');scene.fog=new THREE.Fog('#f5f4ed',10,24);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(themeColor('--scene-bg','#fff7fa'));scene.fog=new THREE.Fog(themeColor('--scene-bg','#fff7fa'),10,24);
  const camera=new THREE.PerspectiveCamera(34,1,.1,80);camera.position.set(0,5.5,10.8);camera.lookAt(0,1.15,0);
  scene.add(new THREE.HemisphereLight(0xeaf2ff,0x697267,2.1));
  const key=new THREE.DirectionalLight(0xfff2dc,3.2);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-8;key.shadow.camera.right=8;key.shadow.camera.top=8;key.shadow.camera.bottom=-8;scene.add(key);
  const fill=new THREE.DirectionalLight(0xc8dfff,1.15);fill.position.set(5,4,-5);scene.add(fill);
- const floorMat=dynMat('#d9ddd5',.12,.78);const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
+ const floorMat=dynMat(themeColor('--scene-soft','#fbe5ee'),.12,.78);const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
  const group=new THREE.Group();scene.add(group);
  dynamics3D.scene=scene;dynamics3D.camera=camera;dynamics3D.group=group;dynamics3D.model=null;dynamics3D.signature='';
- const steel=dynMat('#9ba8a1',.88,.23),darkSteel=dynMat('#35423c',.82,.3),rubber=dynMat('#202925',.05,.82),white=dynMat('#e8ece6',.3,.28),red=dynMat(themeColor('--ui-accent-strong','#a94370'),.2,.35),brass=dynMat('#b58a4e',.78,.24),glass=new THREE.MeshStandardMaterial({color:'#b9e2e8',metalness:.04,roughness:.16,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide}),waterMat=new THREE.MeshStandardMaterial({color:'#168fc8',metalness:.02,roughness:.22,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide});
- const floorLine=dynMat('#aeb6ad',.1,.7);
+ const steel=dynMat('#9ba8a1',.88,.23),darkSteel=dynMat('#34323a',.82,.3),rubber=dynMat('#25242a',.05,.82),white=dynMat('#f5f3f6',.3,.28),red=dynMat(themeColor('--ui-accent-strong','#a94370'),.2,.35),brass=dynMat('#b58a4e',.78,.24),glass=new THREE.MeshStandardMaterial({color:'#b9e2e8',metalness:.04,roughness:.16,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide}),waterMat=new THREE.MeshStandardMaterial({color:'#168fc8',metalness:.02,roughness:.22,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide});
+ const floorLine=dynMat(themeColor('--scene-grid','#f0d7e1'),.1,.7);
  dynamics3D.materials={steel,darkSteel,rubber,white,red,brass,glass,waterMat,floorLine};
  const m=active;
  if(m==='spring'){
