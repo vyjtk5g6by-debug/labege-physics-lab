@@ -349,3 +349,20 @@ body{background:var(--ui-bg);color:var(--ui-ink)}
 .hero-copy .eyebrow{color:var(--ui-accent-strong)!important}
 .area-bottom b{font-size:9px;letter-spacing:.08em}
 .subsection-icon svg{width:30px;height:30px}
+
+/* Theme-aware hero experiment with Shukher as the lever load */
+:root{--hero-panel:var(--ui-soft);--hero-scene:var(--ui-card);--hero-grid:color-mix(in srgb,var(--ui-accent-strong) 12%,transparent);--hero-beam:var(--ui-accent-strong);--hero-pivot:var(--ui-accent);--hero-force:var(--ui-accent-strong);--dog-accent:var(--ui-accent-strong)}
+.hero-panel{background:var(--hero-panel)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-line)!important;box-shadow:0 12px 30px color-mix(in srgb,var(--ui-accent-strong) 10%,transparent)!important}
+.panel-head,.panel-head span,.panel-foot,.panel-foot b{color:var(--ui-ink)!important}
+.hero-scene{background-color:var(--hero-scene)!important;background-image:linear-gradient(var(--hero-grid) 1px,transparent 1px),linear-gradient(90deg,var(--hero-grid) 1px,transparent 1px)!important;background-size:24px 24px!important;border-radius:16px!important}
+.lever-weight.shukher-weight{left:15%;top:-19px;width:98px;height:103px;background:transparent!important;color:inherit;display:block;transform:rotate(-7deg);z-index:2;overflow:visible}
+.shukher-weight svg{width:100%;height:100%;display:block;overflow:visible}
+.lever-beam{background:var(--hero-beam)!important;opacity:.9;height:5px}
+.lever-fulcrum{border-bottom-color:var(--hero-pivot)!important}
+.lever-force{background:var(--hero-force)!important}
+.lever-force:after{border-top-color:var(--hero-force)!important}
+.lever-force span{color:var(--hero-force)!important}
+.lever-arm{color:var(--ui-muted)!important}
+.panel-foot{color:var(--ui-muted)!important}
+.panel-foot b{color:var(--ui-accent-strong)!important}
+@media(max-width:560px){.lever-weight.shukher-weight{left:11%;width:88px;height:96px;top:-15px}}
