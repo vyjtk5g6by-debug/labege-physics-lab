@@ -7,8 +7,42 @@ function score(query,t){const n=norm(query),title=norm(t.title),qset=n.split(' '
 const fields=[...(t.aliases||[]),...(t.keywords||[])];for(const p of fields){const x=norm(p);if(!x)continue;if(n===x)s=Math.max(s,125);else if(x.length>5&&n.includes(x))s+=34}
 const qwords=n.split(' ').filter(x=>x.length>2&&!STOP.has(x));const corpus=norm([t.title,...fields].join(' ')).split(' ').filter(x=>x.length>2&&!STOP.has(x));let hits=0;for(const w of new Set(qwords)){if(corpus.some(x=>stemMatch(w,x)))hits++}s+=Math.min(hits*13,52);return s}
 function matches(query,topics){return topics.map(t=>({t,s:score(query,t)})).filter(x=>x.s>=13).sort((a,b)=>b.s-a.s)}
-function multiIntent(query,found){const n=norm(query);const explicit=/(^| )(и|а также|плюс|сравни|разниц\w*|отлич\w*|оба|обе|двух|две)( |$)/i.test(n)||/(последовательн\w*.*параллельн\w*|параллельн\w*.*последовательн\w*)/i.test(n);return explicit&&found.length>=2}
-function multiMatches(query,topics){const raw=norm(query);let segments=raw.split(/\s+(?:и|а также|плюс)\s+/).map(x=>x.trim()).filter(x=>x.length>=3);if(segments.length<2&&/(разниц|отлич|сравн)/.test(raw))segments=raw.split(/\s+от\s+/).map(x=>x.trim()).filter(x=>x.length>=3);const generic=new Set(['соединение','проводников','тела','линзу','линза','проводник']);const covers=(t,part)=>{const words=norm(part).split(' ').filter(w=>w.length>2&&!STOP.has(w)&&!([...generic].some(g=>stemMatch(w,g))));const corpus=norm([t.title,...(t.aliases||[]),...(t.keywords||[])].join(' ')).split(' ');return words.some(w=>corpus.some(x=>stemMatch(w,x)))};const ranked=segments.map(part=>matches(part,topics).slice(0,8));const shared=topics.filter(t=>segments.length>=2&&segments.every(part=>covers(t,part))).map(t=>({t,s:segments.reduce((sum,part)=>sum+score(part,t),0)})).sort((a,b)=>b.s-a.s);if(shared.length)return shared.slice(0,3);const picked=[];let matched=0;for(const list of ranked){const best=list[0];if(best){matched++;if(!picked.some(x=>x.t.id===best.t.id))picked.push(best)}}if(matched>=2&&picked.length)return picked;const all=matches(query,topics);return all.filter(x=>x.s>=all[0].s*.35).slice(0,4)}
+function detectConcepts(query,topics){
+const qwords=norm(query).split(' ').filter(w=>w.length>3&&!STOP.has(w));
+const generic=new Set(['соединение','проводников','проводник','тело','тел','формула','закон','физика','явление','движение','сила','энергия']);
+const found=[];
+for(const t of topics){
+ const labels=[t.title,...(t.aliases||[])].map(norm);
+ let best=0;
+ for(const label of labels){
+  const words=label.split(' ').filter(w=>w.length>3&&!STOP.has(w)&&!generic.has(w));
+  if(!words.length)continue;
+  const hits=words.filter(w=>qwords.some(q=>stemMatch(q,w))).length;
+  if(hits===words.length)best=Math.max(best,100+hits);
+  else if(words.length===1&&hits===1)best=Math.max(best,65);
+  else if(hits>=2)best=Math.max(best,70+hits);
+ }
+ if(best)found.push({t,s:best});
+}
+return found.sort((a,b)=>b.s-a.s);
+}
+function multiIntent(query,found,topics){
+const n=norm(query);
+const explicit=/(^| )(и|а также|плюс|сравни|разниц\w*|отлич\w*|оба|обе|двух|две)( |$)/i.test(n);
+const concepts=topics?detectConcepts(query,topics):found;
+return explicit&&concepts.length>=2;
+}
+function multiMatches(query,topics){
+const detected=detectConcepts(query,topics);
+if(detected.length>=2)return detected.slice(0,4);
+const raw=norm(query);
+let segments=raw.split(/\s+(?:и|а также|плюс)\s+/).map(x=>x.trim()).filter(x=>x.length>=3);
+if(segments.length<2&&/(разниц|отлич|сравн)/.test(raw))segments=raw.split(/\s+от\s+/).map(x=>x.trim()).filter(x=>x.length>=3);
+const picked=[];
+for(const part of segments){const best=matches(part,topics)[0];if(best&&!picked.some(x=>x.t.id===best.t.id))picked.push(best)}
+if(picked.length>=2)return picked.slice(0,4);
+const all=matches(query,topics);return all.filter(x=>x.s>=all[0].s*.35).slice(0,4);
+}
 
 window.BulldogEngine={norm,score,matches,multiIntent,multiMatches};
 })();
