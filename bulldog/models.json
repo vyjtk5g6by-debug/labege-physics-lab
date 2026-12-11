@@ -1,0 +1,283 @@
+{
+  "purpose": "Связь физических тем с существующими интерактивными моделями LABEGE. Это карта для будущего поиска и кнопки открытия модели.",
+  "open_function": "openModel",
+  "models": [
+    {
+      "id": "buoyancy",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · ДИНАМИКА",
+      "title": "Сила Архимеда",
+      "topic_ids": [
+        "archimedes_force"
+      ]
+    },
+    {
+      "id": "friction",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · ДИНАМИКА",
+      "title": "Сила трения",
+      "topic_ids": [
+        "friction_force"
+      ]
+    },
+    {
+      "id": "uniform",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · КИНЕМАТИКА",
+      "title": "Равномерное движение",
+      "topic_ids": [
+        "uniform_motion"
+      ]
+    },
+    {
+      "id": "energy",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · ЭНЕРГИЯ",
+      "title": "Кинетическая и потенциальная энергия",
+      "topic_ids": [
+        "work_power_energy",
+        "kinetic_potential_energy",
+        "potential_kinetic"
+      ]
+    },
+    {
+      "id": "newton",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · ДИНАМИКА",
+      "title": "Второй закон Ньютона · тележка и система сил",
+      "topic_ids": [
+        "newton_second"
+      ]
+    },
+    {
+      "id": "freefall",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · КИНЕМАТИКА",
+      "title": "Свободное падение",
+      "topic_ids": [
+        "free_fall"
+      ]
+    },
+    {
+      "id": "circular",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · КИНЕМАТИКА",
+      "title": "Движение по окружности",
+      "topic_ids": [
+        "circular_motion_kinematics"
+      ]
+    },
+    {
+      "id": "motion",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · КИНЕМАТИКА",
+      "title": "Равноускоренное движение",
+      "topic_ids": [
+        "accelerated_from_rest",
+        "accelerated_displacement",
+        "velocity_accelerated",
+        "acceleration"
+      ]
+    },
+    {
+      "id": "energyPend",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · ЭНЕРГИЯ",
+      "title": "Маятник: превращение энергии",
+      "topic_ids": [
+        "mechanical_energy_conservation"
+      ]
+    },
+    {
+      "id": "oscPend",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · КОЛЕБАНИЯ",
+      "title": "Колебательный маятник",
+      "topic_ids": [
+        "oscillations",
+        "harmonic_oscillations"
+      ]
+    },
+    {
+      "id": "ohm",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · ЦЕПИ",
+      "title": "Закон Ома",
+      "topic_ids": [
+        "ohm_law"
+      ]
+    },
+    {
+      "id": "series",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · ЦЕПИ",
+      "title": "Последовательное соединение",
+      "topic_ids": [
+        "series"
+      ]
+    },
+    {
+      "id": "parallel",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · ЦЕПИ",
+      "title": "Параллельное соединение",
+      "topic_ids": [
+        "parallel"
+      ]
+    },
+    {
+      "id": "power",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · МОЩНОСТЬ",
+      "title": "Мощность электрического тока",
+      "topic_ids": [
+        "electric_work_power"
+      ]
+    },
+    {
+      "id": "heating",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · ТЕПЛОВОЙ ЭФФЕКТ",
+      "title": "Закон Джоуля — Ленца",
+      "topic_ids": [
+        "joule_lenz"
+      ]
+    },
+    {
+      "id": "electroCharges",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · ЭЛЕКТРОСТАТИКА",
+      "title": "Электрические заряды и закон Кулона",
+      "topic_ids": [
+        "coulomb_field"
+      ]
+    },
+    {
+      "id": "magCoil",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · МАГНИТНОЕ ПОЛЕ",
+      "title": "Магнитное поле катушки",
+      "topic_ids": [
+        "solenoid_electromagnet"
+      ]
+    },
+    {
+      "id": "indFlux",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · ЭЛЕКТРОМАГНИТНАЯ ИНДУКЦИЯ",
+      "title": "Магнитный поток",
+      "topic_ids": [
+        "magnetic_flux"
+      ]
+    },
+    {
+      "id": "indFaraday",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · ЭЛЕКТРОМАГНИТНАЯ ИНДУКЦИЯ",
+      "title": "Закон электромагнитной индукции Фарадея",
+      "topic_ids": [
+        "electromagnetic_induction"
+      ]
+    },
+    {
+      "id": "indLenz",
+      "area": "electricity",
+      "tag": "ЭЛЕКТРОДИНАМИКА · ЭЛЕКТРОМАГНИТНАЯ ИНДУКЦИЯ",
+      "title": "Правило Ленца",
+      "topic_ids": [
+        "lenz"
+      ]
+    },
+    {
+      "id": "reflection",
+      "area": "optics",
+      "tag": "ОПТИКА · ОТРАЖЕНИЕ",
+      "title": "Отражение света",
+      "topic_ids": [
+        "reflection_light"
+      ]
+    },
+    {
+      "id": "mirrors",
+      "area": "optics",
+      "tag": "ОПТИКА · ЗЕРКАЛА",
+      "title": "Плоское зеркало",
+      "topic_ids": [
+        "plane_mirror"
+      ]
+    },
+    {
+      "id": "optics",
+      "area": "optics",
+      "tag": "ОПТИКА · ПРЕЛОМЛЕНИЕ",
+      "title": "Преломление света",
+      "topic_ids": [
+        "refraction"
+      ]
+    },
+    {
+      "id": "lens",
+      "area": "optics",
+      "tag": "ОПТИКА · ЛИНЗЫ",
+      "title": "Собирающая линза",
+      "topic_ids": [
+        "lenses",
+        "lens_images"
+      ]
+    },
+    {
+      "id": "prism",
+      "area": "optics",
+      "tag": "ОПТИКА · ДИСПЕРСИЯ",
+      "title": "Дисперсия света",
+      "topic_ids": [
+        "dispersion_colors"
+      ]
+    },
+    {
+      "id": "staticsLever",
+      "area": "mechanics",
+      "tag": "МЕХАНИКА · СТАТИКА",
+      "title": "Рычаг и момент силы",
+      "topic_ids": [
+        "lever_equilibrium"
+      ]
+    }
+  ],
+  "topic_model_links": {
+    "archimedes_force": "buoyancy",
+    "friction_force": "friction",
+    "uniform_motion": "uniform",
+    "work_power_energy": "energy",
+    "newton_second": "newton",
+    "free_fall": "freefall",
+    "circular_motion_kinematics": "circular",
+    "accelerated_from_rest": "motion",
+    "accelerated_displacement": "motion",
+    "velocity_accelerated": "motion",
+    "acceleration": "motion",
+    "kinetic_potential_energy": "energy",
+    "potential_kinetic": "energy",
+    "mechanical_energy_conservation": "energyPend",
+    "oscillations": "oscPend",
+    "harmonic_oscillations": "oscPend",
+    "ohm_law": "ohm",
+    "series": "series",
+    "parallel": "parallel",
+    "electric_work_power": "power",
+    "joule_lenz": "heating",
+    "coulomb_field": "electroCharges",
+    "solenoid_electromagnet": "magCoil",
+    "magnetic_flux": "indFlux",
+    "electromagnetic_induction": "indFaraday",
+    "lenz": "indLenz",
+    "reflection_light": "reflection",
+    "plane_mirror": "mirrors",
+    "refraction": "optics",
+    "lenses": "lens",
+    "lens_images": "lens",
+    "dispersion_colors": "prism",
+    "lever_equilibrium": "staticsLever"
+  },
+  "unmatched_note": "Отсутствие привязки не означает отсутствие ответа: Бульдог должен объяснить тему и не показывать кнопку модели, если соответствующей модели нет."
+}
