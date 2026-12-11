@@ -1,7 +1,7 @@
 (() => {
   const KEY = 'labege-user-settings-v1';
   const defaults = {
-    theme: 'pink', accent: 'rose', textSize: 'normal', density: 'comfortable',
+    theme: 'pink', textSize: 'normal', density: 'comfortable',
     animations: true, contrast: false, largeControls: false,
     hints: true, explanations: true
   };
@@ -16,7 +16,6 @@
 
   function apply() {
     root.dataset.theme = settings.theme;
-    root.dataset.accent = settings.accent;
     root.dataset.textSize = settings.textSize;
     root.dataset.density = settings.density;
     root.dataset.animations = String(settings.animations);
