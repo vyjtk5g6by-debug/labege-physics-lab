@@ -1546,7 +1546,7 @@ function setupDynamics3D(){
  const floorMat=dynMat('#d9ddd5',.12,.78);const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;scene.add(floor);
  const group=new THREE.Group();scene.add(group);
  dynamics3D.scene=scene;dynamics3D.camera=camera;dynamics3D.group=group;dynamics3D.model=null;dynamics3D.signature='';
- const steel=dynMat('#9ba8a1',.88,.23),darkSteel=dynMat('#35423c',.82,.3),rubber=dynMat('#202925',.05,.82),white=dynMat('#e8ece6',.3,.28),red=dynMat('#c95d50',.2,.35),brass=dynMat('#b58a4e',.78,.24),glass=new THREE.MeshStandardMaterial({color:'#b9e2e8',metalness:.04,roughness:.16,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide}),waterMat=new THREE.MeshStandardMaterial({color:'#168fc8',metalness:.02,roughness:.22,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide});
+ const steel=dynMat('#9ba8a1',.88,.23),darkSteel=dynMat('#35423c',.82,.3),rubber=dynMat('#202925',.05,.82),white=dynMat('#e8ece6',.3,.28),red=dynMat(themeColor('--ui-accent-strong','#a94370'),.2,.35),brass=dynMat('#b58a4e',.78,.24),glass=new THREE.MeshStandardMaterial({color:'#b9e2e8',metalness:.04,roughness:.16,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide}),waterMat=new THREE.MeshStandardMaterial({color:'#168fc8',metalness:.02,roughness:.22,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide});
  const floorLine=dynMat('#aeb6ad',.1,.7);
  dynamics3D.materials={steel,darkSteel,rubber,white,red,brass,glass,waterMat,floorLine};
  const m=active;
