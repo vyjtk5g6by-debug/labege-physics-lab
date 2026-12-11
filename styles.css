@@ -329,3 +329,13 @@ body{background:var(--ui-bg);color:var(--ui-ink)}
 :root[data-animations="false"] *, :root[data-animations="false"] *::before,:root[data-animations="false"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 :root[data-theme="dark"] .settings-dialog{box-shadow:0 28px 90px #0009}
 @media(max-width:560px){.settings-overlay{padding:8px;align-items:center}.settings-dialog{max-height:calc(100dvh - 16px);border-radius:19px}.settings-header{padding:20px 18px 16px}.settings-header h2{font-size:25px}.settings-content{padding:5px 18px}.settings-footer{padding:14px 18px;align-items:flex-start;flex-direction:column}.setting-field{align-items:flex-start;flex-direction:column;gap:8px}.setting-field select{width:100%}.settings-button{width:38px;height:38px}}
+
+/* Illustrated subject cards: original vector artwork, no emoji glyphs */
+.area{overflow:hidden;min-height:174px}
+.area-illustration{position:absolute;right:13px;bottom:27px;width:112px;height:82px;display:grid;place-items:center;opacity:.82;pointer-events:none}
+.area-illustration svg{width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.area:nth-child(1) .area-illustration{color:#718b53}.area:nth-child(2) .area-illustration{color:#b46d86}.area:nth-child(3) .area-illustration{color:#8b76bd}.area:nth-child(4) .area-illustration{color:#b17b51}
+.area-title{position:relative;z-index:1;max-width:65%}
+.area-open{font:9px Consolas,monospace;letter-spacing:.08em;color:var(--ui-muted)!important}
+.area-bottom{position:relative;z-index:1}
+@media(max-width:560px){.area-illustration{width:94px;height:70px;right:8px;bottom:24px}.area{min-height:155px}}
