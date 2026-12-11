@@ -1,0 +1,2099 @@
+{
+  "description": "Автоматически сгенерированные запросы по каждой теме базы 7–9 классов плюс многотемные сценарии.",
+  "generated_from": "grade-7.json, grade-8.json, grade-9.json",
+  "count": 209,
+  "cases": [
+    {
+      "prompt": "Объясни тему: Воздухоплавание",
+      "expected": [
+        "aeronautics"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Агрегатные состояния вещества",
+      "expected": [
+        "aggregate_states"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Вес воздуха. Атмосферное давление",
+      "expected": [
+        "air_weight_pressure"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Атмосферное давление на различных высотах",
+      "expected": [
+        "altitude_pressure"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Выталкивающая сила. Закон Архимеда",
+      "expected": [
+        "archimedes_force"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Почему существует воздушная оболочка Земли",
+      "expected": [
+        "atmosphere_exists"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Измерение массы тела на весах",
+      "expected": [
+        "balance_mass"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Барометр-анероид",
+      "expected": [
+        "barometer"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Броуновское движение",
+      "expected": [
+        "brownian_motion"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Центр тяжести тела",
+      "expected": [
+        "center_gravity"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Сообщающиеся сосуды",
+      "expected": [
+        "communicating_vessels"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Масса и плотность",
+      "expected": [
+        "density"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Расчёт массы и объёма по плотности",
+      "expected": [
+        "density_calc"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Диффузия в газах, жидкостях и твёрдых телах",
+      "expected": [
+        "diffusion"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Динамометр",
+      "expected": [
+        "dynamometer"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Коэффициент полезного действия механизма",
+      "expected": [
+        "efficiency"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Энергия",
+      "expected": [
+        "energy_concept"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Превращение одного вида механической энергии в другой",
+      "expected": [
+        "energy_transform"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Условия равновесия тел",
+      "expected": [
+        "equilibrium_bodies"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Плавание тел",
+      "expected": [
+        "floating_conditions"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Действие жидкости и газа на погружённое тело",
+      "expected": [
+        "fluid_gas_force"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Давление в жидкости и газе",
+      "expected": [
+        "fluid_pressure"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Сила",
+      "expected": [
+        "force_concept"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Сила тяжести и вес тела",
+      "expected": [
+        "force_gravity_weight"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Единицы силы. Связь силы тяжести с массой",
+      "expected": [
+        "force_units"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Сила трения",
+      "expected": [
+        "friction_force"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Трение в природе и технике",
+      "expected": [
+        "friction_nature"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Трение покоя",
+      "expected": [
+        "friction_static"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Равенство работ при использовании простых механизмов. Золотое правило механики",
+      "expected": [
+        "golden_rule"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Явление тяготения. Сила тяжести",
+      "expected": [
+        "gravity_phenomenon"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Сила тяжести на других планетах",
+      "expected": [
+        "gravity_planets"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Сила упругости. Закон Гука",
+      "expected": [
+        "hooke_law"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Гидравлический пресс",
+      "expected": [
+        "hydraulic_press"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Инерция",
+      "expected": [
+        "inertia"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Взаимодействие тел",
+      "expected": [
+        "interaction_bodies"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Рычаг. Равновесие сил на рычаге",
+      "expected": [
+        "lever_equilibrium"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Рычаги в технике, быту и природе",
+      "expected": [
+        "levers_applications"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Расчёт давления жидкости на дно и стенки сосуда",
+      "expected": [
+        "liquid_pressure_calc"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Манометры",
+      "expected": [
+        "manometer"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Масса тела. Единицы массы",
+      "expected": [
+        "mass"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Строение вещества",
+      "expected": [
+        "matter_structure"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Физические величины и измерения",
+      "expected": [
+        "physical_quantities"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Точность и погрешность измерений",
+      "expected": [
+        "measurement_error"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Механическое движение",
+      "expected": [
+        "mechanical_motion"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Механическая работа. Единицы работы",
+      "expected": [
+        "mechanical_work"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Взаимное притяжение и отталкивание молекул",
+      "expected": [
+        "molecular_forces"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Молекулярное строение твёрдых тел, жидкостей и газов",
+      "expected": [
+        "molecular_structure_states"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Молекулы",
+      "expected": [
+        "molecules"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Момент силы",
+      "expected": [
+        "moment_force"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Равномерное и неравномерное движение",
+      "expected": [
+        "motion_types"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Наблюдения и опыты",
+      "expected": [
+        "observation_experiment"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Передача давления жидкостями и газами. Закон Паскаля",
+      "expected": [
+        "pascal_law"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Расчёт пути и времени движения",
+      "expected": [
+        "path_time"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Некоторые физические термины",
+      "expected": [
+        "physical_terms"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Физика и техника",
+      "expected": [
+        "physics_technology"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Поршневой жидкостный насос",
+      "expected": [
+        "piston_pump"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Потенциальная и кинетическая энергия",
+      "expected": [
+        "potential_kinetic"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Мощность. Единицы мощности",
+      "expected": [
+        "power"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Давление твёрдых тел и жидкостей",
+      "expected": [
+        "pressure"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Способы уменьшения и увеличения давления",
+      "expected": [
+        "pressure_change"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Давление. Единицы давления",
+      "expected": [
+        "pressure_units"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Применение закона равновесия рычага к блоку",
+      "expected": [
+        "pulley"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Сложение сил, направленных по одной прямой. Равнодействующая",
+      "expected": [
+        "resultant_collinear"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Плавание судов",
+      "expected": [
+        "ships"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Простые механизмы",
+      "expected": [
+        "simple_machines"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Измерение атмосферного давления. Опыт Торричелли",
+      "expected": [
+        "torricelli"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Механическое движение и скорость",
+      "expected": [
+        "uniform_motion"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Вес тела",
+      "expected": [
+        "weight_body"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Что изучает физика",
+      "expected": [
+        "what_physics_studies"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Механическая работа, мощность и энергия",
+      "expected": [
+        "work_power_energy"
+      ],
+      "kind": "single",
+      "grade": [
+        7
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Агрегатные состояния вещества",
+      "expected": [
+        "aggregate_states"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Броуновское движение",
+      "expected": [
+        "brownian_motion"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Диффузия в газах, жидкостях и твёрдых телах",
+      "expected": [
+        "diffusion"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Превращение одного вида механической энергии в другой",
+      "expected": [
+        "energy_transform"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Строение вещества",
+      "expected": [
+        "matter_structure"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Молекулярное строение твёрдых тел, жидкостей и газов",
+      "expected": [
+        "molecular_structure_states"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Смачивание и несмачивание. Капиллярные явления",
+      "expected": [
+        "wetting_capillary"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Температура",
+      "expected": [
+        "temperature"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Внутренняя энергия",
+      "expected": [
+        "internal_energy"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Способы изменения внутренней энергии тела",
+      "expected": [
+        "change_internal_energy"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Теплопроводность",
+      "expected": [
+        "thermal_conduction"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Конвекция",
+      "expected": [
+        "convection"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Излучение",
+      "expected": [
+        "radiation"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Количество теплоты",
+      "expected": [
+        "heat_quantity"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Удельная теплоёмкость",
+      "expected": [
+        "specific_heat"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Расчёт количества теплоты. Уравнение теплового баланса",
+      "expected": [
+        "heat_balance"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Энергия топлива. Удельная теплота сгорания",
+      "expected": [
+        "fuel"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Плавление и отвердевание кристаллических тел",
+      "expected": [
+        "melting_solidification"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: График плавления и отвердевания кристаллических тел",
+      "expected": [
+        "melting_graph"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Удельная теплота плавления",
+      "expected": [
+        "latent_fusion"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Испарение. Конденсация. Насыщенный и ненасыщенный пар",
+      "expected": [
+        "evaporation"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Поглощение энергии при испарении. Выделение энергии при конденсации",
+      "expected": [
+        "evaporation_energy"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Влажность воздуха. Способы определения влажности",
+      "expected": [
+        "humidity"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Кипение",
+      "expected": [
+        "boiling"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Удельная теплота парообразования",
+      "expected": [
+        "vaporization_heat"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Работа газа и пара при расширении",
+      "expected": [
+        "gas_work"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Двигатель внутреннего сгорания",
+      "expected": [
+        "ice"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Паровая турбина",
+      "expected": [
+        "steam_turbine"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: КПД теплового двигателя",
+      "expected": [
+        "heat_engine_efficiency"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Электризация тел при соприкосновении. Взаимодействие заряженных тел",
+      "expected": [
+        "electrification"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Электроскоп. Проводники и непроводники электричества",
+      "expected": [
+        "electroscope"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Закон Кулона. Электрическое поле",
+      "expected": [
+        "coulomb_field"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Делимость электрического заряда. Электрон",
+      "expected": [
+        "charge_quantization"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Строение атома",
+      "expected": [
+        "atom_structure"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Объяснение электрических явлений. Закон сохранения электрического заряда",
+      "expected": [
+        "charge_conservation"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Статическое электричество, его учёт и использование",
+      "expected": [
+        "static_electricity"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Электрический ток. Источники электрического тока",
+      "expected": [
+        "electric_current"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Электрическая цепь и её составные части",
+      "expected": [
+        "circuit"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Электрический ток в металлах",
+      "expected": [
+        "current_metals"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Действия электрического тока",
+      "expected": [
+        "current_effects"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Сила тока. Измерение силы тока",
+      "expected": [
+        "current_strength"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Электрическое напряжение. Измерение напряжения",
+      "expected": [
+        "voltage"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Электрическое сопротивление проводника. Закон Ома для участка цепи",
+      "expected": [
+        "ohm_law"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Расчёт сопротивления проводника. Удельное сопротивление",
+      "expected": [
+        "resistivity"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Примеры расчёта сопротивления, силы тока и напряжения",
+      "expected": [
+        "ohm_examples"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Реостаты",
+      "expected": [
+        "rheostat"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Последовательное соединение проводников",
+      "expected": [
+        "series"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Параллельное соединение проводников",
+      "expected": [
+        "parallel"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Работа и мощность электрического тока",
+      "expected": [
+        "electric_work_power"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Нагревание проводников электрическим током. Закон Джоуля—Ленца",
+      "expected": [
+        "joule_lenz"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Лампа освещения. Электрические нагревательные приборы",
+      "expected": [
+        "lamps_heaters"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Короткое замыкание. Предохранители",
+      "expected": [
+        "short_circuit"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Постоянные магниты",
+      "expected": [
+        "permanent_magnets"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Магнитное поле",
+      "expected": [
+        "magnetic_field"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Магнитное поле проводников с током и постоянных магнитов. Магнитные линии",
+      "expected": [
+        "magnetic_lines"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Магнитное поле катушки с током. Электромагниты",
+      "expected": [
+        "solenoid_electromagnet"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Магнитное поле Земли",
+      "expected": [
+        "earth_magnetic"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Действие магнитного поля на проводник с током. Правило левой руки",
+      "expected": [
+        "force_on_current"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Индукция магнитного поля",
+      "expected": [
+        "magnetic_induction"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Электрический двигатель",
+      "expected": [
+        "electric_motor"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Магнитный поток",
+      "expected": [
+        "magnetic_flux"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Явление электромагнитной индукции",
+      "expected": [
+        "electromagnetic_induction"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Направление индукционного тока. Правило Ленца",
+      "expected": [
+        "lenz"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Способы получения электрической энергии",
+      "expected": [
+        "electric_generation"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Передача электрической энергии",
+      "expected": [
+        "electric_transmission"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Закон сохранения и превращения энергии в механических и тепловых процессах",
+      "expected": [
+        "energy_conservation_thermal"
+      ],
+      "kind": "single",
+      "grade": [
+        8
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Сила трения",
+      "expected": [
+        "friction_force"
+      ],
+      "kind": "single",
+      "grade": [
+        7,
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Материальная точка. Система отсчёта",
+      "expected": [
+        "material_point"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Перемещение",
+      "expected": [
+        "displacement"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Определение координаты движущегося тела",
+      "expected": [
+        "coordinate_motion"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Перемещение при равномерном прямолинейном движении",
+      "expected": [
+        "uniform_displacement"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Равноускоренное движение. Ускорение",
+      "expected": [
+        "acceleration"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Скорость равноускоренного движения. График скорости",
+      "expected": [
+        "velocity_accelerated"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Перемещение при равноускоренном движении",
+      "expected": [
+        "accelerated_displacement"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Равноускоренное движение без начальной скорости",
+      "expected": [
+        "accelerated_from_rest"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Движение по окружности. Период и частота",
+      "expected": [
+        "circular_motion_kinematics"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Относительность движения",
+      "expected": [
+        "relativity_motion"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Первый закон Ньютона. Инерциальные системы",
+      "expected": [
+        "newton_first"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Второй закон Ньютона",
+      "expected": [
+        "newton_second"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Третий закон Ньютона",
+      "expected": [
+        "newton_third"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Свободное падение тел",
+      "expected": [
+        "free_fall"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Закон всемирного тяготения",
+      "expected": [
+        "gravitation"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Ускорение свободного падения на Земле и планетах",
+      "expected": [
+        "gravity_acceleration"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Деформация. Сила упругости. Закон Гука",
+      "expected": [
+        "elastic_force"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Вес тела при движении с ускорением. Невесомость",
+      "expected": [
+        "weight_acceleration"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Динамика криволинейного движения",
+      "expected": [
+        "curvilinear_dynamics"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Искусственные спутники Земли. Космические скорости",
+      "expected": [
+        "satellites"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Условия равновесия. Центр тяжести",
+      "expected": [
+        "equilibrium_center"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Виды равновесия тел",
+      "expected": [
+        "equilibrium_types"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Импульс тела. Закон сохранения импульса",
+      "expected": [
+        "momentum_conservation"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Реактивное движение. Ракеты",
+      "expected": [
+        "rocket_motion"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Работа силы. Мощность",
+      "expected": [
+        "work_power"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Кинетическая и потенциальная энергия",
+      "expected": [
+        "kinetic_potential_energy"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Закон сохранения механической энергии",
+      "expected": [
+        "mechanical_energy_conservation"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Колебательное движение. Свободные колебания",
+      "expected": [
+        "oscillations"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Амплитуда, период и частота колебаний",
+      "expected": [
+        "oscillation_parameters"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Гармонические колебания. Математический маятник",
+      "expected": [
+        "harmonic_oscillations"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Затухающие и вынужденные колебания",
+      "expected": [
+        "damped_forced_oscillations"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Резонанс",
+      "expected": [
+        "resonance"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Распространение колебаний в среде. Волны",
+      "expected": [
+        "waves"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Продольные и поперечные волны",
+      "expected": [
+        "wave_types"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Длина волны и скорость распространения",
+      "expected": [
+        "wavelength_speed"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Источники звука. Звуковые колебания",
+      "expected": [
+        "sound_sources"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Высота, тембр и громкость звука",
+      "expected": [
+        "sound_properties"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Распространение звука. Скорость звука",
+      "expected": [
+        "sound_propagation"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Отражение звука. Эхо и звуковой резонанс",
+      "expected": [
+        "sound_reflection"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Источники света. Распространение света",
+      "expected": [
+        "light_sources"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Отражение света. Закон отражения",
+      "expected": [
+        "reflection_light"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Плоское зеркало",
+      "expected": [
+        "plane_mirror"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Преломление света. Полное внутреннее отражение",
+      "expected": [
+        "refraction"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Линзы. Оптическая сила",
+      "expected": [
+        "lenses"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Изображения, даваемые линзой",
+      "expected": [
+        "lens_images"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Глаз и зрение. Близорукость и дальнозоркость",
+      "expected": [
+        "eye_vision"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Оптические приборы",
+      "expected": [
+        "optical_instruments"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Интерференция и дифракция света",
+      "expected": [
+        "interference_diffraction"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Физический смысл показателя преломления",
+      "expected": [
+        "index_refraction_meaning"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Дисперсия света. Цвета тел",
+      "expected": [
+        "dispersion_colors"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Типы оптических спектров. Спектральный анализ",
+      "expected": [
+        "optical_spectra"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Электромагнитное поле и электромагнитные волны",
+      "expected": [
+        "em_field_waves"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Свойства электромагнитных волн",
+      "expected": [
+        "em_wave_properties"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Диапазоны электромагнитных волн",
+      "expected": [
+        "em_spectrum"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Развитие взглядов на природу света",
+      "expected": [
+        "nature_of_light"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Радиоактивность. Модели атомов",
+      "expected": [
+        "radioactivity_models"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Поглощение и испускание света атомами. Линейчатые спектры",
+      "expected": [
+        "atomic_spectra"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Радиоактивные превращения. Закон распада",
+      "expected": [
+        "radioactive_decay"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Экспериментальные методы исследования частиц",
+      "expected": [
+        "particle_detection"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Открытие протона и нейтрона",
+      "expected": [
+        "proton_neutron"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Состав атомного ядра. Изотопы. Ядерные силы",
+      "expected": [
+        "nuclear_structure"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Энергия связи. Дефект массы",
+      "expected": [
+        "binding_energy"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Деление ядер урана. Цепная реакция",
+      "expected": [
+        "nuclear_fission"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Ядерный реактор. АЭС",
+      "expected": [
+        "nuclear_reactor"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Атомная энергетика: возможности и проблемы",
+      "expected": [
+        "nuclear_energy"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Биологическое действие радиации. Дозы и защита",
+      "expected": [
+        "radiation_biology"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Объясни тему: Термоядерная реакция",
+      "expected": [
+        "thermonuclear"
+      ],
+      "kind": "single",
+      "grade": [
+        9
+      ]
+    },
+    {
+      "prompt": "Я не понимаю последовательное и параллельное соединение проводников",
+      "expected": [
+        "series",
+        "parallel"
+      ],
+      "kind": "multi"
+    },
+    {
+      "prompt": "Объясни разницу между последовательным и параллельным соединением",
+      "expected": [
+        "series",
+        "parallel"
+      ],
+      "kind": "multi"
+    },
+    {
+      "prompt": "Чем отличаются сила тяжести и вес тела?",
+      "expected": [
+        "force_gravity_weight",
+        "weight_body"
+      ],
+      "kind": "multi"
+    },
+    {
+      "prompt": "Расскажи про испарение и конденсацию",
+      "expected": [
+        "evaporation"
+      ],
+      "kind": "multi"
+    },
+    {
+      "prompt": "Сравни собирающую и рассеивающую линзу",
+      "expected": [
+        "lenses"
+      ],
+      "kind": "multi"
+    }
+  ]
+}
