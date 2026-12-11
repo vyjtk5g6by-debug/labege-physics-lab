@@ -261,12 +261,12 @@ button,input,select,textarea{font-family:inherit}.param-input-row{display:grid;g
 
 
 /* Complete monochrome UI palettes. These variables are only used by site chrome, never by physics scenes. */
-:root{--ui-bg:#fff4f8;--ui-card:#fffafd;--ui-soft:#fbe5ee;--ui-line:#edcbd9;--ui-ink:#54283b;--ui-muted:#885d70;--ui-accent:#d96f9b;--ui-accent-strong:#a94370}
-:root[data-theme="blue"]{--ui-bg:#f0f7ff;--ui-card:#fafdff;--ui-soft:#e0efff;--ui-line:#c4dbf2;--ui-ink:#203d5c;--ui-muted:#567491;--ui-accent:#6b9ed1;--ui-accent-strong:#376d9f}
-:root[data-theme="green"]{--ui-bg:#f1faf4;--ui-card:#fbfffc;--ui-soft:#e1f3e7;--ui-line:#c8e3d0;--ui-ink:#254b34;--ui-muted:#587b64;--ui-accent:#79ad88;--ui-accent-strong:#477b57}
-:root[data-theme="purple"]{--ui-bg:#f7f3ff;--ui-card:#fdfbff;--ui-soft:#ece5fb;--ui-line:#d9cbed;--ui-ink:#44345f;--ui-muted:#74628d;--ui-accent:#a18bd0;--ui-accent-strong:#7157a5}
-:root[data-theme="light"]{--ui-bg:#f5f6f8;--ui-card:#fff;--ui-soft:#e9edf2;--ui-line:#d9dfe7;--ui-ink:#28313d;--ui-muted:#66717f;--ui-accent:#71869f;--ui-accent-strong:#4e647d}
-:root[data-theme="dark"]{--ui-bg:#191b20;--ui-card:#24272e;--ui-soft:#30343d;--ui-line:#424854;--ui-ink:#f0edf4;--ui-muted:#b8b2c1;--ui-accent:#b09add;--ui-accent-strong:#c5b2ec}
+:root{--ui-bg:#fff4f8;--ui-card:#fffafd;--ui-soft:#fbe5ee;--ui-line:#edcbd9;--ui-ink:#54283b;--ui-muted:#885d70;--ui-accent:#d96f9b;--ui-accent-strong:#a94370;--scene-bg:#fff7fa;--scene-grid:#f0d7e1;--scene-panel:rgba(255,250,253,.95)}
+:root[data-theme="blue"]{--ui-bg:#f0f7ff;--ui-card:#fafdff;--ui-soft:#e0efff;--ui-line:#c4dbf2;--ui-ink:#203d5c;--ui-muted:#567491;--ui-accent:#6b9ed1;--ui-accent-strong:#376d9f;--scene-bg:#f5faff;--scene-grid:#d9e9f8;--scene-panel:rgba(250,253,255,.95)}
+:root[data-theme="green"]{--ui-bg:#f1faf4;--ui-card:#fbfffc;--ui-soft:#e1f3e7;--ui-line:#c8e3d0;--ui-ink:#254b34;--ui-muted:#587b64;--ui-accent:#79ad88;--ui-accent-strong:#477b57;--scene-bg:#f6fcf8;--scene-grid:#d8eadf;--scene-panel:rgba(251,255,252,.95)}
+:root[data-theme="purple"]{--ui-bg:#f7f3ff;--ui-card:#fdfbff;--ui-soft:#ece5fb;--ui-line:#d9cbed;--ui-ink:#44345f;--ui-muted:#74628d;--ui-accent:#a18bd0;--ui-accent-strong:#7157a5;--scene-bg:#faf7ff;--scene-grid:#e6dcf4;--scene-panel:rgba(253,251,255,.95)}
+:root[data-theme="light"]{--ui-bg:#f5f6f8;--ui-card:#fff;--ui-soft:#e9edf2;--ui-line:#d9dfe7;--ui-ink:#28313d;--ui-muted:#66717f;--ui-accent:#71869f;--ui-accent-strong:#4e647d;--scene-bg:#fafbfc;--scene-grid:#e4e8ee;--scene-panel:rgba(255,255,255,.95)}
+:root[data-theme="dark"]{--ui-bg:#191b20;--ui-card:#24272e;--ui-soft:#30343d;--ui-line:#424854;--ui-ink:#f0edf4;--ui-muted:#b8b2c1;--ui-accent:#b09add;--ui-accent-strong:#c5b2ec;--scene-bg:#22252d;--scene-grid:#3b404c;--scene-panel:rgba(36,39,46,.96)}
 body{background:var(--ui-bg);color:var(--ui-ink)}
 .top,main{background:var(--ui-bg);border-color:var(--ui-line)}
 .top nav a,.top-index,.hero-copy>p,.hero-copy .eyebrow,.areas-heading>span,.about p{color:var(--ui-muted)}
@@ -349,3 +349,17 @@ body{background:var(--ui-bg);color:var(--ui-ink)}
 .hero-copy .eyebrow{color:var(--ui-accent-strong)!important}
 .area-bottom b{font-size:9px;letter-spacing:.08em}
 .subsection-icon svg{width:30px;height:30px}
+
+/* Theme-aware model workspaces: scene surfaces follow the selected site palette. */
+.sim{background:var(--scene-bg);border-color:var(--ui-line)}
+.sim-head{background:var(--ui-soft);color:var(--ui-ink);border-bottom:1px solid var(--ui-line)}
+.sim-head span{color:var(--ui-accent-strong)}
+#labCanvas,#graphCanvas{background:var(--scene-bg)}
+.sim-tools,.buttons{background:var(--ui-soft);border-color:var(--ui-line);color:var(--ui-muted)}
+.sim-tools b,.time-scrub span{color:var(--ui-accent-strong)}
+.formula{background:var(--ui-soft);border:1px solid var(--ui-line)}
+.formula small,.controls #explain{color:var(--ui-muted)}
+.formula strong,.formula #result{color:var(--ui-ink)}
+.model-insight{background:var(--ui-soft);border-color:var(--ui-line);color:var(--ui-ink)}
+.param-input-row input[type=range]{accent-color:var(--ui-accent)}
+:root[data-theme="dark"] .sim-head{background:var(--ui-soft);color:var(--ui-ink)}
