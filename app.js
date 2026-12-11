@@ -2307,7 +2307,19 @@ function thermoLabIce(x,y,s,variant=0){const g=ctx.createLinearGradient(x,y,x+s,
 function thermoLabMetal(x,y,w,h,mat,hot){thermoLabShadow(x+w/2,y+h+5,w*.58,11);const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,hot?"#f1bd8b":"#edf0ef");g.addColorStop(.22,mat==="iron"?"#687781":"#aab5ba");g.addColorStop(.52,hot?"#a85b3c":"#66747d");g.addColorStop(.8,hot?"#e6a16c":"#d4dadd");g.addColorStop(1,hot?"#754337":"#52616a");thermoLabRound(x,y,w,h,8,g,"#53616a");ctx.strokeStyle="rgba(255,255,255,.6)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+12,y+7);ctx.lineTo(x+w-18,y+7);ctx.stroke();if(hot){const glow=ctx.createRadialGradient(x+w/2,y+h/2,2,x+w/2,y+h/2,w*.65);glow.addColorStop(0,"rgba(255,178,103,.32)");glow.addColorStop(1,"rgba(239,121,93,0)");ctx.fillStyle=glow;ctx.fillRect(x-25,y-25,w+50,h+50);}}
 function thermoLabCrucible(x,y,w,mat,frac){thermoLabShadow(x+w/2,y+132,w*.6,10);const g=ctx.createLinearGradient(x,y,x+w,y+125);g.addColorStop(0,"#68746d");g.addColorStop(.5,"#29342f");g.addColorStop(1,"#111a16");ctx.beginPath();ctx.moveTo(x+8,y);ctx.lineTo(x+23,y+112);ctx.quadraticCurveTo(x+w/2,y+142,x+w-23,y+112);ctx.lineTo(x+w-8,y);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#202a25";ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.ellipse(x+w/2,y+5,w/2-7,10,0,0,Math.PI*2);ctx.fillStyle="#101816";ctx.fill();ctx.strokeStyle="#89958c";ctx.lineWidth=3;ctx.stroke();const molten=ctx.createLinearGradient(0,y,0,y+35);molten.addColorStop(0,"#fff0ad");molten.addColorStop(.35,mat==="iron"?"#ff8738":"#ffad4b");molten.addColorStop(1,"#a83e23");ctx.beginPath();ctx.ellipse(x+w/2,y+10,w*.39,6,0,0,Math.PI*2);ctx.fillStyle=molten;ctx.fill();for(let i=0;i<4;i++){const xx=x+24+(i*37+elapsed*12)%(w-48),yy=y-8-((elapsed*13+i*19)%32);ctx.beginPath();ctx.arc(xx,yy,2,0,Math.PI*2);ctx.fillStyle="rgba(255,218,156,.7)";ctx.fill();}}
 function thermoLabSteam(x,y){ctx.save();ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=3;for(let i=0;i<4;i++){ctx.beginPath();for(let j=0;j<=12;j++){const xx=x+(i-1.5)*13+Math.sin(j*.55+elapsed+i)*5,yy=y-j*5-(elapsed*8%18);if(!j)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}ctx.stroke();}ctx.restore();}
-function thermoLabFlame(x,y,w,h){const glow=ctx.createRadialGradient(x+w/2,y+h*.6,2,x+w/2,y+h*.6,w*.7);glow.addColorStop(0,"rgba(255,167,60,.55)");glow.addColorStop(1,"rgba(255,116,43,0)");ctx.fillStyle=glow;ctx.fillRect(x-w*.25,y-h*.25,w*1.5,h*1.5);for(let i=0;i<5;i++){const xx=x+w*(.18+i*.16),f=Math.sin(elapsed*8+i*1.7)*5;ctx.beginPath();ctx.moveTo(xx-10,y+h);ctx.bezierCurveTo(xx-22,y+h*.55,xx+8+f,y+h*.42,xx,y);ctx.bezierCurveTo(xx+22,y+h*.48,xx+17,y+h*.78,xx+10,y+h);ctx.closePath();const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,"#fff1a7");g.addColorStop(.4,"#ffb23f");g.addColorStop(1,"#e85a32");ctx.fillStyle=g;ctx.fill();}}
+function thermoLabFlame(x,y,w,h){
+  const cx=x+w/2,base=y+h*.92,pulse=Math.sin(elapsed*7)*2;
+  const glow=ctx.createRadialGradient(cx,base-22,3,cx,base-22,w*.42);glow.addColorStop(0,"rgba(73,177,255,.28)");glow.addColorStop(1,"rgba(73,177,255,0)");
+  ctx.fillStyle=glow;ctx.fillRect(x-w*.12,y-h*.1,w*1.24,h*1.2);
+  for(let i=0;i<7;i++){
+    const xx=x+w*(.16+i*.113),lean=Math.sin(elapsed*5+i*1.8)*4;
+    ctx.beginPath();ctx.moveTo(xx-8,base);ctx.bezierCurveTo(xx-17+lean,base-h*.35,xx-3+lean,base-h*.66,xx+lean,base-h*(.78+(i%3)*.035));
+    ctx.bezierCurveTo(xx+15+lean,base-h*.55,xx+12,base-h*.22,xx+8,base);ctx.closePath();
+    const g=ctx.createLinearGradient(0,base-h,0,base);g.addColorStop(0,"rgba(116,213,255,.94)");g.addColorStop(.42,"rgba(40,151,235,.9)");g.addColorStop(1,"rgba(18,73,145,.72)");ctx.fillStyle=g;ctx.fill();
+    ctx.beginPath();ctx.moveTo(xx-3,base);ctx.bezierCurveTo(xx-7,base-h*.3,xx+2+lean,base-h*.48,xx+lean,base-h*.58);ctx.bezierCurveTo(xx+8,base-h*.36,xx+5,base-h*.16,xx+3,base);ctx.closePath();
+    const core=ctx.createLinearGradient(0,base-h*.6,0,base);core.addColorStop(0,"rgba(232,250,255,.92)");core.addColorStop(1,"rgba(93,194,255,.72)");ctx.fillStyle=core;ctx.fill();
+  }
+}
 function thermoLabSample(x,y,mat,hot,isPhase,frac,massKg=1){
   const metal=mat==="aluminum"||mat==="iron",massScale=Math.max(.55,Math.min(1.75,Math.sqrt(Math.max(.05,massKg))));
   if(metal){
@@ -2379,3 +2391,92 @@ updateResults=function(){thermoResultsOriginalRealistic();if(!active)return;cons
 
 const requestedModel=new URLSearchParams(location.search).get('model');if(requestedModel&&catalog[requestedModel])setTimeout(()=>openModel(requestedModel),0);
 })();
+
+function thermoMktSphere(x,y,r,color,alpha=1){
+  const g=ctx.createRadialGradient(x-r*.38,y-r*.42,r*.08,x,y,r*1.15);
+  g.addColorStop(0,"rgba(255,255,255,"+(alpha*.98)+")");g.addColorStop(.2,color);g.addColorStop(.72,color);g.addColorStop(1,"rgba(20,37,48,"+(alpha*.9)+")");
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.ellipse(x-r*.28,y-r*.35,r*.23,r*.12,-.5,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+(alpha*.65)+")";ctx.fill();
+}
+function thermoMktPanel(x,y,w,h){
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"rgba(255,255,255,.86)");g.addColorStop(1,"rgba(204,222,225,.2)");
+  thermoLabRound(x,y,w,h,18,g,"#93a9ac");
+  ctx.save();ctx.globalAlpha=.45;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+14,y+12);ctx.lineTo(x+w-14,y+12);ctx.stroke();ctx.restore();
+}
+function thermoMktParticleBox(x,y,w,h,count,temp,gasKey){
+  const gas=thGas[gasKey]||thGas.air,ratio=Math.sqrt(temp/300),innerX=x+24,innerY=y+24,innerW=w-48,innerH=h-48;
+  thermoMktPanel(x,y,w,h);
+  // glass depth and softly illuminated interior
+  const glow=ctx.createLinearGradient(x,y,x+w,y+h);glow.addColorStop(0,"rgba(121,188,205,.12)");glow.addColorStop(.5,"rgba(244,251,250,.16)");glow.addColorStop(1,"rgba(68,119,145,.18)");
+  ctx.save();ctx.beginPath();ctx.roundRect(x+9,y+9,w-18,h-18,12);ctx.clip();ctx.fillStyle=glow;ctx.fillRect(x+9,y+9,w-18,h-18);
+  for(let i=0;i<count;i++){
+    const seed=i*17.371+3.1,vx=(.23+((i*13)%11)/14)*ratio*(i%2?1:-1),vy=(.2+((i*7)%9)/13)*ratio*(i%3?1:-1);
+    const fx=(((seed*.71+elapsed*vx)%(innerW*2))+innerW*2)%(innerW*2),fy=(((seed*.37+elapsed*vy)%(innerH*2))+innerH*2)%(innerH*2);
+    const px=innerX+(fx<=innerW?fx:innerW*2-fx),py=innerY+(fy<=innerH?fy:innerH*2-fy);
+    const depth=.78+.22*(.5+.5*Math.sin(seed+elapsed*.45)),r=(4.5+Math.min(3,ratio*1.5))*depth;
+    const tail=Math.min(19,5+ratio*7);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-vx*tail,py-vy*tail);ctx.strokeStyle=gas.col+"55";ctx.lineWidth=1.5;ctx.stroke();
+    thermoMktSphere(px,py,r,gas.col,depth);
+  }
+  ctx.restore();
+  // glass reflections and front edge
+  ctx.strokeStyle="rgba(255,255,255,.86)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+19,y+18);ctx.lineTo(x+19,y+h-20);ctx.stroke();
+  ctx.strokeStyle="rgba(78,111,120,.5)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+10,y+h-9);ctx.lineTo(x+w-10,y+h-9);ctx.stroke();
+}
+function thermoMktCylinder(x,y,w,h,volume,count,temp,gasKey){
+  const gas=thGas[gasKey]||thGas.air,top=y+18,base=y+h-18,innerX=x+20,innerW=w-40;
+  const norm=Math.max(0,Math.min(1,(volume-2)/18)),pistonY=base-(base-top-48)*norm;
+  // rear cylinder
+  const cg=ctx.createLinearGradient(x,0,x+w,0);cg.addColorStop(0,"rgba(112,155,169,.48)");cg.addColorStop(.16,"rgba(245,253,255,.5)");cg.addColorStop(.78,"rgba(176,211,219,.22)");cg.addColorStop(1,"rgba(83,126,143,.55)");
+  ctx.beginPath();ctx.moveTo(x+10,top);ctx.lineTo(x+10,base);ctx.quadraticCurveTo(x+w/2,base+22,x+w-10,base);ctx.lineTo(x+w-10,top);ctx.closePath();ctx.fillStyle=cg;ctx.fill();ctx.strokeStyle="#718f99";ctx.lineWidth=3;ctx.stroke();
+  // gas particles contained below piston
+  ctx.save();ctx.beginPath();ctx.rect(innerX,pistonY+12,innerW,base-pistonY-15);ctx.clip();
+  const boxH=Math.max(28,base-pistonY-24),ratio=Math.sqrt(temp/300);
+  for(let i=0;i<count;i++){
+    const seed=i*19.13+5,px=innerX+12+(((seed*.73+elapsed*(.25+i%4*.09)*ratio)%(innerW-24))+innerW-24)%(innerW-24);
+    const fy=(((seed*.39+elapsed*(.21+i%3*.08)*ratio)%(boxH*2))+boxH*2)%(boxH*2),py=pistonY+16+(fy<=boxH?fy:boxH*2-fy);
+    thermoMktSphere(px,py,4.2+Math.min(2,ratio),gas.col,.9);
+  }
+  ctx.restore();
+  // piston head, rod and top grip
+  const pg=ctx.createLinearGradient(x,0,x+w,0);pg.addColorStop(0,"#35434a");pg.addColorStop(.22,"#dce4e5");pg.addColorStop(.55,"#758891");pg.addColorStop(.82,"#e6eeee");pg.addColorStop(1,"#394a51");
+  thermoLabRound(x+7,pistonY-12,w-14,22,6,pg,"#455961");
+  const rodX=x+w/2;ctx.fillStyle=pg;ctx.fillRect(rodX-8,top-34,16,pistonY-top+24);thermoLabRound(rodX-36,top-44,72,14,6,pg,"#455961");
+  ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+20,top+8);ctx.lineTo(x+20,base-8);ctx.stroke();
+  return {pistonY,base,top};
+}
+function drawThermoMKT(w,h){
+  grid(w,h);const x=w*.1,y=h*.2;
+  if(active==="thMolecules"){
+    const gas=thGas[th.gas]||thGas.air,T=values.tMol,n=values.nMol;
+    thermoLabText("МОЛЕКУЛЯРНО-КИНЕТИЧЕСКАЯ МОДЕЛЬ",x,34,13,"#76847b",700);
+    thermoLabText(gas.n+" · "+T+" K",x,61,19,"#293a32",700);
+    thermoMktParticleBox(w*.13,h*.23,w*.68,h*.49,n,T,th.gas);
+    thermoLabText("Скорость частиц ∝ √T",w*.15,h*.79,13,"#52675b",700);
+    thermoLabText("Средняя кинетическая энергия ⟨Eₖ⟩ = 3kT / 2",w*.15,h*.85,12,"#64736a",600);
+    thermoLabText("Частиц: "+n+" · температура: "+T+" K",w*.15,h*.91,12,"#64736a",600);return;
+  }
+  if(active==="thGas"||active==="thWork"){
+    const work=active==="thWork",volume=work?values.v0Work+values.dvWork:values.vGas,temp=work?300:values.tGas,count=work?14:Math.max(6,Math.min(24,Math.round(values.nGas*7)));
+    const box=thermoMktCylinder(w*.32,h*.15,w*.38,h*.66,volume,count,temp,th.gas);
+    thermoLabText(work?"РАБОТА ГАЗА":"ГАЗ ПОД ПОРШНЕМ",w*.12,h*.11,14,"#76847b",700);
+    thermoLabText("V = "+volume.toFixed(1)+" л",w*.12,h*.2,16,"#34443c",700);
+    if(!work){const p=values.nGas*8.314*values.tGas/(values.vGas/1000)/1000;thermoLabText("p = "+p.toFixed(1)+" кПа",w*.12,h*.27,14,"#52675b",700);thermoLabText("T = "+values.tGas+" K",w*.12,h*.33,13,"#64736a",600);}
+    else{thermoLabText("A = pΔV = "+(values.pWork*values.dvWork).toFixed(1)+" Дж",w*.12,h*.27,14,"#52675b",700);thermoLabText(values.dvWork>=0?"Расширение газа":"Сжатие газа",w*.12,h*.33,13,"#64736a",600);}
+    thermoLabText("Частицы сталкиваются со стенками и поршнем",w*.16,h*.9,12,"#64736a",600);
+    if(work&&Math.abs(values.dvWork)>.001)drawArrow(w*.73,box.pistonY,Math.min(65,20+Math.abs(values.dvWork)*7),0,"#d17a43",0,-Math.sign(values.dvWork));
+    return;
+  }
+  if(active==="thFirstLaw"){
+    const q=values.qFirst,a=values.aFirst,d=q-a,gas=thGas[th.gas]||thGas.air,T=Math.max(80,300+d/18),count=15;
+    const box=thermoMktCylinder(w*.34,h*.16,w*.34,h*.64,10+Math.max(-3,Math.min(6,a/700)),count,T,th.gas);
+    thermoLabText("ПЕРВЫЙ ЗАКОН ТЕРМОДИНАМИКИ",w*.12,h*.11,14,"#76847b",700);
+    thermoLabText("Q = "+q+" Дж",w*.12,h*.23,14,"#b27635",700);thermoLabText("A = "+a+" Дж",w*.12,h*.3,14,"#c66d58",700);
+    thermoLabText("ΔU = Q − A = "+d+" Дж",w*.12,h*.39,16,"#34443c",700);
+    thermoLabText(d>=0?"Внутренняя энергия увеличивается":"Внутренняя энергия уменьшается",w*.12,h*.47,12,"#64736a",600);
+    thermoLabText("Средняя энергия движения частиц "+(d>=0?"растёт":"уменьшается"),w*.12,h*.87,12,"#64736a",600);
+    if(q!==0){const glow=ctx.createRadialGradient(w*.5,h*.62,3,w*.5,h*.62,90);glow.addColorStop(0,q>0?"rgba(238,157,72,.25)":"rgba(91,165,204,.2)");glow.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=glow;ctx.fillRect(w*.35,h*.48,w*.3,h*.28);}
+    if(a!==0)drawArrow(w*.73,box.pistonY,Math.min(70,20+Math.abs(a)/100),0,"#c66d58",0,-Math.sign(a));return;
+  }
+}
+
+const thermoDrawMKTPrevious=drawThermo;drawThermo=function(w,h){if(active==='thMolecules'||active==='thGas'||active==='thWork'||active==='thFirstLaw'){drawThermoMKT(w,h);return;}thermoDrawMKTPrevious(w,h);};
