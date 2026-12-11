@@ -449,3 +449,43 @@ body{background:var(--ui-bg);color:var(--ui-ink)}
  #modal .formula #result{font-size:13px}
  #modal .controls #explain{font-size:12px}
 }
+
+/* COMPLETE THEME HARMONY — every interface accent follows the active palette. */
+:root{--ui-accent-rgb:217 111 155}
+:root[data-theme="blue"]{--ui-accent-rgb:107 158 209}
+:root[data-theme="green"]{--ui-accent-rgb:121 173 136}
+:root[data-theme="purple"]{--ui-accent-rgb:161 139 208}
+:root[data-theme="light"]{--ui-accent-rgb:113 134 159}
+:root[data-theme="dark"]{--ui-accent-rgb:176 154 221}
+.logo{background:var(--ui-soft)!important;color:var(--ui-accent-strong)!important}
+.logo span{color:var(--ui-accent)!important}
+.area:nth-child(n){background:var(--ui-soft)!important;border-color:var(--ui-line)!important}
+.area:hover,.area:focus-visible{background:var(--ui-card)!important;border-color:var(--ui-accent)!important}
+.area-illustration,.area-illustration svg,.area-top i{color:var(--ui-accent-strong)!important}
+.area-top,.area-top small,.area-bottom,.area-bottom span{color:var(--ui-muted)!important}
+.area-bottom b,.area .area-title{color:var(--ui-ink)!important}
+.subsection-card,.model-card{background:var(--ui-card)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important}
+.subsection-icon,.subsection-icon.dynamics,.subsection-card[data-subsection] .subsection-icon,
+.model-card .mini{background:var(--ui-soft)!important;color:var(--ui-accent-strong)!important;border:1px solid var(--ui-line)!important}
+.subsection-icon svg,.model-card .mini svg{color:inherit!important;stroke:currentColor!important}
+.subsection-card>span:last-child,.model-card button,.model-card button:hover{color:var(--ui-accent-strong)!important}
+.model-card button{background:var(--ui-soft)!important;border:1px solid var(--ui-line)!important}
+.model-card button:hover{background:var(--ui-line)!important}
+.back{background:var(--ui-soft)!important;color:var(--ui-accent-strong)!important;border-color:var(--ui-line)!important}
+#modal .sim-head,#modal .sim-tools,#modal .buttons,#modal .controls,
+#modal .formula,#modal .model-insight{background:var(--ui-soft)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
+#modal .sim-head span,#modal .sim-tools b,#modal .time-scrub span,
+#modal .param label b,#modal .formula small,#modal .model-insight::before{color:var(--ui-accent-strong)!important}
+#modal .sim-tools{background:var(--ui-card)!important;color:var(--ui-muted)!important}
+#modal .buttons{background:var(--scene-bg)!important}
+#modal .buttons button,#modal .sim-tools .tool-toggle{background:var(--ui-soft)!important;color:var(--ui-accent-strong)!important;border-color:var(--ui-line)!important}
+#modal .sim-tools .tool-toggle.active{background:var(--ui-accent)!important;color:#fff!important;border-color:var(--ui-accent)!important}
+#modal .formula strong,#modal .formula #result,#modal .controls h3{color:var(--ui-ink)!important}
+#modal .param input[type=range],#modal .param-input-row input[type=range],
+#modal .time-scrub input{accent-color:var(--ui-accent)!important}
+#modal .param-input-row input[type=number],#modal .collision-select{background:var(--ui-bg)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
+#modal .graph-canvas{background:var(--scene-bg)!important;border-color:var(--ui-line)!important}
+:root[data-theme="dark"] #modal .formula,:root[data-theme="dark"] #modal .model-insight{background:var(--ui-soft)!important}
+:root[data-theme="dark"] #modal .sim-head{background:var(--ui-soft)!important;color:var(--ui-ink)!important}
+:root[data-theme="dark"] #modal .buttons button{background:var(--ui-soft)!important;color:var(--ui-accent-strong)!important}
+:root[data-theme="dark"] .area:hover,:root[data-theme="dark"] .subsection-card:hover{background:var(--ui-card)!important}
