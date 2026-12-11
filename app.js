@@ -832,7 +832,7 @@ function drawMagneticForceBench(w,h){
   t("v",ox-125,oy+42,14,"#3c7c92",true);
  }
  // Angle and force vectors, with magnitude tied to all physical controls.
- ctx.strokeStyle="#8b9b8e";ctx.lineWidth=1.5*S;ctx.beginPath();ctx.arc(X(ox),Y(oy),34*S,-a,0);ctx.stroke();t("α = "+angle+"°",ox+39,oy-28,13,"#687d4d",true);
+ ctx.strokeStyle="#8b9b8e";ctx.lineWidth=1.5*S;ctx.beginPath();ctx.arc(X(ox),Y(oy),34*S,-a,0);ctx.stroke();t("α = "+angle+"°",ox+39,oy-28,13,themeColor('--ui-accent-strong','#a94370'),true);
  const forceX=ox+235,forceY=oy-12,fr=13+42*norm;
  ctx.beginPath();ctx.arc(X(forceX),Y(forceY),fr*S,0,Math.PI*2);ctx.strokeStyle="#d49a35";ctx.lineWidth=3*S;ctx.stroke();
  if(signed>0){ctx.beginPath();ctx.arc(X(forceX),Y(forceY),fr*.45*S,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(X(forceX),Y(forceY),3*S,0,Math.PI*2);ctx.fillStyle="#d49a35";ctx.fill();}
