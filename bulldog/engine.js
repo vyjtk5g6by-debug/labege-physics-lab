@@ -16,7 +16,7 @@ for(const t of topics){
  for(const label of [t.title,...(t.aliases||[])].map(norm)){
   const words=[...new Set(label.split(' ').filter(w=>w.length>3&&!STOP.has(w)&&!generic.has(w)))];
   if(!words.length)continue;
-  const hits=words.filter(w=>qwords.some(q=>stemMatch(q,w)));
+  const hits=words.filter(w=>qwords.some(q=>stem(q)===stem(w)));
   if(words.length===1&&hits.length===1&&words[0].length>=7)best=Math.max(best,100);
   else if(words.length>=2&&hits.length===words.length)best=Math.max(best,100+hits.length);
  }
@@ -28,11 +28,11 @@ function multiIntent(query,found,topics){
 const n=norm(query);
 const explicit=/(^| )(и|а также|плюс|сравни|разниц\w*|отлич\w*|оба|обе|двух|две)( |$)/i.test(n);
 const concepts=topics?detectConcepts(query,topics):found;
-return explicit&&concepts.length>=2;
+return explicit&&concepts.length>=2&&!(concepts[0].s>=concepts[1].s+2);
 }
 function multiMatches(query,topics){
 const detected=detectConcepts(query,topics);
-if(detected.length>=2)return detected.slice(0,4);
+if(detected.length>=2){if(detected[0].s>=detected[1].s+2)return detected.slice(0,1);return detected.slice(0,4)}
 const raw=norm(query);
 let segments=raw.split(/\s+(?:и|а также|плюс)\s+/).map(x=>x.trim()).filter(x=>x.length>=3);
 if(segments.length<2&&/(разниц|отлич|сравн)/.test(raw))segments=raw.split(/\s+от\s+/).map(x=>x.trim()).filter(x=>x.length>=3);
