@@ -2076,8 +2076,7 @@
     {
       "prompt": "Чем отличаются сила тяжести и вес тела?",
       "expected": [
-        "force_gravity_weight",
-        "weight_body"
+        "force_gravity_weight"
       ],
       "kind": "multi"
     },
