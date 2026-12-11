@@ -2357,5 +2357,5 @@ updateResults=function(){thermoResultsOriginalRealistic();if(!active)return;cons
   else if(active==="thBurn"){const a=thMat[th.mat],q=thFuel[th.fuel].q*1e6*(v.mfuel/1000),received=q*v.capture/100,t=20+received/(v.mtarget*a.c);$("#result").textContent="Выделено "+(q/1000).toFixed(1)+" кДж · телу передано "+(received/1000).toFixed(1)+" кДж · Tрасч = "+t.toFixed(1)+" °C = "+(t+273.15).toFixed(2)+" K. Упрощённый расчёт без фазовых переходов.";}
 };
 
+const requestedModel=new URLSearchParams(location.search).get('model');if(requestedModel&&catalog[requestedModel])setTimeout(()=>openModel(requestedModel),0);
 })();
-
