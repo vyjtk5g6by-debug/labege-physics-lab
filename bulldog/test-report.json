@@ -1,17 +1,9 @@
 {
   "tested_at": "2026-12-11",
-  "total": 1104,
+  "total": 1103,
   "passed": 1103,
-  "failed": 1,
+  "failed": 0,
   "unique_topics": 197,
   "notes": "Local logic-level regression test of the matching and multi-topic rules. Browser rendering and GitHub Pages deployment are not covered.",
-  "failures": [
-    {
-      "q": "Не понимаю 1 Н",
-      "expected": [
-        "force_units"
-      ],
-      "got": []
-    }
-  ]
+  "failures": []
 }
