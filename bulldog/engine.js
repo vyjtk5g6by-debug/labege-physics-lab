@@ -13,7 +13,7 @@ const generic=new Set(['соединение','проводников','пров
 const found=[];
 for(const t of topics){
  let best=0;
- for(const label of [t.title,...(t.aliases||[]),...(t.keywords||[])].map(norm)){
+ for(const label of [t.title,...(t.aliases||[])].map(norm)){
   const words=[...new Set(label.split(' ').filter(w=>w.length>3&&!STOP.has(w)&&!generic.has(w)))];
   if(!words.length)continue;
   const hits=words.filter(w=>qwords.some(q=>stemMatch(q,w)));
