@@ -63,7 +63,7 @@ jobs:
                   throw new Error(groupName + '/' + key + ': 3D scene canvas missing or hidden');
                 }
                 await page.locator('#close').click();
-                await page.waitForSelector('#modal.hidden', { timeout: 10000 });
+                await page.waitForFunction(() => document.querySelector('#modal').classList.contains('hidden'), { timeout: 10000 });
               }
               return keys.length;
             }
