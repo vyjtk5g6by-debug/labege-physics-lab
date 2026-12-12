@@ -390,10 +390,10 @@ function renderKinematics3D(){
  }else if(active==='projectile'){
   d.camera.position.set(4.2,4.0,10.5);d.camera.lookAt(0,1.3,0);
   const v=values.vp,angle=values.angle*Math.PI/180,g=10,h0=values.h0;
-  const vx=v*Math.cos(angle),vy=v*Math.sin(angle),flight=(vy+Math.sqrt(vy*vy+2*g*h0))/g;
+  const vx=v*Math.cos(angle),vy=v*Math.sin(angle),flight=(vy+Math.sqrt(vy*vy+2*g*h0))/g,range=vx*flight,maxHeight=h0+vy*vy/(2*g),scale=Math.min(.28,5.0/Math.max(range,1),2.5/Math.max(maxHeight,1));
   const t=elapsed%(flight+1),q=Math.min(t,flight),x=vx*q,y=h0+vy*q-.5*g*q*q;
   d.cannonTurn.rotation.z=angle;
-  d.projectileBall.position.set(-1.0+x*.28,.56+y*.28,.05);
+  d.projectileBall.position.set(-2.55+1.55*Math.cos(angle)+x*scale,.38+1.55*Math.sin(angle)+y*scale,.05);
  }
  d.camera.updateProjectionMatrix();d.renderer.setClearColor(0x000000,0);d.renderer.render(d.scene,d.camera);
 }
