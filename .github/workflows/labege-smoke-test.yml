@@ -28,7 +28,7 @@ jobs:
           node <<'NODE'
           const { chromium } = require('playwright');
           (async () => {
-            const browser = await chromium.launch({ headless: true });
+            const browser = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
             const page = await browser.newPage();
             const errors = [];
             page.on('pageerror', e => errors.push(e.message));
@@ -42,6 +42,31 @@ jobs:
               await page.locator('[data-area="' + name + '"]').click({ timeout: 10000 });
               await page.waitForTimeout(300);
             }
+            async function openEveryVisibleModel(groupName, kind) {
+              const keys = await page.locator('#modelGrid [data-model]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-model')));
+              for (const key of keys) {
+                await page.locator('#modelGrid [data-model="' + key + '"]').click({ timeout: 10000 });
+                await page.waitForSelector('#modal:not(.hidden)', { timeout: 10000 });
+                await page.waitForFunction(() => {
+                  const c = document.querySelector('#labCanvas');
+                  return c && c.width > 0 && c.height > 0 && document.querySelector('#labTitle').textContent.trim().length > 0;
+                }, { timeout: 10000 });
+                const visual = await page.evaluate(({key, kind}) => {
+                  const c = document.querySelector('#labCanvas');
+                  const pixels = c.toDataURL('image/png').length;
+                  const layer = document.getElementById(kind === 'optics' ? 'optics3DCanvas' : 'dynamics3DCanvas');
+                  const isWave = ['oscWave','oscStanding','oscSound'].includes(key);
+                  return {pixels, visible: !!layer && getComputedStyle(layer).visibility !== 'hidden', size: layer ? [layer.width, layer.height] : null, isWave};
+                }, {key, kind});
+                if (visual.pixels < 1500) throw new Error(groupName + '/' + key + ': visual canvas appears empty');
+                if (kind && kind !== '2d' && !visual.isWave && (!visual.visible || !visual.size || visual.size[0] < 100 || visual.size[1] < 100)) {
+                  throw new Error(groupName + '/' + key + ': 3D scene canvas missing or hidden');
+                }
+                await page.locator('#close').click();
+                await page.waitForSelector('#modal.hidden', { timeout: 10000 });
+              }
+              return keys.length;
+            }
             async function subsection(name, expected) {
               await page.locator('[data-subsection="' + name + '"]').click({ timeout: 10000 });
               await page.waitForFunction(() => {
@@ -51,6 +76,7 @@ jobs:
               const count = await page.locator('#modelGrid .model-card').count();
               results[name] = count;
               if (count !== expected) throw new Error(name + ': expected ' + expected + ' models, got ' + count);
+              results[name + 'Opened'] = await openEveryVisibleModel(name, ['oscillations','conservation','dynamics','statics'].includes(name) ? 'dynamics' : '2d');
               const back = page.locator('#subsectionBack');
               if (await back.isVisible()) await back.click();
             }
@@ -70,6 +96,7 @@ jobs:
             await area('optics');
             results.optics = await page.locator('#modelGrid .model-card').count();
             if (results.optics !== 6) throw new Error('optics expected 6 models, got ' + results.optics);
+            results.opticsOpened = await openEveryVisibleModel('optics', 'optics');
             await area('thermo');
             results.thermoSubsections = await page.locator('#mechanicsSubsections .subsection-card').count();
             await subsection('thMkt', 4);
