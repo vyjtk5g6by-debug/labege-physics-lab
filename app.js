@@ -118,6 +118,7 @@ function drawUnifiedPhysicsAnnotations(w,h){
  };
  const fallback=()=>{const params=(catalog[active].params||[]).slice(0,3).map(p=>A(p.key+' · '+p.label.replace(/\s+/g,' '),'right','muted'));return params.length?params:[A(catalog[active].formula||'Физические величины','right','muted')];};
 
+ const colors={accent:themeColor('--ui-accent-strong','#a94370'),blue:'#397fa2',gold:'#b47b27',muted:themeColor('--ui-muted','#885d70')};
  const drawSceneArrow=(p1,p2,label,color)=>{
   const d=kinematics3D;if(!window.THREE||!d.camera||!p1||!p2)return;
   const project=p=>{const q=p.clone().project(d.camera);return {x:(q.x+1)*w/2,y:(1-q.y)*h/2,z:q.z};};
@@ -154,7 +155,7 @@ function drawUnifiedPhysicsAnnotations(w,h){
  }
 
  const shown=(sets[active]||fallback()).slice(0,4),pad=8,gap=5,boxH=58,y=h-boxH-7,x=8,totalW=w-16;
- const colors={accent:themeColor('--ui-accent-strong','#a94370'),blue:'#397fa2',gold:'#b47b27',muted:themeColor('--ui-muted','#885d70')};
+
  ctx.save();ctx.fillStyle=themeColor('--scene-panel','rgba(255,250,253,.94)');ctx.strokeStyle=themeColor('--scene-grid','#edcbd9');ctx.lineWidth=1;
  ctx.beginPath();ctx.roundRect(x,y,totalW,boxH,8);ctx.fill();ctx.stroke();
  ctx.fillStyle=themeColor('--ui-accent-strong','#a94370');ctx.font='700 8px Arial Narrow,Arial,sans-serif';ctx.fillText('ВЕКТОРЫ И ОБОЗНАЧЕНИЯ',x+pad,y+12);
