@@ -52,7 +52,7 @@ function close(){cancelAnimationFrame(raf);active=null;$('#modal').classList.add
 function fitCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);const gr=graphCanvas.getBoundingClientRect();graphCanvas.width=Math.max(1,Math.round(gr.width*dpr));graphCanvas.height=Math.max(1,Math.round(gr.height*dpr));graphCtx.setTransform(dpr,0,0,dpr,0,0);}
 function loop(now){if(!active)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused){elapsed+=dt;if(active==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull;if(frictionVel<=1e-8&&F<=fr){frictionVel=0;}else{const acc=(F-fr)/m;frictionVel=Math.max(0,frictionVel+acc*dt);}frictionPos+=frictionVel*dt;if(frictionPos>105){frictionPos=0;frictionVel=0;}}if(active==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6;newtonVel+=(net/values.massN)*dt;newtonPos+=newtonVel*dt;if(Math.abs(newtonPos)>120){newtonPos=0;newtonVel=0;}}}drawAndUpdate();raf=requestAnimationFrame(loop);}
 function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;const threeModels=['spring','friction','buoyancy','incline','newton','energy','energyPend','energyFall','collision','impulse','staticsForces','staticsLever','staticsBeam','oscPend','oscSpring','oscHarm','oscDamped','oscRes'];
- const kinModels=['uniform','motion'];const kinLayer=document.getElementById('kinematics3DCanvas');if(kinLayer)kinLayer.style.visibility=kinModels.includes(active)?'visible':'hidden';const opticsModels=['reflection','optics','lens','diverging','prism','mirrors'];const opticsLayer=document.getElementById('optics3DCanvas');if(opticsLayer)opticsLayer.style.visibility=opticsModels.includes(active)?'visible':'hidden';const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';const sceneBg=getComputedStyle(document.documentElement).getPropertyValue('--scene-bg').trim()||'#fff4f8';[dynamics3D.scene,optics3D.scene].forEach(scene=>{if(scene){scene.background=new THREE.Color(sceneBg);if(scene.fog)scene.fog.color.set(sceneBg);}});canvas.style.background=(threeModels.includes(active)||opticsModels.includes(active)||kinModels.includes(active))?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(active==='uniform')drawUniform(w,h);if(active==='motion')drawMotion(w,h);if(['uniform','motion'].includes(active))renderKinematics3D();if(active==='freefall')drawFreefall(w,h);if(active==='circular')drawCircular(w,h);if(active==='projectile')drawProjectile(w,h);if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
+ const kinModels=['uniform','motion','freefall','circular','projectile'];const kinLayer=document.getElementById('kinematics3DCanvas');if(kinLayer)kinLayer.style.visibility=kinModels.includes(active)?'visible':'hidden';const opticsModels=['reflection','optics','lens','diverging','prism','mirrors'];const opticsLayer=document.getElementById('optics3DCanvas');if(opticsLayer)opticsLayer.style.visibility=opticsModels.includes(active)?'visible':'hidden';const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';const sceneBg=getComputedStyle(document.documentElement).getPropertyValue('--scene-bg').trim()||'#fff4f8';[dynamics3D.scene,optics3D.scene].forEach(scene=>{if(scene){scene.background=new THREE.Color(sceneBg);if(scene.fog)scene.fog.color.set(sceneBg);}});canvas.style.background=(threeModels.includes(active)||opticsModels.includes(active)||kinModels.includes(active))?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){renderKinematics3D();drawKinematicsOverlay(w,h);}if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
 function drawParameterReadout(w,h){
  if(!active||!catalog[active]||!catalog[active].params.length)return;
  const items=catalog[active].params.map(p=>({label:p.label.replace(/\s+/g,' '),value:formatParamValue(values[p.key])+(p.unit?' '+p.unit:'')}));
@@ -300,7 +300,7 @@ function kinRoad(w,h,left,right,roadY,withScale=false){
  for(let i=0;i<=8;i++){const xx=left+(right-left)*i/8;ctx.fillStyle='#f0eee3';ctx.beginPath();ctx.arc(xx,roadY-28,2.2,0,Math.PI*2);ctx.fill();}
 }
 
-let kinematics3D={renderer:null,scene:null,camera:null,car:null,wheels:[],model:''};
+let kinematics3D={renderer:null,scene:null,camera:null,car:null,wheels:[],model:'',fallRig:null,orbitRig:null,projectileRig:null};
 function setupKinematics3D(){
  if(!window.THREE)return;const sim=document.querySelector('.sim');if(!sim)return;
  let layer=document.getElementById('kinematics3DCanvas');
@@ -330,17 +330,81 @@ function setupKinematics3D(){
  const wheels=[];for(const x of [-.98,.98])for(const z of [-.72,.72]){const wheel=new THREE.Group();wheel.position.set(x,.55,z);car.add(wheel);const tire=make(new THREE.CylinderGeometry(.385,.385,.22,48),rubber,wheel);tire.rotation.x=Math.PI/2;const rim=make(new THREE.CylinderGeometry(.255,.255,.235,48),alloy,wheel);rim.rotation.x=Math.PI/2;const hub=make(new THREE.CylinderGeometry(.075,.075,.25,32),chrome,wheel);hub.rotation.x=Math.PI/2;for(let n=0;n<10;n++){const spoke=make(new THREE.BoxGeometry(.045,.31,.035),chrome,wheel);spoke.rotation.z=n*Math.PI/5;}const ring=make(new THREE.TorusGeometry(.205,.018,8,48),chrome,wheel);ring.position.z=.125;wheels.push(wheel);}
  for(const z of [-.69,.69]){const skirt=make(new THREE.BoxGeometry(1.15,.09,.08),dark);skirt.position.set(0,.52,z);}
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#77817d',roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.y=.12;floor.receiveShadow=true;scene.add(floor);const road=new THREE.Mesh(new THREE.PlaneGeometry(200,3.2),new THREE.MeshStandardMaterial({color:'#454b50',roughness:.94}));road.rotation.x=-Math.PI/2;road.position.y=.125;scene.add(road);const stripeMat=new THREE.MeshBasicMaterial({color:'#f1e8c9'});for(let x=-30;x<30;x+=2.2){const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.05,.012,.055),stripeMat);stripe.position.set(x,.14,0);scene.add(stripe);}
- kinematics3D.scene=scene;kinematics3D.camera=camera;kinematics3D.car=car;kinematics3D.wheels=wheels;kinematics3D.model=active;
+ 
+// Additional solid 3D rigs for the remaining kinematics experiments.
+ const fallRig=new THREE.Group();scene.add(fallRig);
+ const towerMat=new THREE.MeshStandardMaterial({color:'#aab4b7',metalness:.72,roughness:.3});
+ const platform=make(new THREE.BoxGeometry(1.35,.16,1.1),alloy,fallRig);platform.position.set(0,4.1,0);
+ const column=make(new THREE.BoxGeometry(.10,4.0,.10),towerMat,fallRig);column.position.set(-.56,2.05,0);
+ const base=make(new THREE.BoxGeometry(1.8,.18,1.35),dark,fallRig);base.position.set(0,.08,0);
+ const ruler=make(new THREE.BoxGeometry(.035,3.6,.035),chrome,fallRig);ruler.position.set(.53,2.05,.2);
+ for(let n=0;n<=10;n++){const tick=make(new THREE.BoxGeometry(.25,.025,.045),chrome,fallRig);tick.position.set(.39,.35+n*.34,.22);}
+ const fallBall=make(new THREE.SphereGeometry(.25,48,36),alloy,fallRig);fallBall.position.set(0,3.75,.35);
+ const catchPad=make(new THREE.CylinderGeometry(.52,.58,.12,48),rubber,fallRig);catchPad.position.set(0,.24,.35);
+ const orbitRig=new THREE.Group();scene.add(orbitRig);
+ const earthMat=new THREE.MeshPhysicalMaterial({color:'#397fa4',metalness:.12,roughness:.38,clearcoat:.45});
+ const earth=make(new THREE.SphereGeometry(.82,64,48),earthMat,orbitRig);earth.position.set(0,1.15,0);
+ const orbitPath=new THREE.Mesh(new THREE.TorusGeometry(2.35,.018,8,160),chrome);orbitPath.rotation.x=Math.PI/2.35;orbitPath.position.set(0,1.15,0);orbitRig.add(orbitPath);
+ const satellite=new THREE.Group();orbitRig.add(satellite);
+ const satBody=make(new THREE.BoxGeometry(.34,.24,.28),alloy,satellite);
+ const satCore=make(new THREE.SphereGeometry(.16,24,20),brass,satellite);
+ for(const side of [-1,1]){const panel=make(new THREE.BoxGeometry(.72,.035,.42),paint,satellite);panel.position.x=side*.57;const frame=make(new THREE.BoxGeometry(.76,.025,.46),dark,satellite);frame.position.x=side*.57;frame.position.z=-.01;}
+ const projectileRig=new THREE.Group();scene.add(projectileRig);
+ const cannonBase=make(new THREE.CylinderGeometry(.52,.65,.24,48),dark,projectileRig);cannonBase.position.set(-2.55,.22,0);
+ const cannonTurn= new THREE.Group();cannonTurn.position.set(-2.55,.38,0);projectileRig.add(cannonTurn);
+ const carriage=make(new THREE.BoxGeometry(1.05,.32,.72),brass,cannonTurn);carriage.position.set(0,.10,0);
+ const barrel=make(new THREE.CylinderGeometry(.19,.24,1.65,48,1,true),dark,cannonTurn);barrel.rotation.z=-Math.PI/2;barrel.position.set(.72,.36,0);
+ const muzzle=make(new THREE.TorusGeometry(.205,.035,12,48),alloy,cannonTurn);muzzle.position.set(1.55,.36,0);muzzle.rotation.y=Math.PI/2;
+ const projectileBall=make(new THREE.SphereGeometry(.18,40,32),brass,projectileRig);
+ const ground3d=make(new THREE.BoxGeometry(9,.12,1.7),towerMat,projectileRig);ground3d.position.set(0,.04,0);
+ kinematics3D.scene=scene;kinematics3D.camera=camera;kinematics3D.car=car;kinematics3D.wheels=wheels;kinematics3D.fallRig=fallRig;kinematics3D.orbitRig=orbitRig;kinematics3D.projectileRig=projectileRig;kinematics3D.fallBall=fallBall;kinematics3D.satellite=satellite;kinematics3D.cannonTurn=cannonTurn;kinematics3D.projectileBall=projectileBall;kinematics3D.model=active;
 }
 function renderKinematics3D(){
- const layer=document.getElementById('kinematics3DCanvas');if(!['uniform','motion'].includes(active)){if(layer)layer.style.visibility='hidden';return;}if(!window.THREE)return;
- if(!kinematics3D.renderer||kinematics3D.model!==active)setupKinematics3D();const d=kinematics3D;if(!d.renderer||!d.scene||!d.car)return;
- const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;if(layer){layer.style.visibility='visible';layer.style.height=canvas.clientHeight+'px';layer.style.top=(document.querySelector('.sim-head')?.offsetHeight||44)+'px';}
- d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();let distance=0,limit=75;
- if(active==='uniform'){const v=values.vu,cycle=limit/Math.max(v,.01),t=elapsed%Math.max(1,cycle);distance=Math.min(limit,v*t);}else{const a=values.a,tEnd=a>0?(-values.v0+Math.sqrt(values.v0*values.v0+2*a*50))/a:50/Math.max(values.v0,.1),t=elapsed%(tEnd+1),q=Math.min(t,tEnd);distance=Math.min(50,values.v0*q+.5*a*q*q);limit=50;}
- d.car.position.set(-2.2+(distance/limit)*4.4,0,0);d.wheels.forEach(w=>{w.rotation.z=distance/.385;});d.renderer.setClearColor(0x000000,0);d.renderer.render(d.scene,d.camera);
+ const layer=document.getElementById('kinematics3DCanvas');
+ const models=['uniform','motion','freefall','circular','projectile'];
+ if(!models.includes(active)){if(layer)layer.style.visibility='hidden';return;}
+ if(!window.THREE)return;
+ if(!kinematics3D.renderer||kinematics3D.model!==active)setupKinematics3D();
+ const d=kinematics3D;if(!d.renderer||!d.scene)return;
+ const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+ if(layer){layer.style.visibility='visible';layer.style.height=canvas.clientHeight+'px';layer.style.top=(document.querySelector('.sim-head')?.offsetHeight||44)+'px';}
+ d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;
+ const show=(obj,on)=>{if(obj)obj.visible=!!on;};
+ show(d.car,active==='uniform'||active==='motion');show(d.fallRig,active==='freefall');show(d.orbitRig,active==='circular');show(d.projectileRig,active==='projectile');
+ if(active==='uniform'||active==='motion'){
+  d.camera.position.set(4.5,2.9,8.9);d.camera.lookAt(0,.95,0);
+  let distance=0,limit=75;
+  if(active==='uniform'){const v=values.vu,cycle=limit/Math.max(v,.01),t=elapsed%Math.max(1,cycle);distance=Math.min(limit,v*t);}
+  else{const a=values.a,tEnd=a>0?(-values.v0+Math.sqrt(values.v0*values.v0+2*a*50))/a:50/Math.max(values.v0,.1),t=elapsed%(tEnd+1),q=Math.min(t,tEnd);distance=Math.min(50,values.v0*q+.5*a*q*q);limit=50;}
+  d.car.position.set(-2.2+(distance/limit)*4.4,0,0);d.wheels.forEach(w=>{w.rotation.z=distance/.385;});
+ }else if(active==='freefall'){
+  d.camera.position.set(5.4,4.1,8.8);d.camera.lookAt(0,2.05,0);
+  const h0=values.hf,g=10,tEnd=Math.sqrt(2*h0/g),cycle=tEnd+1.2,t=elapsed%cycle,simT=Math.min(t,tEnd),distance=.5*g*simT*simT;
+  d.fallBall.position.y=3.75-Math.min(3.4,distance/Math.max(h0,1)*3.4);
+ }else if(active==='circular'){
+  d.camera.position.set(5.5,4.0,8.2);d.camera.lookAt(0,1.15,0);
+  const radius=1.35+(values.r-1)/9*1.45,phase=elapsed*values.vc/values.r;
+  d.satellite.position.set(Math.cos(phase)*radius,1.15+Math.sin(phase)*radius*.42,Math.sin(phase)*radius);
+  d.satellite.rotation.y=-phase;
+  d.orbitRig.children.forEach(o=>{if(o.geometry&&o.geometry.type==='TorusGeometry')o.scale.setScalar(radius/2.35);});
+ }else if(active==='projectile'){
+  d.camera.position.set(4.2,4.0,10.5);d.camera.lookAt(0,1.3,0);
+  const v=values.vp,angle=values.angle*Math.PI/180,g=10,h0=values.h0;
+  const vx=v*Math.cos(angle),vy=v*Math.sin(angle),flight=(vy+Math.sqrt(vy*vy+2*g*h0))/g;
+  const t=elapsed%(flight+1),q=Math.min(t,flight),x=vx*q,y=h0+vy*q-.5*g*q*q;
+  d.cannonTurn.rotation.z=angle;
+  d.projectileBall.position.set(-1.0+x*.28,.56+y*.28,.05);
+ }
+ d.camera.updateProjectionMatrix();d.renderer.setClearColor(0x000000,0);d.renderer.render(d.scene,d.camera);
 }
-
+function drawKinematicsOverlay(w,h){
+ const left=w*.065;
+ if(active==='uniform'){const v=values.vu,limit=75,t=elapsed%(limit/Math.max(v,.01)),dist=Math.min(limit,v*t);text('v = '+v.toFixed(2)+' м/с',left,30,16,themeColor('--ui-accent-strong','#a94370'),true);text('s = '+dist.toFixed(2)+' м',left,54,13);text('Равномерное движение',left,78,12);}
+ else if(active==='motion'){const p=values,a=p.a,limit=50,tEnd=a>0?(-p.v0+Math.sqrt(p.v0*p.v0+2*a*limit))/a:limit/Math.max(p.v0,.1),t=Math.min(elapsed%(tEnd+1),tEnd),v=p.v0+a*t,dist=p.v0*t+.5*a*t*t;text('v = '+v.toFixed(2)+' м/с',left,30,16,themeColor('--ui-accent-strong','#a94370'),true);text('s = '+dist.toFixed(2)+' м',left,54,13);text('a = '+a.toFixed(2)+' м/с²',left,78,12);text('Равноускоренное движение',left,102,12);}
+ else if(active==='freefall'){const h0=values.hf,tEnd=Math.sqrt(2*h0/10),t=Math.min(elapsed%(tEnd+1.2),tEnd),v=10*t,s=5*t*t;text('h₀ = '+h0.toFixed(1)+' м',left,30,15,themeColor('--ui-accent-strong','#a94370'),true);text('v = '+v.toFixed(2)+' м/с',left,54,13);text('s = '+s.toFixed(2)+' м',left,77,13);text('g = 10 м/с²',left,100,12);}
+ else if(active==='circular'){const R=values.r,v=values.vc,omega=v/R,an=v*v/R;text('R = '+R.toFixed(1)+' м',left,30,15,themeColor('--ui-accent-strong','#a94370'),true);text('v = '+v.toFixed(2)+' м/с',left,54,13);text('ω = '+omega.toFixed(2)+' рад/с',left,77,13);text('aₙ = '+an.toFixed(2)+' м/с²',left,100,12);}
+ else if(active==='projectile'){const v=values.vp,a=values.angle*Math.PI/180,g=10,vx=v*Math.cos(a),vy=v*Math.sin(a),t=(vy+Math.sqrt(vy*vy+2*g*values.h0))/g,sx=vx*t,hm=values.h0+vy*vy/(2*g);text('v₀ = '+v.toFixed(1)+' м/с',left,30,15,themeColor('--ui-accent-strong','#a94370'),true);text('θ = '+values.angle.toFixed(0)+'°',left,54,13);text('Дальность = '+sx.toFixed(2)+' м',left,77,13);text('h max = '+hm.toFixed(2)+' м',left,100,12);}
+}
 function drawUniform(w,h){
  grid(w,h);const v=values.vu,limit=75,cycle=limit/Math.max(v,.01),t=elapsed%Math.max(1,cycle),dist=Math.min(limit,v*t),left=w*.1,right=w*.9,roadY=h*.68,x=left+48+dist/limit*(right-left-96);
  // Road and ground are rendered in the 3D scene.
