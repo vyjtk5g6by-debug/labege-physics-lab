@@ -678,3 +678,10 @@ footer span{color:var(--ui-muted)!important}
   .bulldog-float{padding:6px}
   .bulldog-float img{width:48px;height:48px}
 }
+
+.top nav a.bulldog-nav-link{flex-direction:column;align-items:flex-start;gap:2px;line-height:1.1}
+.top nav a.bulldog-nav-link small{font-size:10px;font-weight:500;opacity:.78;letter-spacing:0}
+.bulldog-float{gap:11px;padding:7px 16px 7px 7px;background:var(--ui-card);border-color:var(--ui-accent);color:var(--ui-accent-strong)}
+.bulldog-float img{width:52px;height:52px;border:2px solid var(--ui-accent);background:var(--ui-soft)}
+.bulldog-float span{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.bulldog-float span:after{content:"Помощник по физике";font-size:10px;font-weight:500;opacity:.8}
