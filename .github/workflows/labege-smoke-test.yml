@@ -8,6 +8,7 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,7 +22,8 @@ jobs:
         run: |
           node --check app.js
           node --check settings.js
-      - name: Test live section navigation
+      - name: Test every section and model group
+        timeout-minutes: 3
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
@@ -29,18 +31,52 @@ jobs:
             const browser = await chromium.launch({ headless: true });
             const page = await browser.newPage();
             const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            await page.goto('https://vyjtk5g6by-debug.github.io/labege-physics-lab/', { waitUntil: 'networkidle', timeout: 60000 });
-            await page.locator('[data-area="mechanics"]').click();
-            await page.locator('#mechanicsSubsections .subsection-card').first().waitFor({ state: 'visible', timeout: 15000 });
-            const subsectionCount = await page.locator('#mechanicsSubsections .subsection-card').count();
-            await page.locator('[data-subsection="kinematics"]').click();
-            await page.locator('#modelGrid .model-card').first().waitFor({ state: 'visible', timeout: 15000 });
-            const kinematicsCount = await page.locator('#modelGrid .model-card').count();
-            await page.locator('[data-subsection="statics"]').click();
-            const staticsCount = await page.locator('#modelGrid .model-card').count();
-            console.log(JSON.stringify({ subsectionCount, kinematicsCount, staticsCount, errors }));
-            if (subsectionCount !== 5 || kinematicsCount !== 5 || staticsCount !== 3 || errors.length) process.exitCode = 1;
+            page.on('pageerror', e => errors.push(e.message));
+            page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+            await page.goto('https://vyjtk5g6by-debug.github.io/labege-physics-lab/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+            await page.waitForSelector('[data-area="mechanics"]', { timeout: 15000 });
+            await page.waitForFunction(() => window.THREE && document.querySelectorAll('[data-area]').length === 4, { timeout: 30000 });
+            await page.waitForTimeout(1000);
+            const results = {};
+            async function area(name) {
+              await page.locator('[data-area="' + name + '"]').click({ timeout: 10000 });
+              await page.waitForTimeout(300);
+            }
+            async function subsection(name, expected) {
+              await page.locator('[data-subsection="' + name + '"]').click({ timeout: 10000 });
+              await page.waitForFunction(() => {
+                const grid = document.querySelector('#modelGrid');
+                return grid && !grid.classList.contains('hidden') && grid.querySelectorAll('.model-card').length > 0;
+              }, { timeout: 10000 });
+              const count = await page.locator('#modelGrid .model-card').count();
+              results[name] = count;
+              if (count !== expected) throw new Error(name + ': expected ' + expected + ' models, got ' + count);
+              const back = page.locator('#subsectionBack');
+              if (await back.isVisible()) await back.click();
+            }
+            await area('mechanics');
+            results.mechanicsSubsections = await page.locator('#mechanicsSubsections .subsection-card').count();
+            await subsection('kinematics', 5);
+            await subsection('oscillations', 8);
+            await subsection('conservation', 5);
+            await subsection('dynamics', 5);
+            await subsection('statics', 3);
+            await area('electricity');
+            results.electricitySubsections = await page.locator('#mechanicsSubsections .subsection-card').count();
+            await subsection('dc', 5);
+            await subsection('electrostatics', 4);
+            await subsection('magnetic', 5);
+            await subsection('induction', 4);
+            await area('optics');
+            results.optics = await page.locator('#modelGrid .model-card').count();
+            if (results.optics !== 6) throw new Error('optics expected 6 models, got ' + results.optics);
+            await area('thermo');
+            results.thermoSubsections = await page.locator('#mechanicsSubsections .subsection-card').count();
+            await subsection('thMkt', 4);
+            await subsection('thHeat', 4);
+            await subsection('thEta', 2);
+            console.log('MODEL_AUDIT=' + JSON.stringify(results));
+            if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
             await browser.close();
-          })().catch(error => { console.error(error); process.exitCode = 1; });
+          })().catch(e => { console.error(e); process.exit(1); });
           NODE
