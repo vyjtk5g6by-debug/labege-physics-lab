@@ -94,8 +94,19 @@ jobs:
             await subsection('magnetic', 5);
             await subsection('induction', 4);
             await area('optics');
+            const opticsGrid = page.locator('#modelGrid');
+            if (!(await opticsGrid.isVisible())) throw new Error('optics: model grid exists in DOM but is not visible');
             results.optics = await page.locator('#modelGrid .model-card').count();
             if (results.optics !== 6) throw new Error('optics expected 6 models, got ' + results.optics);
+            for (let i = 0; i < results.optics; i++) {
+              const card = page.locator('#modelGrid .model-card').nth(i);
+              if (!(await card.isVisible())) throw new Error('optics: card ' + i + ' is hidden');
+              await card.locator('button[data-model]').click();
+              await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('hidden'), { timeout: 10000 });
+              if (!(await page.locator('#labCanvas').isVisible())) throw new Error('optics: model canvas is not visible for card ' + i);
+              await page.locator('#close').click();
+              await page.waitForFunction(() => document.querySelector('#modal').classList.contains('hidden'));
+            }
             results.opticsOpened = await openEveryVisibleModel('optics', 'optics');
             await area('thermo');
             results.thermoSubsections = await page.locator('#mechanicsSubsections .subsection-card').count();
