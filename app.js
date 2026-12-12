@@ -344,9 +344,11 @@ function renderKinematics3D(){
 function drawUniform(w,h){
  grid(w,h);const v=values.vu,limit=75,cycle=limit/Math.max(v,.01),t=elapsed%Math.max(1,cycle),dist=Math.min(limit,v*t),left=w*.1,right=w*.9,roadY=h*.68,x=left+48+dist/limit*(right-left-96);
  // Road and ground are rendered in the 3D scene.
- // Distance ruler aligned with the road.
- ctx.strokeStyle='#65736b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(left,roadY-48);ctx.lineTo(right,roadY-48);ctx.stroke();
- for(let i=0;i<=10;i++){const xx=left+(right-left)*i/10;ctx.strokeStyle='#87948b';ctx.beginPath();ctx.moveTo(xx,roadY-53);ctx.lineTo(xx,roadY-43);ctx.stroke();text((i*7.5).toFixed(1)+' м',xx-12,roadY-60,9);}
+ // Шкала пути расположена под дорожным полотном, отдельно от автомобиля.
+ const rulerY=roadY+62;
+ ctx.save();ctx.strokeStyle='#65736b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(left,rulerY);ctx.lineTo(right,rulerY);ctx.stroke();
+ for(let i=0;i<=10;i++){const xx=left+(right-left)*i/10;ctx.strokeStyle='#87948b';ctx.beginPath();ctx.moveTo(xx,rulerY-5);ctx.lineTo(xx,rulerY+5);ctx.stroke();text((i*7.5).toFixed(1)+' м',xx-12,rulerY+19,9);}
+ ctx.restore();
  
  if(v>.001)drawArrow(x,roadY-66,Math.min(90,18+v*4),2,themeColor('--ui-accent','#d96f9b'),1,0);
  text('v = '+v.toFixed(2)+' м/с',w*.07,30,16,themeColor('--ui-accent-strong','#a94370'),true);text('s = '+dist.toFixed(2)+' м',w*.07,54,13);
