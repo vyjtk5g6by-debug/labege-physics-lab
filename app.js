@@ -1268,9 +1268,9 @@ function setupOptics3D(){
     const t=-objectX/(focusX-objectX);
     const yAtLens=objectY+(axisY-objectY)*t;
     const thirdHit=new THREE.Vector3(0,yAtLens,0);
-    opticsRay(group,objectTip,thirdHit,0x4c9a70,.022);
-    opticsRay(group,thirdHit,new THREE.Vector3(3.5,yAtLens,0),0x4c9a70,.022);
-    if(imageDistance<0)opticsLine(group,[imagePoint,thirdHit],0x4c9a70,true);
+    opticsRay(group,objectTip,thirdHit,0x547fbd,.022);
+    opticsRay(group,thirdHit,new THREE.Vector3(3.5,yAtLens,0),0x547fbd,.022);
+    if(imageDistance<0)opticsLine(group,[imagePoint,thirdHit],0x547fbd,true);
    }
    if(imageDistance<0){
     opticsLine(group,[imagePoint,lensTop],0xe2a13b,true);
