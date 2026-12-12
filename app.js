@@ -117,6 +117,42 @@ function drawUnifiedPhysicsAnnotations(w,h){
   mirrors:[A('луч →'),A('N ⟂','up','blue'),A('α = β','right','gold')]
  };
  const fallback=()=>{const params=(catalog[active].params||[]).slice(0,3).map(p=>A(p.key+' · '+p.label.replace(/\s+/g,' '),'right','muted'));return params.length?params:[A(catalog[active].formula||'Физические величины','right','muted')];};
+
+ const drawSceneArrow=(p1,p2,label,color)=>{
+  const d=kinematics3D;if(!window.THREE||!d.camera||!p1||!p2)return;
+  const project=p=>{const q=p.clone().project(d.camera);return {x:(q.x+1)*w/2,y:(1-q.y)*h/2,z:q.z};};
+  const a=project(p1),b=project(p2);if(a.z>1||b.z>1)return;
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<5)return;
+  const ux=dx/len,uy=dy/len;
+  ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-8*ux+4*uy,b.y-8*uy-4*ux);ctx.lineTo(b.x-8*ux-4*uy,b.y-8*uy+4*ux);ctx.closePath();ctx.fill();
+  ctx.font='700 11px Arial Narrow,Arial,sans-serif';ctx.fillText(label,b.x+5,b.y-6);ctx.restore();
+ };
+ if(['uniform','motion','freefall','circular','projectile'].includes(active)&&window.THREE&&kinematics3D.camera){
+  const d=kinematics3D,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  if(active==='uniform'||active==='motion'){
+   const p=d.car.getWorldPosition(V(0,0,0)).add(V(0,1.18,0));
+   drawSceneArrow(p,p.clone().add(V(1.15,0,0)),'v',colors.accent);
+   if(active==='motion')drawSceneArrow(p.clone().add(V(0,.18,0)),p.clone().add(V(.72,.18,0)),'a',colors.gold);
+  }else if(active==='freefall'){
+   const p=d.fallBall.getWorldPosition(V(0,0,0));
+   drawSceneArrow(p,p.clone().add(V(0,-.78,0)),'g',colors.gold);
+   drawSceneArrow(p.clone().add(V(.24,0,0)),p.clone().add(V(.24,-.55,0)),'v',colors.accent);
+  }else if(active==='circular'){
+   const p=d.satellite.getWorldPosition(V(0,0,0)),center=V(0,1.15,0),rad=p.clone().sub(center);
+   drawSceneArrow(p,p.clone().add(rad.clone().normalize().multiplyScalar(-.72)),'R',colors.gold);
+   const tangent=V(-rad.z,0,rad.x).normalize();
+   drawSceneArrow(p.clone().add(V(0,.16,0)),p.clone().add(V(0,.16,0)).add(tangent.multiplyScalar(.7)),'v',colors.accent);
+   drawSceneArrow(p.clone().add(V(0,-.16,0)),p.clone().add(V(0,-.16,0)).add(rad.clone().normalize().multiplyScalar(-.55)),'aₙ',colors.blue);
+  }else if(active==='projectile'){
+   const p=d.projectileBall.getWorldPosition(V(0,0,0)),angle=values.angle*Math.PI/180;
+   const vel=V(Math.cos(angle),Math.sin(angle),0);
+   drawSceneArrow(p,p.clone().add(vel.clone().multiplyScalar(.82)),'v',colors.accent);
+   drawSceneArrow(p.clone().add(V(.08,0,0)),p.clone().add(V(.08,-.58,0)),'g',colors.gold);
+  }
+ }
+
  const shown=(sets[active]||fallback()).slice(0,4),pad=8,gap=5,boxH=58,y=h-boxH-7,x=8,totalW=w-16;
  const colors={accent:themeColor('--ui-accent-strong','#a94370'),blue:'#397fa2',gold:'#b47b27',muted:themeColor('--ui-muted','#885d70')};
  ctx.save();ctx.fillStyle=themeColor('--scene-panel','rgba(255,250,253,.94)');ctx.strokeStyle=themeColor('--scene-grid','#edcbd9');ctx.lineWidth=1;
