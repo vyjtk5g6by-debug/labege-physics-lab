@@ -625,3 +625,20 @@ footer span{color:var(--ui-muted)!important}
   #about.about{width:calc(100% - 36px)!important;padding:27px 0 25px!important}
   footer{padding:14px 18px calc(16px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* Final override: subsection illustrations must never keep per-section legacy hues. */
+.area:nth-child(n) .area-illustration,
+.area:nth-child(n) .area-illustration svg,
+.area:nth-child(n) .area-illustration svg [stroke="currentColor"],
+.area:nth-child(n) .area-illustration svg [fill="currentColor"]{
+  color:var(--ui-accent-strong)!important;
+}
+.subsection-card[data-subsection] .subsection-icon,
+.subsection-card[data-subsection] .subsection-icon svg,
+.subsection-card[data-subsection] .subsection-icon svg [stroke="currentColor"],
+.subsection-card[data-subsection] .subsection-icon svg [fill="currentColor"]{
+  color:var(--ui-accent-strong)!important;
+}
+.subsection-icon{background:var(--ui-soft)!important;border-color:var(--ui-line)!important}
+.area-illustration{background:var(--ui-soft)!important;border-color:var(--ui-line)!important}
