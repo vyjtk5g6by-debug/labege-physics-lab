@@ -35,3 +35,5 @@
 :root[data-theme="light"]{--ui-bg:#f5f6f8;--ui-card:#fff;--ui-soft:#e9edf2;--ui-line:#d9dfe7;--ui-ink:#28313d;--ui-muted:#66717f;--ui-accent:#71869f;--ui-accent-strong:#4e647d}
 :root[data-theme="dark"]{--ui-bg:#191b20;--ui-card:#24272e;--ui-soft:#30343d;--ui-line:#424854;--ui-ink:#f0edf4;--ui-muted:#b8b2c1;--ui-accent:#b09add;--ui-accent-strong:#c5b2ec}
 :root[data-theme="dark"] .composer textarea{background:#191b20}
+
+:root[data-theme="dark"] .chat-head,:root[data-theme="dark"] .composer{background:var(--ui-card)}
