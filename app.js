@@ -1729,7 +1729,7 @@ function setupDynamics3D(){
    dynBox(mass,0,1.37,.19,.18,.035,.025,white);
    return {cart,mass};
   };
-  const c1=makeCart(dynMat('#819d55',.42,.25),1),c2=makeCart(red,-1);
+  const c1=makeCart(dynMat(themeColor('--ui-accent-strong','#a94370'),.42,.25),1),c2=makeCart(red,-1);
   dynamics3D.collisionCart1=c1.cart;dynamics3D.collisionCart2=c2.cart;
   dynamics3D.collisionMass1=c1.mass;dynamics3D.collisionMass2=c2.mass;
   dynBox(group,-3.72,.60,0,.13,.55,1.22,darkSteel);
