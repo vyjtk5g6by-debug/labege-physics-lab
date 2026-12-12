@@ -637,7 +637,7 @@ function drawElectric(w,h){
  rr(42,34,916,46,8,themeColor('--scene-ink','#54283b'),"#25312c",1);
  const sphere=(x,y,r,q)=>{
   const positive=q>0,base=q===0?"#929b96":positive?"#c94e45":"#4f78b8";
-  const g=ctx.createRadialGradient(X(x-r*.35),Y(y-r*.42),X(2),X(x),Y(y),X(r));g.addColorStop(0,"#ffffff");g.addColorStop(.18,positive?"#f5a49a":q===0?"#dce0db":"#b9d4f1");g.addColorStop(.58,base);g.addColorStop(1,positive?"#702f32":q===0?"#46534d":"#314d38");
+  const g=ctx.createRadialGradient(X(x-r*.35),Y(y-r*.42),X(2),X(x),Y(y),X(r));g.addColorStop(0,"#ffffff");g.addColorStop(.18,positive?"#f5a49a":q===0?"#dce0db":"#b9d4f1");g.addColorStop(.58,base);g.addColorStop(1,positive?"#702f32":q===0?"#46534d":"#203e68");
   ctx.save();ctx.shadowColor="rgba(30,40,35,.28)";ctx.shadowBlur=12*S;ctx.shadowOffsetY=5*S;ctx.beginPath();ctx.arc(X(x),Y(y),X(r),0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=positive?"#873a35":q===0?"#59655e":"#345b8b";ctx.lineWidth=2*S;ctx.stroke();ctx.restore();
   ctx.beginPath();ctx.ellipse(X(x-r*.28),Y(y-r*.34),X(r*.22),Y(r*.11),-.5,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();
   t(q>0?"+":q<0?"−":"0",x-8,y+8,23,"#fff",true);
