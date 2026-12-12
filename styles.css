@@ -562,3 +562,66 @@ body{background:var(--ui-bg);color:var(--ui-ink)}
   color:var(--ui-accent-strong)!important;
   border:1px solid var(--ui-line);
 }
+
+
+/* Cohesive finish: remove leftover lime/olive accents and make the project footer editorial, not boxed. */
+:root{
+  --ui-legacy-green:var(--ui-accent);
+}
+#about.about{
+  width:calc(100% - 56px)!important;
+  max-width:none!important;
+  margin:12px auto 0!important;
+  padding:34px 0 32px!important;
+  background:transparent!important;
+  border:0!important;
+  border-top:1px solid var(--ui-line)!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:var(--ui-ink)!important;
+}
+#about .kicker{color:var(--ui-accent-strong)!important}
+#about h2{
+  max-width:680px;
+  margin:12px 0 12px!important;
+  color:var(--ui-ink)!important;
+  font-size:clamp(28px,4vw,40px)!important;
+  line-height:1.08;
+  letter-spacing:-.045em;
+}
+#about p{
+  max-width:620px!important;
+  margin:0!important;
+  color:var(--ui-muted)!important;
+  font-size:15px;
+  line-height:1.7;
+}
+footer{
+  width:min(100%,1080px)!important;
+  margin:0 auto!important;
+  padding:17px 28px calc(18px + env(safe-area-inset-bottom))!important;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  background:transparent!important;
+  border:0!important;
+  border-top:1px solid var(--ui-line)!important;
+  border-radius:0!important;
+  color:var(--ui-muted)!important;
+  box-shadow:none!important;
+  font:10px Consolas,monospace!important;
+  letter-spacing:.06em!important;
+}
+footer span{color:var(--ui-muted)!important}
+#about,footer{transition:color .2s,border-color .2s}
+.area:hover,.subsection-card:hover,.model-card:hover{border-color:var(--ui-accent)!important}
+.model-card button:hover{background:var(--ui-line)!important}
+#modal .sim{box-shadow:0 12px 34px color-mix(in srgb,var(--ui-ink) 9%,transparent)!important}
+#modal .controls{box-shadow:0 10px 30px color-mix(in srgb,var(--ui-ink) 7%,transparent)!important}
+#modal .sim-head span{color:var(--ui-accent-strong)!important}
+#modal .param input[type=range],#modal .time-scrub input{accent-color:var(--ui-accent)!important}
+@media(max-width:760px){
+  #about.about{width:calc(100% - 36px)!important;padding:27px 0 25px!important}
+  footer{padding:14px 18px calc(16px + env(safe-area-inset-bottom))!important}
+}
