@@ -329,7 +329,7 @@ function setupKinematics3D(){
  for(const z of [-.47,.47]){const h=make(new THREE.BoxGeometry(.055,.13,.28),lamp);h.position.set(1.78,.86,z);const t=make(new THREE.BoxGeometry(.06,.16,.25),tail);t.position.set(-1.73,.84,z);}
  const wheels=[];for(const x of [-.98,.98])for(const z of [-.72,.72]){const wheel=new THREE.Group();wheel.position.set(x,.55,z);car.add(wheel);const tire=make(new THREE.CylinderGeometry(.385,.385,.22,48),rubber,wheel);tire.rotation.x=Math.PI/2;const rim=make(new THREE.CylinderGeometry(.255,.255,.235,48),alloy,wheel);rim.rotation.x=Math.PI/2;const hub=make(new THREE.CylinderGeometry(.075,.075,.25,32),chrome,wheel);hub.rotation.x=Math.PI/2;for(let n=0;n<10;n++){const spoke=make(new THREE.BoxGeometry(.045,.31,.035),chrome,wheel);spoke.rotation.z=n*Math.PI/5;}const ring=make(new THREE.TorusGeometry(.205,.018,8,48),chrome,wheel);ring.position.z=.125;wheels.push(wheel);}
  for(const z of [-.69,.69]){const skirt=make(new THREE.BoxGeometry(1.15,.09,.08),dark);skirt.position.set(0,.52,z);}
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#77817d',roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.y=.12;floor.receiveShadow=true;scene.add(floor);const road=new THREE.Mesh(new THREE.PlaneGeometry(200,3.2),new THREE.MeshStandardMaterial({color:'#454b50',roughness:.94}));road.rotation.x=-Math.PI/2;road.position.y=.125;scene.add(road);const stripeMat=new THREE.MeshBasicMaterial({color:'#f1e8c9'});for(let x=-30;x<30;x+=2.2){const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.05,.012,.055),stripeMat);stripe.position.set(x,.14,0);scene.add(stripe);}
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#77817d',roughness:.92}));floor.rotation.x=-Math.PI/2;floor.position.y=.12;floor.receiveShadow=true;scene.add(floor);const roadGroup=new THREE.Group();scene.add(roadGroup);const road=new THREE.Mesh(new THREE.PlaneGeometry(200,3.2),new THREE.MeshStandardMaterial({color:'#454b50',roughness:.94}));road.rotation.x=-Math.PI/2;road.position.y=.125;roadGroup.add(road);const stripeMat=new THREE.MeshBasicMaterial({color:'#f1e8c9'});for(let x=-30;x<30;x+=2.2){const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.05,.012,.055),stripeMat);stripe.position.set(x,.14,0);roadGroup.add(stripe);}
  
 // Additional solid 3D rigs for the remaining kinematics experiments.
  const fallRig=new THREE.Group();scene.add(fallRig);
@@ -357,7 +357,7 @@ function setupKinematics3D(){
  const muzzle=make(new THREE.TorusGeometry(.205,.035,12,48),alloy,cannonTurn);muzzle.position.set(1.55,.36,0);muzzle.rotation.y=Math.PI/2;
  const projectileBall=make(new THREE.SphereGeometry(.18,40,32),brass,projectileRig);
  const ground3d=make(new THREE.BoxGeometry(9,.12,1.7),towerMat,projectileRig);ground3d.position.set(0,.04,0);
- kinematics3D.scene=scene;kinematics3D.camera=camera;kinematics3D.car=car;kinematics3D.wheels=wheels;kinematics3D.fallRig=fallRig;kinematics3D.orbitRig=orbitRig;kinematics3D.projectileRig=projectileRig;kinematics3D.fallBall=fallBall;kinematics3D.satellite=satellite;kinematics3D.cannonTurn=cannonTurn;kinematics3D.projectileBall=projectileBall;kinematics3D.model=active;
+ kinematics3D.scene=scene;kinematics3D.camera=camera;kinematics3D.roadGroup=roadGroup;kinematics3D.car=car;kinematics3D.wheels=wheels;kinematics3D.fallRig=fallRig;kinematics3D.orbitRig=orbitRig;kinematics3D.projectileRig=projectileRig;kinematics3D.fallBall=fallBall;kinematics3D.satellite=satellite;kinematics3D.cannonTurn=cannonTurn;kinematics3D.projectileBall=projectileBall;kinematics3D.model=active;
 }
 function renderKinematics3D(){
  const layer=document.getElementById('kinematics3DCanvas');
@@ -370,7 +370,7 @@ function renderKinematics3D(){
  if(layer){layer.style.visibility='visible';layer.style.height=canvas.clientHeight+'px';layer.style.top=(document.querySelector('.sim-head')?.offsetHeight||44)+'px';}
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;
  const show=(obj,on)=>{if(obj)obj.visible=!!on;};
- show(d.car,active==='uniform'||active==='motion');show(d.fallRig,active==='freefall');show(d.orbitRig,active==='circular');show(d.projectileRig,active==='projectile');
+ show(d.car,active==='uniform'||active==='motion');show(d.roadGroup,active==='uniform'||active==='motion');show(d.fallRig,active==='freefall');show(d.orbitRig,active==='circular');show(d.projectileRig,active==='projectile');
  if(active==='uniform'||active==='motion'){
   d.camera.position.set(4.5,2.9,8.9);d.camera.lookAt(0,.95,0);
   let distance=0,limit=75;
