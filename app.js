@@ -308,7 +308,7 @@ function setupKinematics3D(){
  sim.style.position='relative';layer.style.position='absolute';layer.style.left='0';layer.style.top=(sim.querySelector('.sim-head')?.offsetHeight||44)+'px';layer.style.width='100%';layer.style.height=canvas.clientHeight+'px';layer.style.zIndex='0';layer.style.pointerEvents='none';
  canvas.style.position='relative';canvas.style.zIndex='1';canvas.style.background='transparent';
  if(!kinematics3D.renderer){try{kinematics3D.renderer=new THREE.WebGLRenderer({canvas:layer,antialias:true,alpha:true});kinematics3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));kinematics3D.renderer.shadowMap.enabled=true;kinematics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;kinematics3D.renderer.outputEncoding=THREE.sRGBEncoding;kinematics3D.renderer.toneMapping=THREE.ACESFilmicToneMapping;}catch(e){return;}}
- const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,80);camera.position.set(0,3.25,8.9);camera.lookAt(0,1.55,0);
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,80);camera.position.set(4.2,3.25,8.9);camera.lookAt(0,1.55,0);
  scene.add(new THREE.HemisphereLight(0xeaf3ff,0x53515a,2));const key=new THREE.DirectionalLight(0xfff5e8,3.3);key.position.set(-3.8,7,5);key.castShadow=true;key.shadow.mapSize.set(1536,1536);scene.add(key);const fill=new THREE.DirectionalLight(0xc9e4ff,1.35);fill.position.set(4,3,-5);scene.add(fill);
  const make=(geo,mat,parent)=>{const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;(parent||car).add(m);return m;};
  const paint=new THREE.MeshPhysicalMaterial({color:themeColor('--ui-accent-strong','#a94370'),metalness:.68,roughness:.22,clearcoat:1,clearcoatRoughness:.12}),dark=new THREE.MeshStandardMaterial({color:'#20242a',metalness:.25,roughness:.52}),rubber=new THREE.MeshStandardMaterial({color:'#17191d',roughness:.9}),alloy=new THREE.MeshStandardMaterial({color:'#b8c2ca',metalness:.94,roughness:.2}),glass=new THREE.MeshPhysicalMaterial({color:'#8fc5d8',metalness:.12,roughness:.1,transparent:true,opacity:.58,clearcoat:1,side:THREE.DoubleSide}),chrome=new THREE.MeshStandardMaterial({color:'#d7dce0',metalness:.95,roughness:.16}),lamp=new THREE.MeshStandardMaterial({color:'#fff1c8',emissive:'#ffe4a3',emissiveIntensity:.75}),tail=new THREE.MeshStandardMaterial({color:'#a92e3b',emissive:'#8b1724',emissiveIntensity:.35});
@@ -332,7 +332,7 @@ function renderKinematics3D(){
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;if(layer){layer.style.visibility='visible';layer.style.height=canvas.clientHeight+'px';layer.style.top=(document.querySelector('.sim-head')?.offsetHeight||44)+'px';}
  d.renderer.setSize(r.width,r.height,false);d.camera.aspect=r.width/r.height;d.camera.updateProjectionMatrix();let distance=0,limit=75;
  if(active==='uniform'){const v=values.vu,cycle=limit/Math.max(v,.01),t=elapsed%Math.max(1,cycle);distance=Math.min(limit,v*t);}else{const a=values.a,tEnd=a>0?(-values.v0+Math.sqrt(values.v0*values.v0+2*a*50))/a:50/Math.max(values.v0,.1),t=elapsed%(tEnd+1),q=Math.min(t,tEnd);distance=Math.min(50,values.v0*q+.5*a*q*q);limit=50;}
- d.car.position.set(-2.2+(distance/limit)*4.4,0,0);d.wheels.forEach(w=>{w.rotation.x=distance*.85;});d.renderer.setClearColor(0x000000,0);d.renderer.render(d.scene,d.camera);
+ d.car.position.set(-2.2+(distance/limit)*4.4,0,0);d.wheels.forEach(w=>{w.rotation.z=distance/.385;});d.renderer.setClearColor(0x000000,0);d.renderer.render(d.scene,d.camera);
 }
 
 function drawUniform(w,h){
