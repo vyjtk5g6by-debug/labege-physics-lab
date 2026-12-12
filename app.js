@@ -1892,7 +1892,9 @@ function renderDynamics3D(){
   d.collisionMass1.scale.setScalar(s1);d.collisionMass2.scale.setScalar(s2);
  }
  if(active==='staticsForces'&&d.staticsNode&&d.staticsLoad){
-  const rise=.86,a=v.aS*Math.PI/180,b=v.bS*Math.PI/180,runL=rise/Math.tan(a),runR=rise/Math.tan(b),nodeX=(runL-runR)/2,nodeY=2.02,topY=nodeY+rise;
+  const g=10,m=v.mS,alpha=v.aS*Math.PI/180,beta=v.bS*Math.PI/180,den=Math.sin(alpha+beta);
+  const T1=m*g*Math.cos(beta)/den,T2=m*g*Math.cos(alpha)/den;
+  const rise=.86,a=alpha,b=beta,runL=rise/Math.tan(a),runR=rise/Math.tan(b),nodeX=(runL-runR)/2,nodeY=2.02,topY=nodeY+rise;
   d.staticsNode.position.set(nodeX,nodeY,.28);d.staticsLoad.position.set(nodeX,nodeY-.08,.28);
   const loadScale=Math.max(.82,Math.min(1.38,Math.sqrt(v.mS/5)));d.staticsLoad.scale.setScalar(loadScale);
   const replaceRope=(key,start,end)=>{
