@@ -1,0 +1,46 @@
+name: LABEGE browser smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check settings.js
+      - name: Test live section navigation
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage();
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await page.goto('https://vyjtk5g6by-debug.github.io/labege-physics-lab/', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.locator('[data-area="mechanics"]').click();
+            await page.locator('#mechanicsSubsections .subsection-card').first().waitFor({ state: 'visible', timeout: 15000 });
+            const subsectionCount = await page.locator('#mechanicsSubsections .subsection-card').count();
+            await page.locator('[data-subsection="kinematics"]').click();
+            await page.locator('#modelGrid .model-card').first().waitFor({ state: 'visible', timeout: 15000 });
+            const kinematicsCount = await page.locator('#modelGrid .model-card').count();
+            await page.locator('[data-subsection="statics"]').click();
+            const staticsCount = await page.locator('#modelGrid .model-card').count();
+            console.log(JSON.stringify({ subsectionCount, kinematicsCount, staticsCount, errors }));
+            if (subsectionCount !== 5 || kinematicsCount !== 5 || staticsCount !== 3 || errors.length) process.exitCode = 1;
+            await browser.close();
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
