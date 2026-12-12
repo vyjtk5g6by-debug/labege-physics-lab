@@ -1,4 +1,4 @@
-name: LABEGE browser smoke test
+name: LABEGE full browser audit
 
 on:
   push:
@@ -8,13 +8,13 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright
+      - name: Install browser
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
@@ -22,99 +22,106 @@ jobs:
         run: |
           node --check app.js
           node --check settings.js
-      - name: Test every section and model group
-        timeout-minutes: 3
+      - name: Start local site from this exact commit
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/labege-http.log 2>&1 &
+          node -e "let n=0;const t=setInterval(async()=>{try{const r=await fetch('http://127.0.0.1:4173/');if(r.ok){clearInterval(t);process.exit(0)}}catch(e){}if(++n>40){clearInterval(t);process.exit(1)}},250)"
+      - name: Open every model and audit real scene rendering
+        timeout-minutes: 5
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
           (async () => {
-            const browser = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-            const page = await browser.newPage();
-            const errors = [];
-            page.on('pageerror', e => errors.push(e.message));
-            page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-            await page.goto('https://vyjtk5g6by-debug.github.io/labege-physics-lab/', { waitUntil: 'domcontentloaded', timeout: 30000 });
-            await page.waitForSelector('[data-area="mechanics"]', { timeout: 15000 });
-            await page.waitForFunction(() => window.THREE && document.querySelectorAll('[data-area]').length === 4, { timeout: 30000 });
-            await page.waitForTimeout(1000);
-            const results = {};
-            async function area(name) {
-              await page.locator('[data-area="' + name + '"]').click({ timeout: 10000 });
-              await page.waitForTimeout(300);
-            }
-            async function openEveryVisibleModel(groupName, kind) {
-              const keys = await page.locator('#modelGrid [data-model]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-model')));
-              for (const key of keys) {
-                await page.locator('#modelGrid [data-model="' + key + '"]').click({ timeout: 10000 });
-                await page.waitForSelector('#modal:not(.hidden)', { timeout: 10000 });
-                await page.waitForFunction(() => {
-                  const c = document.querySelector('#labCanvas');
-                  return c && c.width > 0 && c.height > 0 && document.querySelector('#labTitle').textContent.trim().length > 0;
-                }, { timeout: 10000 });
-                const visual = await page.evaluate(({key, kind}) => {
-                  const c = document.querySelector('#labCanvas');
-                  const pixels = c.toDataURL('image/png').length;
-                  const layer = document.getElementById(kind === 'optics' ? 'optics3DCanvas' : 'dynamics3DCanvas');
-                  const isWave = ['oscWave','oscStanding','oscSound'].includes(key);
-                  return {pixels, visible: !!layer && getComputedStyle(layer).visibility !== 'hidden', size: layer ? [layer.width, layer.height] : null, isWave};
-                }, {key, kind});
-                if (visual.pixels < 1500) throw new Error(groupName + '/' + key + ': visual canvas appears empty');
-                if (kind && kind !== '2d' && !visual.isWave && (!visual.visible || !visual.size || visual.size[0] < 100 || visual.size[1] < 100)) {
-                  throw new Error(groupName + '/' + key + ': 3D scene canvas missing or hidden');
-                }
-                await page.locator('#close').click();
-                await page.waitForFunction(() => document.querySelector('#modal').classList.contains('hidden'), { timeout: 10000 });
+            const browser = await chromium.launch({headless:true,args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+            const page = await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+            const errors = [], failures = [], audit = {};
+            let currentModel = 'home';
+            page.on('pageerror', e => errors.push({model:currentModel,type:'pageerror',message:e.message,stack:e.stack}));
+            page.on('console', m => { if(m.type()==='error') errors.push({model:currentModel,type:'console',message:m.text()}); });
+            page.on('requestfailed', r => errors.push({model:currentModel,type:'requestfailed',url:r.url(),error:r.failure()?.errorText}));
+            await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:30000});
+            await page.waitForFunction(()=>window.THREE&&document.querySelectorAll('[data-area]').length===4,{timeout:30000});
+            await page.waitForTimeout(500);
+            async function area(name){await page.locator('[data-area="'+name+'"]').click();await page.waitForTimeout(150);}
+            async function openGroup(name,expected,kind){
+              await page.locator('[data-subsection="'+name+'"]').click({timeout:10000});
+              await page.waitForFunction(()=>{const g=document.querySelector('#modelGrid');return g&&!g.classList.contains('hidden')&&g.querySelectorAll('[data-model]').length>0;},{timeout:10000});
+              const keys=await page.locator('#modelGrid [data-model]').evaluateAll(ns=>ns.map(n=>n.getAttribute('data-model')));
+              if(keys.length!==expected)failures.push(name+': expected '+expected+' cards, got '+keys.length);
+              audit[name]={count:keys.length,models:[]};
+              for(const key of keys){
+                currentModel=name+'/'+key;
+                try{
+                  await page.locator('#modelGrid [data-model="'+key+'"]').click({timeout:10000});
+                  await page.waitForSelector('#modal:not(.hidden)',{timeout:10000});
+                  await page.waitForTimeout(350);
+                  const v=await page.evaluate(({kind,key})=>{
+                    const c=document.querySelector('#labCanvas');
+                    const layer=document.getElementById(kind==='optics'?'optics3DCanvas':'dynamics3DCanvas');
+                    const out={overlay:c?{w:c.width,h:c.height,png:c.toDataURL('image/png').length}:null};
+                    if(kind==='3d'){
+                      if(!layer){out.webgl={exists:false};return out;}
+                      const rect=layer.getBoundingClientRect();
+                      const png=layer.toDataURL('image/png');
+                      const sample=document.createElement('canvas');sample.width=64;sample.height=64;
+                      const x=sample.getContext('2d');x.drawImage(layer,0,0,64,64);
+                      const data=x.getImageData(0,0,64,64).data;let opaque=0;const colors=new Set();
+                      for(let i=0;i<data.length;i+=16){if(data[i+3]>8)opaque++;colors.add(data[i]+','+data[i+1]+','+data[i+2]+','+data[i+3]);}
+                      out.webgl={exists:true,visible:getComputedStyle(layer).visibility!=='hidden'&&rect.width>100&&rect.height>100,css:[Math.round(rect.width),Math.round(rect.height)],buffer:[layer.width,layer.height],png:png.length,opaqueSamples:opaque,distinctSamples:colors.size};
+                    }
+                    return out;
+                  },{kind,key});
+                  audit[name].models.push({key,...v});
+                  if(!v.overlay||v.overlay.w<100||v.overlay.h<100||v.overlay.png<1000)failures.push(name+'/'+key+': 2D canvas empty or missing '+JSON.stringify(v.overlay));
+                  if(kind==='3d'&&(!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5))failures.push(name+'/'+key+': 3D scene not visibly rendered '+JSON.stringify(v.webgl));
+                }catch(e){failures.push(name+'/'+key+': '+e.message);}
+                try{if(await page.locator('#modal:not(.hidden)').count()){await page.locator('#close').click({timeout:3000});await page.waitForFunction(()=>document.querySelector('#modal').classList.contains('hidden'),{timeout:5000});}}catch(e){failures.push(name+'/'+key+': could not close modal: '+e.message);}
               }
-              return keys.length;
-            }
-            async function subsection(name, expected) {
-              await page.locator('[data-subsection="' + name + '"]').click({ timeout: 10000 });
-              await page.waitForFunction(() => {
-                const grid = document.querySelector('#modelGrid');
-                return grid && !grid.classList.contains('hidden') && grid.querySelectorAll('.model-card').length > 0;
-              }, { timeout: 10000 });
-              const count = await page.locator('#modelGrid .model-card').count();
-              results[name] = count;
-              if (count !== expected) throw new Error(name + ': expected ' + expected + ' models, got ' + count);
-              results[name + 'Opened'] = await openEveryVisibleModel(name, ['oscillations','conservation','dynamics','statics'].includes(name) ? 'dynamics' : '2d');
-              const back = page.locator('#subsectionBack');
-              if (await back.isVisible()) await back.click();
+              const back=page.locator('#subsectionBack');if(await back.isVisible())await back.click();
             }
             await area('mechanics');
-            results.mechanicsSubsections = await page.locator('#mechanicsSubsections .subsection-card').count();
-            await subsection('kinematics', 5);
-            await subsection('oscillations', 8);
-            await subsection('conservation', 5);
-            await subsection('dynamics', 5);
-            await subsection('statics', 3);
+            await openGroup('kinematics',5,'2d');
+            await openGroup('oscillations',8,'3d');
+            await openGroup('conservation',5,'3d');
+            await openGroup('dynamics',5,'3d');
+            await openGroup('statics',3,'3d');
             await area('electricity');
-            results.electricitySubsections = await page.locator('#mechanicsSubsections .subsection-card').count();
-            await subsection('dc', 5);
-            await subsection('electrostatics', 4);
-            await subsection('magnetic', 5);
-            await subsection('induction', 4);
+            await openGroup('dc',5,'2d');
+            await openGroup('electrostatics',4,'2d');
+            await openGroup('magnetic',5,'2d');
+            await openGroup('induction',4,'2d');
             await area('optics');
-            const opticsGrid = page.locator('#modelGrid');
-            if (!(await opticsGrid.isVisible())) throw new Error('optics: model grid exists in DOM but is not visible');
-            results.optics = await page.locator('#modelGrid .model-card').count();
-            if (results.optics !== 6) throw new Error('optics expected 6 models, got ' + results.optics);
-            for (let i = 0; i < results.optics; i++) {
-              const card = page.locator('#modelGrid .model-card').nth(i);
-              if (!(await card.isVisible())) throw new Error('optics: card ' + i + ' is hidden');
-              await card.locator('button[data-model]').click();
-              await page.waitForFunction(() => !document.querySelector('#modal').classList.contains('hidden'), { timeout: 10000 });
-              if (!(await page.locator('#labCanvas').isVisible())) throw new Error('optics: model canvas is not visible for card ' + i);
-              await page.locator('#close').click();
-              await page.waitForFunction(() => document.querySelector('#modal').classList.contains('hidden'));
+            currentModel='optics';
+            await page.waitForSelector('#modelGrid .model-card',{timeout:10000});
+            const opticsKeys=await page.locator('#modelGrid [data-model]').evaluateAll(ns=>ns.map(n=>n.getAttribute('data-model')));
+            audit.optics={count:opticsKeys.length,models:[]};
+            if(opticsKeys.length!==6)failures.push('optics: expected 6 cards, got '+opticsKeys.length);
+            for(const key of opticsKeys){
+              currentModel='optics/'+key;
+              try{
+                await page.locator('#modelGrid [data-model="'+key+'"]').click();
+                await page.waitForSelector('#modal:not(.hidden)',{timeout:10000});await page.waitForTimeout(350);
+                const v=await page.evaluate(()=>{
+                  const c=document.querySelector('#labCanvas'),l=document.getElementById('optics3DCanvas');
+                  if(!l)return {overlay:c?.toDataURL('image/png').length,webgl:{exists:false}};
+                  const r=l.getBoundingClientRect(),p=l.toDataURL('image/png'),s=document.createElement('canvas');s.width=64;s.height=64;
+                  const x=s.getContext('2d');x.drawImage(l,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let opaque=0;const colors=new Set();
+                  for(let i=0;i<d.length;i+=16){if(d[i+3]>8)opaque++;colors.add(d[i]+','+d[i+1]+','+d[i+2]+','+d[i+3]);}
+                  return {overlay:c?.toDataURL('image/png').length,webgl:{exists:true,visible:getComputedStyle(l).visibility!=='hidden'&&r.width>100&&r.height>100,css:[Math.round(r.width),Math.round(r.height)],buffer:[l.width,l.height],png:p.length,opaqueSamples:opaque,distinctSamples:colors.size}};
+                });
+                audit.optics.models.push({key,...v});
+                if(!v.overlay||v.overlay<1000||!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5)failures.push('optics/'+key+': scene not visibly rendered '+JSON.stringify(v));
+              }catch(e){failures.push('optics/'+key+': '+e.message);}
+              try{if(await page.locator('#modal:not(.hidden)').count()){await page.locator('#close').click();await page.waitForFunction(()=>document.querySelector('#modal').classList.contains('hidden'));}}catch(e){}
             }
-            results.opticsOpened = await openEveryVisibleModel('optics', 'optics');
             await area('thermo');
-            results.thermoSubsections = await page.locator('#mechanicsSubsections .subsection-card').count();
-            await subsection('thMkt', 4);
-            await subsection('thHeat', 4);
-            await subsection('thEta', 2);
-            console.log('MODEL_AUDIT=' + JSON.stringify(results));
-            if (errors.length) throw new Error('Browser errors: ' + errors.join(' | '));
+            await openGroup('thMkt',4,'2d');
+            await openGroup('thHeat',4,'2d');
+            await openGroup('thEta',2,'2d');
+            console.log('FULL_MODEL_AUDIT='+JSON.stringify(audit));
+            console.log('BROWSER_ERRORS='+JSON.stringify(errors));
+            console.log('RENDER_FAILURES='+JSON.stringify(failures));
             await browser.close();
-          })().catch(e => { console.error(e); process.exit(1); });
+            if(errors.length||failures.length)process.exit(1);
+          })().catch(e=>{console.error(e);process.exit(1);});
           NODE
