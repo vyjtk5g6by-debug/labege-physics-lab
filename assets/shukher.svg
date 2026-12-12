@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1c58f"/><stop offset="1" stop-color="#c88b55"/></linearGradient>
+ <linearGradient id="muzzle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#45403e"/><stop offset="1" stop-color="#211f20"/></linearGradient>
+</defs>
+<circle cx="64" cy="64" r="62" fill="#f6e9e5"/>
+<!-- upright bat ears -->
+<path d="M24 51 13 14q-2-8 7-4l30 24M104 51l11-37q2-8-7-4L78 34" fill="#292526" stroke="#292526" stroke-width="5" stroke-linejoin="round"/>
+<path d="m23 38-5-20 22 23M105 38l5-20-22 23" fill="#bd8051"/>
+<!-- head -->
+<path d="M25 54Q25 23 64 22q39 1 39 32l-3 28q-4 28-36 31Q32 109 27 82Z" fill="url(#fur)" stroke="#9e6843" stroke-width="2"/>
+<!-- dark face mask -->
+<path d="M31 54q8-18 24-13l9 8 9-8q16-5 24 13l-3 25q-4 22-30 23Q38 99 34 79Z" fill="#403a38"/>
+<!-- eyes -->
+<ellipse cx="47" cy="59" rx="5" ry="6" fill="#171719"/><ellipse cx="81" cy="59" rx="5" ry="6" fill="#171719"/>
+<circle cx="48.5" cy="57" r="1.5" fill="#fff"/><circle cx="82.5" cy="57" r="1.5" fill="#fff"/>
+<!-- forehead folds -->
+<path d="M51 43q13-6 26 0M49 48q15-5 30 0M54 52q10-3 20 0" fill="none" stroke="#9b8170" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+<!-- cheeks and muzzle -->
+<ellipse cx="64" cy="79" rx="24" ry="17" fill="url(#muzzle)"/>
+<path d="M42 76q8-9 19-4m6 0q11-5 19 4" fill="none" stroke="#6c625e" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M55 75q9-8 18 0l-3 8q-6 5-12 0Z" fill="#171719"/>
+<path d="M64 84v7m0 0q-7 7-14 0m14 0q7 7 14 0" fill="none" stroke="#171719" stroke-width="2.5" stroke-linecap="round"/>
+<!-- neck/chest -->
+<path d="M48 101q16 9 32 0l7 17H41Z" fill="#f3d4ae"/>
+</svg>
