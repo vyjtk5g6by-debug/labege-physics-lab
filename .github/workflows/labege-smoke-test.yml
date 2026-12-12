@@ -16,7 +16,7 @@ jobs:
           node-version: 22
       - name: Install browser
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright pngjs
           npx playwright install --with-deps chromium
       - name: Check JavaScript syntax
         run: |
@@ -31,6 +31,9 @@ jobs:
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
+          const { PNG } = require('pngjs');
+          const fs = require('fs');
+          fs.mkdirSync('audit-artifacts',{recursive:true});
           (async () => {
             const browser = await chromium.launch({headless:true,args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
             const page = await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
@@ -43,6 +46,17 @@ jobs:
             await page.waitForFunction(()=>window.THREE&&document.querySelectorAll('[data-area]').length===4,{timeout:30000});
             await page.waitForTimeout(500);
             async function area(name){await page.locator('[data-area="'+name+'"]').click();await page.waitForTimeout(150);}
+            async function sampleCompositeScene(){
+              const b=await page.locator('.sim').boundingBox();
+              const clip={x:Math.max(0,Math.floor(b.x+3)),y:Math.max(0,Math.floor(b.y+52)),width:Math.max(1,Math.floor(b.width-6)),height:Math.max(1,Math.min(190,Math.floor(b.height-145)))};
+              const bytes=await page.screenshot({type:'png',clip});
+              const png=PNG.sync.read(bytes),colors=new Set();let varied=0;
+              for(let y=4;y<png.height;y+=4)for(let x=4;x<png.width;x+=4){
+                const i=(y*png.width+x)*4,r=png.data[i],g=png.data[i+1],b=png.data[i+2],a=png.data[i+3];
+                colors.add(r+','+g+','+b);if(a>0&&(Math.max(r,g,b)-Math.min(r,g,b)>18))varied++;
+              }
+              return {size:[png.width,png.height],distinctColors:colors.size,variedPixels:varied};
+            }
             async function openGroup(name,expected,kind){
               await page.locator('[data-subsection="'+name+'"]').click({timeout:10000});
               await page.waitForFunction(()=>{const g=document.querySelector('#modelGrid');return g&&!g.classList.contains('hidden')&&g.querySelectorAll('[data-model]').length>0;},{timeout:10000});
@@ -67,10 +81,11 @@ jobs:
                       const x=sample.getContext('2d');x.drawImage(layer,0,0,64,64);
                       const data=x.getImageData(0,0,64,64).data;let opaque=0;const colors=new Set();
                       for(let i=0;i<data.length;i+=16){if(data[i+3]>8)opaque++;colors.add(data[i]+','+data[i+1]+','+data[i+2]+','+data[i+3]);}
-                      out.webgl={exists:true,visible:getComputedStyle(layer).visibility!=='hidden'&&rect.width>100&&rect.height>100,css:[Math.round(rect.width),Math.round(rect.height)],buffer:[layer.width,layer.height],png:png.length,opaqueSamples:opaque,distinctSamples:colors.size};
+                      out.webgl={exists:true,visible:getComputedStyle(layer).visibility!=='hidden'&&rect.width>100&&rect.height>100,css:[Math.round(rect.width),Math.round(rect.height)],buffer:[layer.width,layer.height]};
                     }
                     return out;
                   },{kind,key});
+                  if(kind==='3d'&&!['oscWave','oscStanding','oscSound'].includes(key))v.composite=await sampleCompositeScene();
                   audit[name].models.push({key,...v});
                   if(!v.overlay||v.overlay.w<100||v.overlay.h<100||v.overlay.png<1000)failures.push(name+'/'+key+': 2D canvas empty or missing '+JSON.stringify(v.overlay));
                   if(kind==='3d'&&!['oscWave','oscStanding','oscSound'].includes(key)&&(!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5))failures.push(name+'/'+key+': 3D scene not visibly rendered '+JSON.stringify(v.webgl));
@@ -104,11 +119,10 @@ jobs:
                 const v=await page.evaluate(()=>{
                   const c=document.querySelector('#labCanvas'),l=document.getElementById('optics3DCanvas');
                   if(!l)return {overlay:c?{png:c.toDataURL('image/png').length,bg:getComputedStyle(c).backgroundColor}:null,webgl:{exists:false}};
-                  const r=l.getBoundingClientRect(),p=l.toDataURL('image/png'),s=document.createElement('canvas');s.width=64;s.height=64;
-                  const x=s.getContext('2d');x.drawImage(l,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let opaque=0;const colors=new Set();
-                  for(let i=0;i<d.length;i+=16){if(d[i+3]>8)opaque++;colors.add(d[i]+','+d[i+1]+','+d[i+2]+','+d[i+3]);}
-                  return {overlay:c?{png:c.toDataURL('image/png').length,bg:getComputedStyle(c).backgroundColor}:null,webgl:{exists:true,visible:getComputedStyle(l).visibility!=='hidden'&&r.width>100&&r.height>100,css:[Math.round(r.width),Math.round(r.height)],buffer:[l.width,l.height],png:p.length,opaqueSamples:opaque,distinctSamples:colors.size}};
+                  const r=l.getBoundingClientRect();
+                  return {overlay:c?{png:c.toDataURL('image/png').length,bg:getComputedStyle(c).backgroundColor}:null,webgl:{exists:true,visible:getComputedStyle(l).visibility!=='hidden'&&r.width>100&&r.height>100,css:[Math.round(r.width),Math.round(r.height)],buffer:[l.width,l.height]}};
                 });
+                v.composite=await sampleCompositeScene();
                 audit.optics.models.push({key,...v});
                 if(!v.overlay||v.overlay.png<1000||v.overlay.bg!=='rgba(0, 0, 0, 0)'||!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5)failures.push('optics/'+key+': scene not visibly rendered '+JSON.stringify(v));
               }catch(e){failures.push('optics/'+key+': '+e.message);}
@@ -125,3 +139,11 @@ jobs:
             if(errors.length||failures.length)process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
+
+      - name: Upload scene screenshots when audit fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: labege-scene-audit
+          path: audit-artifacts/
+          if-no-files-found: ignore
