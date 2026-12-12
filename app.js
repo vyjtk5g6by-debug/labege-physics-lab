@@ -52,7 +52,117 @@ function close(){cancelAnimationFrame(raf);active=null;$('#modal').classList.add
 function fitCanvas(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);const gr=graphCanvas.getBoundingClientRect();graphCanvas.width=Math.max(1,Math.round(gr.width*dpr));graphCanvas.height=Math.max(1,Math.round(gr.height*dpr));graphCtx.setTransform(dpr,0,0,dpr,0,0);}
 function loop(now){if(!active)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!paused){elapsed+=dt;if(active==='friction'){const m=values.mf,fr=values.mu*m*10,F=values.pull;if(frictionVel<=1e-8&&F<=fr){frictionVel=0;}else{const acc=(F-fr)/m;frictionVel=Math.max(0,frictionVel+acc*dt);}frictionPos+=frictionVel*dt;if(frictionPos>105){frictionPos=0;frictionVel=0;}}if(active==='newton'){const net=values.f1+values.f2+values.f5-values.f3-values.fres-values.f6;newtonVel+=(net/values.massN)*dt;newtonPos+=newtonVel*dt;if(Math.abs(newtonPos)>120){newtonPos=0;newtonVel=0;}}}drawAndUpdate();raf=requestAnimationFrame(loop);}
 function draw(){if(!active)return;const w=canvas.clientWidth,h=canvas.clientHeight;const threeModels=['spring','friction','buoyancy','incline','newton','energy','energyPend','energyFall','collision','impulse','staticsForces','staticsLever','staticsBeam','oscPend','oscSpring','oscHarm','oscDamped','oscRes'];
- const kinModels=['uniform','motion','freefall','circular','projectile'];const kinLayer=document.getElementById('kinematics3DCanvas');if(kinLayer)kinLayer.style.visibility=kinModels.includes(active)?'visible':'hidden';const opticsModels=['reflection','optics','lens','diverging','prism','mirrors'];const opticsLayer=document.getElementById('optics3DCanvas');if(opticsLayer)opticsLayer.style.visibility=opticsModels.includes(active)?'visible':'hidden';const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';const sceneBg=getComputedStyle(document.documentElement).getPropertyValue('--scene-bg').trim()||'#fff4f8';[dynamics3D.scene,optics3D.scene].forEach(scene=>{if(scene){scene.background=new THREE.Color(sceneBg);if(scene.fog)scene.fog.color.set(sceneBg);}});canvas.style.background=(threeModels.includes(active)||opticsModels.includes(active)||kinModels.includes(active))?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){const ready=renderKinematics3D();if(!ready){if(active==='uniform')drawUniform(w,h);else if(active==='motion')drawMotion(w,h);else if(active==='freefall')drawFreefall(w,h);else if(active==='circular')drawCircular(w,h);else drawProjectile(w,h);}drawKinematicsOverlay(w,h);}if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
+ const kinModels=['uniform','motion','freefall','circular','projectile'];const kinLayer=document.getElementById('kinematics3DCanvas');if(kinLayer)kinLayer.style.visibility=kinModels.includes(active)?'visible':'hidden';const opticsModels=['reflection','optics','lens','diverging','prism','mirrors'];const opticsLayer=document.getElementById('optics3DCanvas');if(opticsLayer)opticsLayer.style.visibility=opticsModels.includes(active)?'visible':'hidden';const layer=document.getElementById('dynamics3DCanvas');if(layer)layer.style.visibility=threeModels.includes(active)?'visible':'hidden';const sceneBg=getComputedStyle(document.documentElement).getPropertyValue('--scene-bg').trim()||'#fff4f8';[dynamics3D.scene,optics3D.scene].forEach(scene=>{if(scene){scene.background=new THREE.Color(sceneBg);if(scene.fog)scene.fog.color.set(sceneBg);}});canvas.style.background=(threeModels.includes(active)||opticsModels.includes(active)||kinModels.includes(active))?'transparent':'';ctx.clearRect(0,0,w,h);if(['spring','friction','buoyancy','incline','newton'].includes(active))drawDynamics(active,w,h);if(active.startsWith('statics'))drawStatics(w,h);if(['momentum','collision','impulse'].includes(active))drawConservation(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){const ready=renderKinematics3D();if(!ready){if(active==='uniform')drawUniform(w,h);else if(active==='motion')drawMotion(w,h);else if(active==='freefall')drawFreefall(w,h);else if(active==='circular')drawCircular(w,h);else drawProjectile(w,h);}drawKinematicsOverlay(w,h);}if(active.startsWith('osc'))drawOsc(w,h);if(['energy','energyPend','energyFall'].includes(active)){canvas.style.background='transparent';drawEnergy(w,h);}if(['ohm','series','parallel','power','heating'].includes(active))drawElectric(w,h);if(['electroCharges','electroField','electroVoltage','capacitor','magWire','magCoil','magAmpere','magLorentz','magCurrents','indFlux','indFaraday','indLenz','indTransformer'].includes(active))drawElectricConcept(w,h);if(['optics','reflection','lens','diverging','prism','mirrors'].includes(active))drawOptics(w,h);drawParameterReadout(w,h);drawComputedReadout(w,h);drawUnifiedPhysicsAnnotations(w,h);if(['uniform','motion','freefall','circular','projectile'].includes(active)){drawTrail();drawGraph();$('#graphCanvas').classList.remove('hidden');}else $('#graphCanvas').classList.add('hidden');$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';}
+
+function drawUnifiedVectorMark(x,y,dir,color){
+ const angles={right:0,left:Math.PI,up:-Math.PI/2,down:Math.PI/2,inward:Math.PI*.78,outward:-Math.PI*.22,forward:-Math.PI*.12,back:Math.PI*.88,field:Math.PI*.5};
+ const a=angles[dir]??0,len=17,x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;
+ ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-6*Math.cos(a-.48),y2-6*Math.sin(a-.48));ctx.lineTo(x2-6*Math.cos(a+.48),y2-6*Math.sin(a+.48));ctx.closePath();ctx.fill();ctx.restore();
+}
+function drawUnifiedPhysicsAnnotations(w,h){
+ if(!active||!catalog[active])return;
+ const A=(label,dir='right',color='accent')=>({label,dir,color});
+ const sets={
+  uniform:[A('v →'),A('s = vt','right','gold'),A('a = 0','right','muted')],
+  motion:[A('v →'),A('a →','right','gold'),A('s(t)','right','muted')],
+  freefall:[A('g ↓','down','gold'),A('v ↓','down'),A('h₀','up','muted')],
+  circular:[A('v ⟂ R','forward'),A('R → O','inward','gold'),A('aₙ → O','inward','blue'),A('ω ↻','right','muted')],
+  projectile:[A('vₓ →'),A('vᵧ ↓','down','blue'),A('g ↓','down','gold'),A('θ','up','muted')],
+  spring:[A('Fупр ←','left','gold'),A('x →'),A('k','right','muted')],
+  friction:[A('Fтяги →'),A('Fтр ←','left','gold'),A('a →','right','blue')],
+  buoyancy:[A('FА ↑','up','blue'),A('mg ↓','down','gold'),A('g ↓','down','muted')],
+  incline:[A('mg ↓','down','gold'),A('N ⟂','up','blue'),A('mg sin α ↘','down','accent')],
+  newton:[A('ΣF →'),A('a →','right','blue'),A('N ↑','up','muted'),A('mg ↓','down','gold')],
+  staticsForces:[A('T₁ ↗','up','blue'),A('T₂ ↖','up','accent'),A('mg ↓','down','gold')],
+  staticsLever:[A('P₁ ↓','down','gold'),A('F₂ ↑','up','blue'),A('M = Fl','right','accent')],
+  staticsBeam:[A('Rₐ ↑','up','blue'),A('Rᵦ ↑','up','accent'),A('mg ↓','down','gold')],
+  energy:[A('v →'),A('mg ↓','down','gold'),A('Eₖ + Eₚ','right','blue')],
+  energyPend:[A('v ↔'),A('mg ↓','down','gold'),A('E = const','right','blue')],
+  energyFall:[A('v ↓','down'),A('mg ↓','down','gold'),A('Eₖ ↗','up','blue')],
+  oscPend:[A('v ↔'),A('Fвозв →','right','blue'),A('θ₀','up','gold')],
+  oscSpring:[A('x ↕','up'),A('Fупр ↕','down','blue'),A('a ↕','up','gold')],
+  oscHarm:[A('x(t) ↕','up'),A('v(t) ↔'),A('a(t) ↕','down','gold')],
+  oscDamped:[A('A(t) ↓','down','gold'),A('v ↔'),A('β','right','muted')],
+  oscRes:[A('F₀ ↕','up','accent'),A('ω ↻'),A('A max','up','gold')],
+  oscWave:[A('v →'),A('y ↕','up','blue'),A('λ ↔','right','gold')],
+  oscStanding:[A('узлы •'),A('пучности ↕','up','blue'),A('λₙ ↔','right','gold')],
+  oscSound:[A('v →'),A('ξ ↔','right','blue'),A('λ ↔','right','gold')],
+  collision:[A('v₁ →'),A('v₂ ←','left','blue'),A('p = const','right','gold')],
+  impulse:[A('F →'),A('J = FΔt','right','gold'),A('Δp →','right','blue')],
+  ohm:[A('I →'),A('U →','right','gold'),A('R','right','muted')],
+  series:[A('I →'),A('U₁ + U₂','right','gold'),A('RΣ','right','muted')],
+  parallel:[A('I →'),A('I₁ + I₂','right','blue'),A('U = const','right','gold')],
+  power:[A('I →'),A('P = UI','right','gold'),A('Q = I²Rt','right','blue')],
+  heating:[A('I →'),A('Q ↑','up','gold'),A('R','right','muted')],
+  electroCharges:[A('Fₑ ↔'),A('E →','right','blue'),A('r ↔','right','gold')],
+  electroField:[A('E →'),A('Fₑ →','right','accent'),A('q','right','gold')],
+  electroVoltage:[A('E ↓','down','blue'),A('U ↔','right','gold'),A('d ↔','right','muted')],
+  capacitor:[A('E ↓','down','blue'),A('q ↔','right','gold'),A('C','right','muted')],
+  magWire:[A('I →'),A('B ⊙','field','blue'),A('r ↔','right','gold')],
+  magCoil:[A('I ↻'),A('B →','right','blue'),A('N','right','gold')],
+  magAmpere:[A('I →'),A('B ⊙','field','blue'),A('F ↔','right','gold')],
+  magLorentz:[A('v →'),A('B ⊙','field','blue'),A('FЛ ⊙','field','gold')],
+  magCurrents:[A('I₁ →'),A('I₂ →','right','blue'),A('F ↔','right','gold')],
+  indFlux:[A('B ⊙','field','blue'),A('Φ ↗','up','gold'),A('Iинд ↻','right','accent')],
+  indFaraday:[A('Φ ↗','up','blue'),A('εинд ↻','right','gold'),A('Δt','right','muted')],
+  indLenz:[A('ΔΦ →'),A('Bинд ←','left','blue'),A('Iинд ↻','right','gold')],
+  indTransformer:[A('I₁ ↻'),A('Φ →','right','blue'),A('U₂ ↔','right','gold')],
+  reflection:[A('луч →'),A('N ⟂','up','blue'),A('α = β','right','gold')],
+  optics:[A('луч →'),A('N ⟂','up','blue'),A('α / β','right','gold')],
+  lens:[A('лучи →'),A('F₁ ↔','right','blue'),A('f ↔','right','gold')],
+  diverging:[A('лучи ↗'),A('F виртуал.','left','blue'),A('f < 0','right','gold')],
+  prism:[A('луч →'),A('δ ↘','down','gold'),A('спектр ↗','up','blue')],
+  mirrors:[A('луч →'),A('N ⟂','up','blue'),A('α = β','right','gold')]
+ };
+ const fallback=()=>{const params=(catalog[active].params||[]).slice(0,3).map(p=>A(p.key+' · '+p.label.replace(/\s+/g,' '),'right','muted'));return params.length?params:[A(catalog[active].formula||'Физические величины','right','muted')];};
+
+ const drawSceneArrow=(p1,p2,label,color)=>{
+  const d=kinematics3D;if(!window.THREE||!d.camera||!p1||!p2)return;
+  const project=p=>{const q=p.clone().project(d.camera);return {x:(q.x+1)*w/2,y:(1-q.y)*h/2,z:q.z};};
+  const a=project(p1),b=project(p2);if(a.z>1||b.z>1)return;
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<5)return;
+  const ux=dx/len,uy=dy/len;
+  ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-8*ux+4*uy,b.y-8*uy-4*ux);ctx.lineTo(b.x-8*ux-4*uy,b.y-8*uy+4*ux);ctx.closePath();ctx.fill();
+  ctx.font='700 11px Arial Narrow,Arial,sans-serif';ctx.fillText(label,b.x+5,b.y-6);ctx.restore();
+ };
+ if(['uniform','motion','freefall','circular','projectile'].includes(active)&&window.THREE&&kinematics3D.camera){
+  const d=kinematics3D,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  if(active==='uniform'||active==='motion'){
+   const p=d.car.getWorldPosition(V(0,0,0)).add(V(0,1.18,0));
+   drawSceneArrow(p,p.clone().add(V(1.15,0,0)),'v',colors.accent);
+   if(active==='motion')drawSceneArrow(p.clone().add(V(0,.18,0)),p.clone().add(V(.72,.18,0)),'a',colors.gold);
+  }else if(active==='freefall'){
+   const p=d.fallBall.getWorldPosition(V(0,0,0));
+   drawSceneArrow(p,p.clone().add(V(0,-.78,0)),'g',colors.gold);
+   drawSceneArrow(p.clone().add(V(.24,0,0)),p.clone().add(V(.24,-.55,0)),'v',colors.accent);
+  }else if(active==='circular'){
+   const p=d.satellite.getWorldPosition(V(0,0,0)),center=V(0,1.15,0),rad=p.clone().sub(center);
+   drawSceneArrow(p,p.clone().add(rad.clone().normalize().multiplyScalar(-.72)),'R',colors.gold);
+   const tangent=V(-rad.z,0,rad.x).normalize();
+   drawSceneArrow(p.clone().add(V(0,.16,0)),p.clone().add(V(0,.16,0)).add(tangent.multiplyScalar(.7)),'v',colors.accent);
+   drawSceneArrow(p.clone().add(V(0,-.16,0)),p.clone().add(V(0,-.16,0)).add(rad.clone().normalize().multiplyScalar(-.55)),'aₙ',colors.blue);
+  }else if(active==='projectile'){
+   const p=d.projectileBall.getWorldPosition(V(0,0,0)),angle=values.angle*Math.PI/180;
+   const vel=V(Math.cos(angle),Math.sin(angle),0);
+   drawSceneArrow(p,p.clone().add(vel.clone().multiplyScalar(.82)),'v',colors.accent);
+   drawSceneArrow(p.clone().add(V(.08,0,0)),p.clone().add(V(.08,-.58,0)),'g',colors.gold);
+  }
+ }
+
+ const shown=(sets[active]||fallback()).slice(0,4),pad=8,gap=5,boxH=58,y=h-boxH-7,x=8,totalW=w-16;
+ const colors={accent:themeColor('--ui-accent-strong','#a94370'),blue:'#397fa2',gold:'#b47b27',muted:themeColor('--ui-muted','#885d70')};
+ ctx.save();ctx.fillStyle=themeColor('--scene-panel','rgba(255,250,253,.94)');ctx.strokeStyle=themeColor('--scene-grid','#edcbd9');ctx.lineWidth=1;
+ ctx.beginPath();ctx.roundRect(x,y,totalW,boxH,8);ctx.fill();ctx.stroke();
+ ctx.fillStyle=themeColor('--ui-accent-strong','#a94370');ctx.font='700 8px Arial Narrow,Arial,sans-serif';ctx.fillText('ВЕКТОРЫ И ОБОЗНАЧЕНИЯ',x+pad,y+12);
+ const count=shown.length,cellW=(totalW-pad*2-gap*(count-1))/count;
+ shown.forEach((item,i)=>{const cx=x+pad+i*(cellW+gap),cy=y+36,col=colors[item.color]||colors.accent;drawUnifiedVectorMark(cx+8,cy-3,item.dir,col);ctx.fillStyle=themeColor('--ui-ink','#54283b');ctx.font='600 9px Arial Narrow,Arial,sans-serif';let label=item.label;while(ctx.measureText(label).width>cellW-27&&label.length>4)label=label.slice(0,-2)+'…';ctx.fillText(label,cx+22,cy);});
+ ctx.restore();
+}
+
 function drawParameterReadout(w,h){
  if(!active||!catalog[active]||!catalog[active].params.length)return;
  const items=catalog[active].params.map(p=>({label:p.label.replace(/\s+/g,' '),value:formatParamValue(values[p.key])+(p.unit?' '+p.unit:'')}));
