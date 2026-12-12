@@ -347,7 +347,7 @@ function drawUniform(w,h){
  // Distance ruler aligned with the road.
  ctx.strokeStyle='#65736b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(left,roadY-48);ctx.lineTo(right,roadY-48);ctx.stroke();
  for(let i=0;i<=10;i++){const xx=left+(right-left)*i/10;ctx.strokeStyle='#87948b';ctx.beginPath();ctx.moveTo(xx,roadY-53);ctx.lineTo(xx,roadY-43);ctx.stroke();text((i*7.5).toFixed(1)+' м',xx-12,roadY-60,9);}
- ctx.clearRect(x-155,roadY-100,310,112);
+ 
  if(v>.001)drawArrow(x,roadY-66,Math.min(90,18+v*4),2,themeColor('--ui-accent','#d96f9b'),1,0);
  text('v = '+v.toFixed(2)+' м/с',w*.07,30,16,themeColor('--ui-accent-strong','#a94370'),true);text('s = '+dist.toFixed(2)+' м',w*.07,54,13);
  text('Автомобиль движется с постоянной скоростью',w*.07,h*.18,12);addTrailPoint(x,roadY-17);
