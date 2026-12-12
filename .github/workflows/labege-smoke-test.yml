@@ -88,7 +88,10 @@ jobs:
                   if(kind==='3d'&&!['oscWave','oscStanding','oscSound'].includes(key))v.composite=await sampleCompositeScene();
                   audit[name].models.push({key,...v});
                   if(!v.overlay||v.overlay.w<100||v.overlay.h<100||v.overlay.png<1000)failures.push(name+'/'+key+': 2D canvas empty or missing '+JSON.stringify(v.overlay));
-                  if(kind==='3d'&&!['oscWave','oscStanding','oscSound'].includes(key)&&(!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5))failures.push(name+'/'+key+': 3D scene not visibly rendered '+JSON.stringify(v.webgl));
+                  if(kind==='3d'&&!['oscWave','oscStanding','oscSound'].includes(key)&&(!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.overlay.bg!=='rgba(0, 0, 0, 0)'||v.composite?.distinctColors<18||v.composite?.variedPixels<12)){
+                    failures.push(name+'/'+key+': 3D scene not visible in simulator '+JSON.stringify({webgl:v.webgl,overlay:v.overlay,composite:v.composite}));
+                    await page.locator('.sim').screenshot({path:'audit-artifacts/'+name+'-'+key+'.png'}).catch(()=>{});
+                  }
                 }catch(e){failures.push(name+'/'+key+': '+e.message);}
                 try{if(await page.locator('#modal:not(.hidden)').count()){await page.locator('#close').click({timeout:3000});await page.waitForFunction(()=>document.querySelector('#modal').classList.contains('hidden'),{timeout:5000});}}catch(e){failures.push(name+'/'+key+': could not close modal: '+e.message);}
               }
@@ -124,7 +127,10 @@ jobs:
                 });
                 v.composite=await sampleCompositeScene();
                 audit.optics.models.push({key,...v});
-                if(!v.overlay||v.overlay.png<1000||v.overlay.bg!=='rgba(0, 0, 0, 0)'||!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5)failures.push('optics/'+key+': scene not visibly rendered '+JSON.stringify(v));
+                if(!v.overlay||v.overlay.png<1000||v.overlay.bg!=='rgba(0, 0, 0, 0)'||!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.composite?.distinctColors<18||v.composite?.variedPixels<12){
+                  failures.push('optics/'+key+': scene not visible in simulator '+JSON.stringify(v));
+                  await page.locator('.sim').screenshot({path:'audit-artifacts/optics-'+key+'.png'}).catch(()=>{});
+                }
               }catch(e){failures.push('optics/'+key+': '+e.message);}
               try{if(await page.locator('#modal:not(.hidden)').count()){await page.locator('#close').click();await page.waitForFunction(()=>document.querySelector('#modal').classList.contains('hidden'));}}catch(e){}
             }
