@@ -1,9 +1,12 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),form=$('#askForm'),input=$('#question'),messages=$('#messages');let topics=[],models=[],index={};
 const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9μρ]+/gi,' ').replace(/\s+/g,' ').trim();
+const HISTORY_KEY='labege_bulldog_chat_v1';
+function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify({html:messages.innerHTML,grade:selectedGrade,category:selectedCategory,updatedAt:Date.now()}))}catch(e){console.warn('Не удалось сохранить историю Бульдога:',e)}}
+function restoreHistory(){try{const raw=localStorage.getItem(HISTORY_KEY);if(!raw)return false;const data=JSON.parse(raw);if(!data||typeof data.html!=='string'||!data.html.trim())return false;messages.innerHTML=data.html;selectedGrade=Number.isInteger(data.grade)?data.grade:null;selectedCategory=typeof data.category==='string'?data.category:null;messages.scrollTop=messages.scrollHeight;return true}catch(e){console.warn('Не удалось восстановить историю Бульдога:',e);return false}}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function add(html,who='bot'){const el=document.createElement('article');el.className='bubble '+who;el.innerHTML=html;messages.append(el);messages.scrollTop=messages.scrollHeight;return el}
-async function load(){try{const files=await Promise.all(['index.json','grade-7.json','grade-8.json','grade-9.json','models.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()})));[index,...topics]=files.slice(0,4);models=files[4].models||[];const all=topics.flatMap(x=>x.topics||[]);const best=new Map();for(const t of all){const old=best.get(t.id);const rank=x=>Math.max(...(x.grades||[0]));if(!old||rank(t)>rank(old)||(rank(t)===rank(old)&&JSON.stringify(t).length>JSON.stringify(old).length))best.set(t.id,t)}topics=[...best.values()];messages.dataset.ready='1';showStart()}catch(e){console.error(e);add('Не удалось загрузить базу знаний. Проверь подключение и обнови страницу.');}}
+function add(html,who='bot'){const el=document.createElement('article');el.className='bubble '+who;el.innerHTML=html;messages.append(el);messages.scrollTop=messages.scrollHeight;saveHistory();return el}
+async function load(){try{const files=await Promise.all(['index.json','grade-7.json','grade-8.json','grade-9.json','models.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()})));[index,...topics]=files.slice(0,4);models=files[4].models||[];const all=topics.flatMap(x=>x.topics||[]);const best=new Map();for(const t of all){const old=best.get(t.id);const rank=x=>Math.max(...(x.grades||[0]));if(!old||rank(t)>rank(old)||(rank(t)===rank(old)&&JSON.stringify(t).length>JSON.stringify(old).length))best.set(t.id,t)}topics=[...best.values()];messages.dataset.ready='1';if(!restoreHistory())showStart()}catch(e){console.error(e);add('Не удалось загрузить базу знаний. Проверь подключение и обнови страницу.');}}
 
 function keyboard(items,kind){return '<div class="bot-keyboard">'+items.map(x=>'<button type="button" data-'+kind+'="'+esc(x.value)+'">'+esc(x.label)+'</button>').join('')+'</div>'}
 function showStart(){messages.innerHTML='';add('<p>Привет! Я Бульдог 🐾</p><p>С чем тебе помочь? Можешь выбрать класс и тему — так я точнее пойму, о чём ты спрашиваешь. Или просто напиши вопрос внизу.</p>'+keyboard([{value:'7',label:'7 класс'},{value:'8',label:'8 класс'},{value:'9',label:'9 класс'}],'grade')+keyboard([{value:'own',label:'✏️ Задать свой вопрос'}],'flow'))}
@@ -36,6 +39,7 @@ form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim()
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
 document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.q;form.requestSubmit()}));
 let selectedGrade=null,selectedCategory=null;
+window.addEventListener('pagehide',saveHistory);
 messages.addEventListener('click',e=>{
  const grade=e.target.closest('[data-grade]');if(grade){selectedGrade=Number(grade.dataset.grade);showCategories(selectedGrade);return}
  const category=e.target.closest('[data-category]');if(category){selectedCategory=category.dataset.category;showTopics(selectedGrade,selectedCategory);return}
