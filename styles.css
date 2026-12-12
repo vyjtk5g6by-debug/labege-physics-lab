@@ -379,7 +379,8 @@ body{background:var(--ui-bg);color:var(--ui-ink)}
 #modal .sim{background:var(--scene-bg)!important;border:1px solid var(--ui-line)!important;border-radius:20px;overflow:hidden;box-shadow:0 8px 26px color-mix(in srgb,var(--ui-ink) 6%,transparent)}
 #modal .sim-head{background:var(--ui-soft)!important;color:var(--ui-muted)!important;border-bottom:1px solid var(--ui-line)!important}
 #modal .sim-head span{color:var(--ui-accent-strong)!important}
-#modal #labCanvas,#modal .graph-canvas{background:var(--scene-bg)!important}
+#modal #labCanvas{background:transparent!important}
+#modal .graph-canvas{background:var(--scene-bg)!important}
 #modal .sim-tools{background:var(--ui-card)!important;color:var(--ui-muted)!important;border-top:1px solid var(--ui-line)!important}
 #modal .sim-tools b,#modal .time-scrub span{color:var(--ui-accent-strong)!important}
 #modal .time-scrub input,#modal .param input[type=range],#modal .param-input-row input[type=range]{accent-color:var(--ui-accent)!important}
