@@ -531,3 +531,33 @@ body{background:var(--ui-bg);color:var(--ui-ink)}
   .hero-panel{padding:14px!important;border-radius:20px!important}
   .hero-scene{height:158px!important}
 }
+
+
+/* Retire the original olive UI aliases so no legacy component can leak them into a theme. */
+:root{
+  --blue:var(--ui-accent-strong);
+  --cyan:var(--ui-accent);
+  --ink:var(--ui-ink);
+  --muted:var(--ui-muted);
+  --bg:var(--ui-bg);
+  --card:var(--ui-card);
+  --line:var(--ui-line);
+}
+.about{
+  background:var(--ui-soft)!important;
+  color:var(--ui-ink)!important;
+  border:1px solid var(--ui-line);
+}
+.about h2{color:var(--ui-ink)!important}
+.about p{color:var(--ui-muted)!important}
+.dynamics-placeholder{
+  background:var(--ui-soft)!important;
+  border-color:var(--ui-line)!important;
+  color:var(--ui-muted)!important;
+}
+.dynamics-placeholder h3{color:var(--ui-ink)!important}
+.dynamics-placeholder span{
+  background:var(--ui-card)!important;
+  color:var(--ui-accent-strong)!important;
+  border:1px solid var(--ui-line);
+}
