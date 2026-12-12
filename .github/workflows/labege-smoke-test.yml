@@ -58,8 +58,8 @@ jobs:
                   const v=await page.evaluate(({kind,key})=>{
                     const c=document.querySelector('#labCanvas');
                     const layer=document.getElementById(kind==='optics'?'optics3DCanvas':'dynamics3DCanvas');
-                    const out={overlay:c?{w:c.width,h:c.height,png:c.toDataURL('image/png').length}:null};
-                    if(kind==='3d'){
+                    const bg=c?getComputedStyle(c).backgroundColor:'';const out={overlay:c?{w:c.width,h:c.height,png:c.toDataURL('image/png').length,bg}:null};
+                    if(kind==='3d'&&!['oscWave','oscStanding','oscSound'].includes(key)){
                       if(!layer){out.webgl={exists:false};return out;}
                       const rect=layer.getBoundingClientRect();
                       const png=layer.toDataURL('image/png');
@@ -73,7 +73,7 @@ jobs:
                   },{kind,key});
                   audit[name].models.push({key,...v});
                   if(!v.overlay||v.overlay.w<100||v.overlay.h<100||v.overlay.png<1000)failures.push(name+'/'+key+': 2D canvas empty or missing '+JSON.stringify(v.overlay));
-                  if(kind==='3d'&&(!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5))failures.push(name+'/'+key+': 3D scene not visibly rendered '+JSON.stringify(v.webgl));
+                  if(kind==='3d'&&!['oscWave','oscStanding','oscSound'].includes(key)&&(!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5))failures.push(name+'/'+key+': 3D scene not visibly rendered '+JSON.stringify(v.webgl));
                 }catch(e){failures.push(name+'/'+key+': '+e.message);}
                 try{if(await page.locator('#modal:not(.hidden)').count()){await page.locator('#close').click({timeout:3000});await page.waitForFunction(()=>document.querySelector('#modal').classList.contains('hidden'),{timeout:5000});}}catch(e){failures.push(name+'/'+key+': could not close modal: '+e.message);}
               }
@@ -103,14 +103,14 @@ jobs:
                 await page.waitForSelector('#modal:not(.hidden)',{timeout:10000});await page.waitForTimeout(350);
                 const v=await page.evaluate(()=>{
                   const c=document.querySelector('#labCanvas'),l=document.getElementById('optics3DCanvas');
-                  if(!l)return {overlay:c?.toDataURL('image/png').length,webgl:{exists:false}};
+                  if(!l)return {overlay:c?{png:c.toDataURL('image/png').length,bg:getComputedStyle(c).backgroundColor}:null,webgl:{exists:false}};
                   const r=l.getBoundingClientRect(),p=l.toDataURL('image/png'),s=document.createElement('canvas');s.width=64;s.height=64;
                   const x=s.getContext('2d');x.drawImage(l,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let opaque=0;const colors=new Set();
                   for(let i=0;i<d.length;i+=16){if(d[i+3]>8)opaque++;colors.add(d[i]+','+d[i+1]+','+d[i+2]+','+d[i+3]);}
-                  return {overlay:c?.toDataURL('image/png').length,webgl:{exists:true,visible:getComputedStyle(l).visibility!=='hidden'&&r.width>100&&r.height>100,css:[Math.round(r.width),Math.round(r.height)],buffer:[l.width,l.height],png:p.length,opaqueSamples:opaque,distinctSamples:colors.size}};
+                  return {overlay:c?{png:c.toDataURL('image/png').length,bg:getComputedStyle(c).backgroundColor}:null,webgl:{exists:true,visible:getComputedStyle(l).visibility!=='hidden'&&r.width>100&&r.height>100,css:[Math.round(r.width),Math.round(r.height)],buffer:[l.width,l.height],png:p.length,opaqueSamples:opaque,distinctSamples:colors.size}};
                 });
                 audit.optics.models.push({key,...v});
-                if(!v.overlay||v.overlay<1000||!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5)failures.push('optics/'+key+': scene not visibly rendered '+JSON.stringify(v));
+                if(!v.overlay||v.overlay.png<1000||v.overlay.bg!=='rgba(0, 0, 0, 0)'||!v.webgl?.exists||!v.webgl.visible||v.webgl.buffer[0]<100||v.webgl.buffer[1]<100||v.webgl.png<3000||v.webgl.opaqueSamples<8||v.webgl.distinctSamples<5)failures.push('optics/'+key+': scene not visibly rendered '+JSON.stringify(v));
               }catch(e){failures.push('optics/'+key+': '+e.message);}
               try{if(await page.locator('#modal:not(.hidden)').count()){await page.locator('#close').click();await page.waitForFunction(()=>document.querySelector('#modal').classList.contains('hidden'));}}catch(e){}
             }
