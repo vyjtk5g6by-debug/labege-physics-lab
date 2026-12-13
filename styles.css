@@ -697,3 +697,7 @@ footer span{color:var(--ui-muted)!important}
  .bulldog-float img{width:44px!important;height:44px!important;flex-basis:44px!important}
  .top nav a.bulldog-nav-link{display:inline-flex!important}
 }
+
+/* Five-area curriculum grid and expanded school physics models */
+.area-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+@media(min-width:1100px){.area-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
