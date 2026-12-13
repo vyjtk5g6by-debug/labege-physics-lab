@@ -701,3 +701,13 @@ footer span{color:var(--ui-muted)!important}
 /* Five-area curriculum grid and expanded school physics models */
 .area-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 @media(min-width:1100px){.area-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.circuit-builder-controls{display:grid;gap:10px;margin-top:16px;padding:13px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-soft)}
+.circuit-field{display:grid;gap:6px;font-size:12px;color:var(--ui-muted);font-weight:700}
+.circuit-field select{width:100%;padding:10px;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-card);color:var(--ui-ink)}
+.circuit-add{border:0;border-radius:9px;padding:10px;background:var(--ui-accent-strong);color:white;font-weight:700;cursor:pointer}
+.circuit-part-list{display:grid;gap:6px}
+.circuit-part-row{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-card);font-size:12px}
+.circuit-part-row b{display:inline-grid;place-items:center;width:23px;height:23px;margin-right:5px;border-radius:6px;background:var(--ui-soft);color:var(--ui-accent-strong)}
+.circuit-part-row button{border:0;background:transparent;color:var(--ui-muted);font-size:18px;cursor:pointer}
+.circuit-hint{font-size:11px;line-height:1.5;color:var(--ui-muted);margin:0}
