@@ -3054,7 +3054,16 @@ const drawAddedModel=(w,h)=>{
   ctx.restore();break;}
 
  case 'eye':case 'opticalDevices':case 'interference':case 'diffraction':{
-  if(active==='eye'||active==='opticalDevices'){const lx=cx,ly=cy;ctx.fillStyle='rgba(125,190,211,.28)';ctx.strokeStyle='#6b9bad';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(lx,ly, S*.5,S*.34,0,0,Math.PI*2);ctx.fill();ctx.stroke();sphere(lx-S*.1,ly,25,'#9bd0df','#4f879c');sphere(lx+S*.32,ly,15,'#f2c6a4','#a16d59');line(lx+S*.48,ly-S*.23,lx+S*.48,ly+S*.23,'#d08b9f',5);for(let i=-2;i<=2;i++)line(lx-S*.95,ly+i*12,lx-S*.15,ly+i*6,'#e0a45f',2);arrow(lx+S*.55,ly,lx+S*.85,ly,'сетчатка');}
+  if(active==='eye'){
+   const lx=cx,ly=cy;ctx.fillStyle='rgba(125,190,211,.28)';ctx.strokeStyle='#6b9bad';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(lx,ly,S*.5,S*.34,0,0,Math.PI*2);ctx.fill();ctx.stroke();sphere(lx-S*.1,ly,25,'#9bd0df','#4f879c');sphere(lx+S*.32,ly,15,'#f2c6a4','#a16d59');line(lx+S*.48,ly-S*.23,lx+S*.48,ly+S*.23,'#d08b9f',5);for(let i=-2;i<=2;i++)line(lx-S*.95,ly+i*12,lx-S*.15,ly+i*6,'#e0a45f',2);arrow(lx+S*.55,ly,lx+S*.85,ly,'сетчатка');
+  }else if(active==='opticalDevices'){
+   const device=v.opticalDevice||'magnifier',y=cy;
+   const lens=(x,r,labelText)=>{ctx.fillStyle='rgba(134,198,220,.22)';ctx.strokeStyle='#6b9bad';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,r,r*1.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();label(labelText,x-r,y+r*1.85,11,ink,700);};
+   if(device==='magnifier'){const objX=cx-S*.7;lens(cx, S*.22,'лупа');for(let k=-2;k<=2;k++)line(objX,y+k*13,cx-S*.22,y+k*7,'#d69b50',2);label('предмет',objX-28,y+S*.55,11,muted,700);label('виртуальное увеличенное изображение',cx-S*.55,y-S*.65,11,ink,700);}
+   if(device==='microscope'){box(cx-S*.52,y-S*.48,S*.2,S*.7,12,'#9eacb8','#586b7d');line(cx-S*.42,y-S*.5,cx-S*.05,y-S*.78,themeColor('--scene-muted','#885d70'),12);lens(cx+S*.08,S*.13,'объектив');lens(cx+S*.58,S*.1,'окуляр');line(cx-S*.5,y+S*.35,cx+S*.45,y+S*.35,'#9b8794',8);label('микроскоп',cx-S*.35,y+S*.68,12,ink,700);}
+   if(device==='telescope'){line(cx-S*.75,y,cx+S*.68,y,'#9baab5',22);lens(cx-S*.68,S*.16,'объектив');lens(cx+S*.62,S*.1,'окуляр');for(let k=-2;k<=2;k++)line(cx-S*.35,y+k*8,cx+S*.4,y+k*3,'#d6a45f',1.8);label('телескоп',cx-S*.22,y+S*.52,12,ink,700);}
+   if(device==='camera'){box(cx-S*.55,y-S*.32,S*1.1,S*.62,16,'#8796a4','#485b6d');lens(cx,S*.22,'объектив');ctx.fillStyle='#f3d18b';ctx.beginPath();ctx.roundRect(cx-S*.4,y-S*.43,S*.23,S*.08,4);ctx.fill();label('матрица',cx+S*.42,y+S*.42,11,ink,700);arrow(cx-S*.82,y,cx-S*.6,y,'свет');}
+  }
   if(active==='interference'){for(let k=-4;k<=4;k++){ctx.strokeStyle=k%2?'rgba(110,160,205,.3)':'rgba(205,105,150,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx-S*.35,cy,S*.18+Math.abs(k)*S*.07, -1.1,1.1);ctx.stroke();ctx.beginPath();ctx.arc(cx+S*.35,cy,S*.18+Math.abs(k)*S*.07,2.04,4.24);ctx.stroke();}label('интерференционная картина',cx-S*.55,cy+S*.7,12,ink,700);}
   if(active==='diffraction'){box(cx-S*.65,cy-S*.35,14,S*.7,8,'#b4a0a9','#705c69');box(cx+S*.65,cy-S*.35,14,S*.7,8,'#b4a0a9','#705c69');const slit=Math.max(8,Math.min(45,v.slitD*1000));rounded(cx-5,cy-slit/2,10,slit,3,'#fff','#fff');for(let k=-4;k<=4;k++){ctx.strokeStyle='rgba(115,166,205,.6)';ctx.beginPath();ctx.arc(cx,cy,Math.abs(k)*S*.13+20,-1.2,1.2);ctx.stroke();}label('щель a',cx-25,cy+S*.52,12,ink,700);}
   card(active==='eye'?'Ход лучей в глазу':active==='opticalDevices'?'Оптическая система':'Волновая оптика',22,h-60,230);break;}
