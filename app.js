@@ -2953,9 +2953,8 @@ const drawAddedModel=(w,h)=>{
  const v=values,m=catalog[active],ink=themeColor('--scene-ink','#54283b'),muted=themeColor('--scene-muted','#885d70'),accent=themeColor('--ui-accent-strong','#bd5a87'),bg=themeColor('--scene-bg','#fff7fa'),panel=themeColor('--scene-panel','rgba(255,250,253,.94)'),grid=themeColor('--scene-grid','rgba(160,120,140,.18)');
  const W=w,H=h,cx=w*.5,cy=h*.57,S=Math.min(w,h)*.27;
  ctx.save();ctx.clearRect(0,0,w,h);
- const back=ctx.createLinearGradient(0,0,w,h);back.addColorStop(0,bg);back.addColorStop(1,themeColor('--ui-soft','#f7e8ef'));ctx.fillStyle=back;ctx.fillRect(0,0,w,h);
- // Calm, theme-aware laboratory grid matching the original LABEGE scenes.
- ctx.strokeStyle=grid;ctx.lineWidth=1;for(let x=0;x<w;x+=34){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=0;y<h;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+ // Use the same quiet, theme-aware scene surface as the established LABEGE labs.
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  const label=(t,x,y,size=12,color=muted,weight=600)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';ctx.fillText(t,x,y);};
  const line=(x1,y1,x2,y2,color=accent,width=3)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
  const arrow=(x1,y1,x2,y2,t,color=accent)=>{line(x1,y1,x2,y2,color,2.5);const a=Math.atan2(y2-y1,x2-x1);ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-10*Math.cos(a-.45),y2-10*Math.sin(a-.45));ctx.lineTo(x2-10*Math.cos(a+.45),y2-10*Math.sin(a+.45));ctx.closePath();ctx.fill();if(t)label(t,(x1+x2)/2+7,(y1+y2)/2-7,11,color,700);};
@@ -2965,7 +2964,6 @@ const drawAddedModel=(w,h)=>{
  const cylinder=(x,y,r,hh,color='#9fc4d5')=>{const g=ctx.createLinearGradient(x-r,y,x+r,y);g.addColorStop(0,'#547d95');g.addColorStop(.28,color);g.addColorStop(.7,'#eaf8ff');g.addColorStop(1,'#62879b');ctx.fillStyle=g;ctx.fillRect(x-r,y,r*2,hh);ctx.fillStyle='#e5f6ff';ctx.beginPath();ctx.ellipse(x,y,r,Math.max(5,r*.32),0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#7296a8';ctx.stroke();ctx.fillStyle='#5b8195';ctx.beginPath();ctx.ellipse(x,y+hh,r,Math.max(5,r*.32),0,0,Math.PI);ctx.fill();ctx.stroke();};
  const card=()=>{};
  
- const floorY=h*.79;line(w*.12,floorY,w*.88,floorY,'rgba(100,90,110,.22)',2);
  const pulse=Math.sin(elapsed*2.2),vibrate=Math.sin(elapsed*4);
  // Each added lesson gets a distinct apparatus, not a generic icon.
  switch(active){
@@ -3055,7 +3053,37 @@ const drawAddedModel=(w,h)=>{
 
  case 'eye':case 'opticalDevices':case 'interference':case 'diffraction':{
   if(active==='eye'){
-   const lx=cx,ly=cy;ctx.fillStyle='rgba(125,190,211,.28)';ctx.strokeStyle='#6b9bad';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(lx,ly,S*.5,S*.34,0,0,Math.PI*2);ctx.fill();ctx.stroke();sphere(lx-S*.1,ly,25,'#9bd0df','#4f879c');sphere(lx+S*.32,ly,15,'#f2c6a4','#a16d59');line(lx+S*.48,ly-S*.23,lx+S*.48,ly+S*.23,'#d08b9f',5);for(let i=-2;i<=2;i++)line(lx-S*.95,ly+i*12,lx-S*.15,ly+i*6,'#e0a45f',2);arrow(lx+S*.55,ly,lx+S*.85,ly,'сетчатка');
+   // Clear anatomical cross-section: cornea, iris, crystalline lens, vitreous body,
+   // retina and optic nerve. Rays visibly converge on the retina.
+   const ex=cx-S*.05,ey=cy,rx=S*.78,ry=S*.48;
+   ctx.save();
+   ctx.fillStyle='rgba(154,205,220,.18)';ctx.strokeStyle='#648fa3';ctx.lineWidth=3.5;
+   ctx.beginPath();ctx.ellipse(ex,ey,rx,ry,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+   // Cornea and iris at the front of the eye.
+   ctx.fillStyle='rgba(117,190,211,.34)';ctx.strokeStyle='#4f91aa';ctx.lineWidth=3;
+   ctx.beginPath();ctx.ellipse(ex-rx*.88,ey,rx*.18,ry*.54,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+   line(ex-rx*.72,ey-ry*.34,ex-rx*.72,ey+ry*.34,'#8a6a82',4);
+   // Crystalline lens.
+   ctx.fillStyle='rgba(190,226,235,.72)';ctx.strokeStyle='#54899e';ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.ellipse(ex-rx*.48,ey,rx*.15,ry*.43,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+   // Retina and optic nerve.
+   ctx.strokeStyle='#c97891';ctx.lineWidth=7;ctx.beginPath();ctx.arc(ex+rx*.72,ey,ry*.78,-1.12,1.12);ctx.stroke();
+   line(ex+rx*.92,ey,ex+rx*1.18,ey,'#d6a16c',12);
+   // Three incoming rays refract through the lens and meet on the retina.
+   const focusX=ex+rx*.72,focusY=ey;
+   [-.23,0,.23].forEach((q,i)=>{
+    const sy=ey+q*S*.58, hitY=ey+q*S*.19;
+    line(ex-rx*1.45,sy,ex-rx*.63,sy,'#d99a43',2.5);
+    line(ex-rx*.63,sy,ex-rx*.33,hitY,'#d99a43',2.5);
+    line(ex-rx*.33,hitY,focusX,focusY,'#d99a43',2.5);
+   });
+   // Anatomical labels with restrained leader lines.
+   label('РОГОВИЦА',ex-rx*1.2,ey-ry*.83,10,muted,700);
+   label('ХРУСТАЛИК',ex-rx*.66,ey+ry*.9,10,ink,700);
+   label('СТЕКЛОВИДНОЕ ТЕЛО',ex-rx*.1,ey-ry*.9,10,muted,700);
+   label('СЕТЧАТКА',ex+rx*.52,ey+ry*.92,10,ink,700);
+   label('ЗРИТЕЛЬНЫЙ НЕРВ',ex+rx*.92,ey-ry*.5,9,muted,700);
+   ctx.restore();
   }else if(active==='opticalDevices'){
    const device=v.opticalDevice||'magnifier',y=cy;
    const lens=(x,r,labelText)=>{ctx.fillStyle='rgba(134,198,220,.22)';ctx.strokeStyle='#6b9bad';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,r,r*1.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();label(labelText,x-r,y+r*1.85,11,ink,700);};
