@@ -2890,5 +2890,99 @@ const thermoDrawMKTPrevious=drawThermo;
 drawThermo=function(w,h){if(active==="thMolecules"||active==="thGas"||active==="thWork"||active==="thFirstLaw"){drawThermoMKT(w,h);return;}thermoDrawMKTPrevious(w,h);};
 
 
+
+// LABEGE curriculum expansion: additional school-level models and the dedicated atomic/nuclear area.
+const addLab=(id,title,sub,desc,params,formula,explain,kind)=>catalog[id]={area:kind==='nuclear'?'nuclear':kind,tag:(kind==='nuclear'?'АТОМНАЯ И ЯДЕРНАЯ ФИЗИКА':kind==='optics'?'ОПТИКА':kind==='thermo'?'ТЕРМОДИНАМИКА':kind==='electricity'?'ЭЛЕКТРОДИНАМИКА':'МЕХАНИКА')+' · '+sub,title,desc,params,formula,explain};
+addLab('density','Плотность вещества','ВЗАИМОДЕЙСТВИЕ ТЕЛ','Сравни массу и объём разных образцов.',[{key:'md',label:'Масса m',min:.1,max:20,step:.1,val:5,unit:'кг'},{key:'vd',label:'Объём V',min:.1,max:10,step:.1,val:2,unit:'л'}],'ρ = m / V','Переводи литры в кубические метры при расчёте плотности.','mechanics');
+addLab('pressureSolid','Давление твёрдого тела','ДАВЛЕНИЕ','Меняй силу и площадь опоры.',[{key:'fp',label:'Сила F',min:1,max:1000,step:1,val:200,unit:'Н'},{key:'sp',label:'Площадь S',min:1,max:100,step:1,val:20,unit:'см²'}],'p = F / S','Чем меньше площадь опоры при той же силе, тем больше давление.','mechanics');
+addLab('hydrostatic','Давление жидкости','ДАВЛЕНИЕ','Измени глубину и плотность жидкости.',[{key:'rh',label:'Плотность ρ',min:500,max:1400,step:10,val:1000,unit:'кг/м³'},{key:'hh',label:'Глубина h',min:.1,max:10,step:.1,val:2,unit:'м'}],'p = ρgh','Гидростатическое давление растёт с глубиной. Принято g = 10 м/с².','mechanics');
+addLab('pascal','Закон Паскаля и гидравлический пресс','ДАВЛЕНИЕ','Сравни силы на поршнях разной площади.',[{key:'fSmall',label:'Сила F₁',min:1,max:500,step:1,val:100,unit:'Н'},{key:'sSmall',label:'Площадь S₁',min:1,max:50,step:1,val:5,unit:'см²'},{key:'sLarge',label:'Площадь S₂',min:5,max:200,step:1,val:50,unit:'см²'}],'F₁/S₁ = F₂/S₂','В идеальном гидравлическом прессе давление одинаково в обоих поршнях.','mechanics');
+addLab('workPower','Механическая работа и мощность','РАБОТА И МОЩНОСТЬ','Измени силу, путь и время подъёма груза.',[{key:'fw',label:'Сила F',min:1,max:500,step:1,val:100,unit:'Н'},{key:'sw',label:'Путь s',min:.1,max:20,step:.1,val:3,unit:'м'},{key:'tw',label:'Время t',min:.1,max:20,step:.1,val:2,unit:'с'}],'A = Fs · P = A/t','Сила направлена вдоль перемещения.','mechanics');
+addLab('heatTransfer','Теплопередача','ТЕПЛООБМЕН','Сравни теплопроводность, конвекцию и излучение.',[{key:'dtH',label:'Разность температур ΔT',min:1,max:100,step:1,val:40,unit:'°C'},{key:'areaH',label:'Площадь S',min:.1,max:5,step:.1,val:1,unit:'м²'},{key:'timeH',label:'Время t',min:1,max:60,step:1,val:20,unit:'с'}],'Q ∝ ΔT · S · t','Качественная сравнительная модель: реальный поток зависит от материала, геометрии и условий теплообмена.','thermo');
+addLab('humidity','Влажность воздуха','ТЕПЛООБМЕН','Сравни фактическое и максимально возможное содержание водяного пара.',[{key:'rhoV',label:'Фактическая плотность пара',min:1,max:30,step:.1,val:10,unit:'г/м³'},{key:'rhoMax',label:'Плотность насыщенного пара',min:2,max:40,step:.1,val:20,unit:'г/м³'}],'φ = ρ / ρнас · 100%','Относительная влажность показывает, насколько воздух близок к насыщению.','thermo');
+addLab('soundMedium','Звук в разных средах','КОЛЕБАНИЯ И ВОЛНЫ','Выбери скорость звука в среде и частоту.',[{key:'fSound',label:'Частота f',min:100,max:2000,step:10,val:440,unit:'Гц'},{key:'vSound',label:'Скорость v',min:300,max:6000,step:10,val:343,unit:'м/с'}],'λ = v/f','Частота источника не меняется при переходе звука в другую среду, а длина волны меняется.','mechanics');
+addLab('eye','Глаз и зрение','ГЕОМЕТРИЧЕСКАЯ ОПТИКА','Измени расстояние до предмета и фокусное расстояние хрусталика.',[{key:'doEye',label:'Расстояние до предмета',min:15,max:200,step:1,val:60,unit:'см'},{key:'fEye',label:'Фокусное расстояние',min:1,max:10,step:.1,val:2,unit:'см'}],'1/f = 1/d + 1/F','Модель тонкой линзы: изображение на сетчатке должно быть действительным и перевёрнутым.','optics');
+addLab('opticalDevices','Оптические приборы','ГЕОМЕТРИЧЕСКАЯ ОПТИКА','Сравни увеличение лупы и простого микроскопа.',[{key:'fLens',label:'Фокусное расстояние',min:1,max:20,step:.5,val:5,unit:'см'},{key:'dObj',label:'Расстояние до предмета',min:1,max:40,step:.5,val:4,unit:'см'}],'Γ ≈ 25 см / f','Для лупы используется приближённое увеличение при наблюдении расслабленным глазом.','optics');
+addLab('interference','Интерференция света','ВОЛНОВАЯ ОПТИКА','Измени длину волны и разность хода.',[{key:'lambdaI',label:'Длина волны λ',min:400,max:700,step:5,val:550,unit:'нм'},{key:'pathI',label:'Разность хода Δ',min:0,max:3000,step:10,val:1100,unit:'нм'}],'Δ = kλ — максимум · Δ = (k+½)λ — минимум','Устойчивая интерференционная картина возникает при наложении когерентных волн.','optics');
+addLab('diffraction','Дифракция света','ВОЛНОВАЯ ОПТИКА','Сравни длину волны с шириной щели.',[{key:'lambdaD',label:'Длина волны λ',min:400,max:700,step:5,val:550,unit:'нм'},{key:'slitD',label:'Ширина щели a',min:.1,max:5,step:.1,val:1,unit:'мкм'}],'sin θ ≈ λ/a','Дифракция заметна, когда размер препятствия или отверстия сравним с длиной волны.','optics');
+// Atomic and nuclear physics: a separate top-level area with four focused subsections.
+addLab('atomStructure','Строение атома','СТРОЕНИЕ АТОМА','Меняй число протонов, нейтронов и электронов.',[{key:'protons',label:'Протоны Z',min:1,max:20,step:1,val:6,unit:''},{key:'neutrons',label:'Нейтроны N',min:0,max:30,step:1,val:6,unit:''},{key:'electrons',label:'Электроны',min:0,max:20,step:1,val:6,unit:''}],'A = Z + N','Число протонов задаёт химический элемент; нейтральный атом имеет столько же электронов, сколько протонов.','nuclear');
+addLab('isotopes','Изотопы','СТРОЕНИЕ ЯДРА','Сравни изотопы одного элемента.',[{key:'zIso',label:'Число протонов Z',min:1,max:20,step:1,val:6,unit:''},{key:'nIso',label:'Число нейтронов N',min:0,max:30,step:1,val:8,unit:''}],'A = Z + N','Изотопы имеют одинаковый заряд ядра, но разное число нейтронов.','nuclear');
+addLab('radioactivity','Радиоактивный распад','РАДИОАКТИВНОСТЬ','Наблюдай статистическое уменьшение числа ещё не распавшихся ядер.',[{key:'n0',label:'Начальное число ядер',min:100,max:10000,step:100,val:5000,unit:''},{key:'half',label:'Период полураспада',min:1,max:100,step:1,val:20,unit:'с'},{key:'timeR',label:'Время наблюдения',min:0,max:300,step:1,val:40,unit:'с'}],'N(t) = N₀ · 2^(−t/T₁/₂)','Это статистическая модель большого числа ядер, а не предсказание распада отдельного ядра.','nuclear');
+addLab('nuclearEnergy','Энергия связи ядра','ЯДЕРНЫЕ СИЛЫ','Оцени энергию связи через дефект массы.',[{key:'dm',label:'Дефект массы Δm',min:.001,max:.2,step:.001,val:.02,unit:'а.е.м.'},{key:'aN',label:'Массовое число A',min:1,max:240,step:1,val:12,unit:''}],'Eсв = Δmc²','1 а.е.м. соответствует примерно 931,5 МэВ энергии.','nuclear');
+addLab('nuclearReactions','Ядерные превращения','ЯДЕРНЫЕ РЕАКЦИИ','Проверь сохранение массового числа и заряда в записи реакции.',[{key:'aLeft',label:'Сумма A слева',min:1,max:300,step:1,val:235,unit:''},{key:'aRight',label:'Сумма A справа',min:1,max:300,step:1,val:235,unit:''},{key:'zLeft',label:'Сумма Z слева',min:1,max:120,step:1,val:92,unit:''},{key:'zRight',label:'Сумма Z справа',min:1,max:120,step:1,val:92,unit:''}],'ΣAслева = ΣAсправа · ΣZслева = ΣZсправа','В ядерной реакции сохраняются суммарное массовое число и электрический заряд.','nuclear');
+addLab('chainReaction','Цепная ядерная реакция','ЯДЕРНЫЕ РЕАКЦИИ','Схематично изучи ветвление нейтронов в цепной реакции.',[{key:'multiplication',label:'Среднее число новых нейтронов',min:.5,max:3,step:.1,val:2,unit:''},{key:'generations',label:'Поколения',min:1,max:10,step:1,val:5,unit:''}],'Nₙ = N₀ · kⁿ','Схема учебная: не описывает устройство реактора и не является инженерной моделью.','nuclear');
+addLab('nuclearPower','Ядерная энергетика','ЯДЕРНАЯ ЭНЕРГЕТИКА','Изучи преобразование энергии в электрическую на уровне блок-схемы.',[{key:'thermalN',label:'Тепловая мощность',min:10,max:3000,step:10,val:1000,unit:'МВт'},{key:'effN',label:'КПД установки',min:10,max:50,step:1,val:33,unit:'%'}],'Pэл = ηPтепл','Показан общий энергетический баланс электростанции без конструктивных параметров реактора.','nuclear');
+const nuclearGroups={
+ atom:{title:'Строение атома',description:'Протоны, нейтроны, электроны и изотопы.',models:['atomStructure','isotopes']},
+ radiation:{title:'Радиоактивность',description:'Распад ядер и период полураспада.',models:['radioactivity']},
+ nucleus:{title:'Ядерные силы и реакции',description:'Энергия связи и законы сохранения в ядерных реакциях.',models:['nuclearEnergy','nuclearReactions']},
+ energy:{title:'Ядерная энергетика',description:'Цепная реакция и преобразование энергии.',models:['chainReaction','nuclearPower']}
+};
+const addedModelIds=new Set(['density','pressureSolid','hydrostatic','pascal','workPower','heatTransfer','humidity','soundMedium','eye','opticalDevices','interference','diffraction','atomStructure','isotopes','radioactivity','nuclearEnergy','nuclearReactions','chainReaction','nuclearPower']);
+const drawAddedModel=(w,h)=>{
+ const v=values,ink=themeColor('--scene-ink','#54283b'),muted=themeColor('--scene-muted','#885d70'),accent=themeColor('--ui-accent-strong','#a94370'),soft=themeColor('--scene-grid','rgba(160,120,140,.18)');
+ ctx.save();ctx.clearRect(0,0,w,h);ctx.fillStyle=themeColor('--scene-bg','#fff7fa');ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle=soft;ctx.lineWidth=1;for(let x=0;x<w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=0;y<h;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+ ctx.fillStyle=muted;ctx.font='700 11px Arial';ctx.fillText('ИНТЕРАКТИВНАЯ ФИЗИЧЕСКАЯ МОДЕЛЬ',24,28);
+ ctx.fillStyle=ink;ctx.font='700 21px Arial';ctx.fillText(catalog[active].title,24,58);
+ const cx=w*.5,cy=h*.52,scale=Math.min(w,h)*.24;
+ ctx.strokeStyle=accent;ctx.fillStyle=accent;ctx.lineWidth=3;
+ const circle=(x,y,r,fill)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill)ctx.fill();else ctx.stroke();};
+ if(active==='atomStructure'||active==='isotopes'||active==='radioactivity'||active==='nuclearEnergy'||active==='nuclearReactions'||active==='chainReaction'||active==='nuclearPower'){
+   circle(cx,cy,scale*.48,false);circle(cx,cy,scale*.28,false);circle(cx,cy,scale*.12,true);
+   const count=Math.max(1,Math.min(16,Math.round(v.protons||v.zIso||v.aN||8)));
+   for(let i=0;i<count;i++){const a=i*2.399;circle(cx+Math.cos(a)*scale*.10,cy+Math.sin(a)*scale*.10,5,true);}
+   const e=Math.max(0,Math.min(20,Math.round(v.electrons??v.n0/1000??6)));
+   for(let i=0;i<Math.min(e,12);i++){const a=i*2*Math.PI/Math.max(1,Math.min(e,12));circle(cx+Math.cos(a)*scale*.48,cy+Math.sin(a)*scale*.48,4,true);}
+ }else if(active==='pressureSolid'||active==='density'||active==='hydrostatic'||active==='pascal'||active==='workPower'){
+   ctx.fillStyle='rgba(150,170,190,.22)';ctx.fillRect(cx-scale,cy-scale*.55,scale*2,scale*1.1);ctx.strokeRect(cx-scale,cy-scale*.55,scale*2,scale*1.1);
+   ctx.fillStyle=accent;ctx.fillRect(cx-scale*.35,cy-scale*.35,scale*.7,scale*.7);
+   ctx.beginPath();ctx.moveTo(cx,cy-scale*.85);ctx.lineTo(cx,cy-scale*.48);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(cx-7,cy-scale*.58);ctx.lineTo(cx,cy-scale*.48);ctx.lineTo(cx+7,cy-scale*.58);ctx.stroke();
+ }else if(active==='heatTransfer'||active==='humidity'){
+   for(let i=0;i<7;i++){const x=cx-scale+i*scale/3,y=cy+Math.sin(i*1.5+elapsed)*scale*.35;circle(x,y,5,true);}
+   ctx.beginPath();ctx.moveTo(cx-scale,cy+scale*.7);ctx.lineTo(cx+scale,cy-scale*.7);ctx.stroke();
+ }else if(active==='eye'||active==='opticalDevices'||active==='interference'||active==='diffraction'){
+   ctx.beginPath();ctx.moveTo(cx-scale*1.5,cy);ctx.lineTo(cx+scale*1.5,cy);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(cx,cy,scale*.22,scale*.72,0,0,Math.PI*2);ctx.stroke();
+   for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(cx-scale*1.5,cy+i*scale*.16);ctx.lineTo(cx-scale*.25,cy+i*scale*.16);ctx.stroke();}
+ }else{
+   for(let i=0;i<5;i++){const x=cx-scale+i*scale*.5;ctx.beginPath();ctx.moveTo(x,cy-scale*.45);ctx.lineTo(x+scale*.25,cy+Math.sin(elapsed*2+i)*scale*.4);ctx.stroke();}
+ }
+ ctx.fillStyle=muted;ctx.font='600 13px Arial';ctx.fillText(catalog[active].formula,24,h-24);ctx.restore();
+};
+const drawBeforeAddedModels=draw;
+draw=function(){if(active&&addedModelIds.has(active)){drawAddedModel(canvas.clientWidth,canvas.clientHeight);drawParameterReadout(canvas.clientWidth,canvas.clientHeight);drawComputedReadout(canvas.clientWidth,canvas.clientHeight);$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';return;}drawBeforeAddedModels();};
+const updateBeforeAddedModels=updateResults;
+updateResults=function(){updateBeforeAddedModels();if(!active||!addedModelIds.has(active))return;const v=values;let r='';
+ switch(active){
+ case 'density':r='ρ = '+(v.md/(v.vd/1000)).toFixed(1)+' кг/м³';break;
+ case 'pressureSolid':r='p = '+(v.fp/(v.sp/10000)).toFixed(0)+' Па';break;
+ case 'hydrostatic':r='p = '+(v.rh*10*v.hh).toFixed(0)+' Па';break;
+ case 'pascal':r='F₂ = '+(v.fSmall*v.sLarge/v.sSmall).toFixed(1)+' Н';break;
+ case 'workPower':r='A = '+(v.fw*v.sw).toFixed(1)+' Дж · P = '+(v.fw*v.sw/v.tw).toFixed(1)+' Вт';break;
+ case 'heatTransfer':r='ΔT = '+v.dtH+' °C · S = '+v.areaH.toFixed(1)+' м² · t = '+v.timeH+' с';break;
+ case 'humidity':r='φ = '+Math.min(100,v.rhoV/v.rhoMax*100).toFixed(1)+'%';break;
+ case 'soundMedium':r='λ = '+(v.vSound/v.fSound).toFixed(3)+' м';break;
+ case 'eye':{const f=v.fEye,d=v.doEye,F=1/(1/f-1/d);r='Изображение: '+F.toFixed(2)+' см от линзы · '+(F>0?'действительное':'мнимое');break;}
+ case 'opticalDevices':r='Увеличение лупы Γ ≈ '+(25/v.fLens).toFixed(2)+' · '+(v.dObj>v.fLens?'предмет за фокусом':'предмет внутри фокуса');break;
+ case 'interference':{const q=v.pathI/v.lambdaI,k=Math.round(q);r='Δ/λ = '+q.toFixed(2)+' · '+(Math.abs(q-k)<.08?'близко к максимуму':'между максимумами');break;}
+ case 'diffraction':r='λ/a = '+(v.lambdaD/(v.slitD*1000)).toFixed(3)+' · '+(v.slitD*1000<=v.lambdaD*3?'дифракция заметна':'дифракция слабее');break;
+ case 'atomStructure':r='A = Z + N = '+(v.protons+v.neutrons)+' · заряд ядра = +'+v.protons+'e · заряд атома = '+(v.protons-v.electrons);break;
+ case 'isotopes':r='A = '+(v.zIso+v.nIso)+' · Z = '+v.zIso+' · N = '+v.nIso;break;
+ case 'radioactivity':r='N(t) = '+(v.n0*Math.pow(2,-v.timeR/v.half)).toFixed(1)+' ядер · прошло '+(v.timeR/v.half).toFixed(2)+' периода';break;
+ case 'nuclearEnergy':r='Eсв ≈ '+(v.dm*931.5).toFixed(2)+' МэВ · Eсв/A ≈ '+(v.dm*931.5/v.aN).toFixed(3)+' МэВ/нуклон';break;
+ case 'nuclearReactions':r='Баланс A: '+(v.aLeft===v.aRight?'соблюдён':'не соблюдён')+' · баланс Z: '+(v.zLeft===v.zRight?'соблюдён':'не соблюдён');break;
+ case 'chainReaction':r='Число нейтронов по модели: '+Math.pow(v.multiplication,v.generations).toFixed(2)+' · k '+(v.multiplication<1?'< 1 — затухание':v.multiplication===1?'= 1 — критическое состояние':'> 1 — рост');break;
+ case 'nuclearPower':r='Электрическая мощность ≈ '+(v.thermalN*v.effN/100).toFixed(1)+' МВт · потери '+(v.thermalN*(1-v.effN/100)).toFixed(1)+' МВт';break;
+ }
+ $('#result').textContent=r;
+};
+const showAreaBeforeNuclear=showArea;
+showArea=function(id){if(id!=='nuclear')return showAreaBeforeNuclear(id);currentArea='nuclear';$('#models').classList.remove('hidden');$('#areaKicker').textContent='АТОМНАЯ И ЯДЕРНАЯ ФИЗИКА';$('#areaTitle').textContent='Выбери подраздел';$('#mechanicsSubsections').classList.remove('hidden');$('#subsectionContent').classList.add('hidden');$('#modelGrid').classList.add('hidden');const g=$('#mechanicsSubsections').querySelector('.subsection-grid');g.innerHTML=Object.entries(nuclearGroups).map(([id,x])=>'<button class="subsection-card" data-subsection="'+id+'"><span class="subsection-icon dynamics">⚛</span><h3>'+x.title+'</h3><p>'+x.description+'</p><span>'+x.models.length+' модели →</span></button>').join('');g.classList.remove('hidden');$('#models').scrollIntoView({behavior:'smooth'});};
+const showSubsectionBeforeNuclear=showSubsection;
+showSubsection=function(id){if(nuclearGroups[id]){const g=$('#mechanicsSubsections').querySelector('.subsection-grid');g.classList.add('hidden');$('#subsectionContent').classList.remove('hidden');$('#subsectionBack').textContent='← Атомная и ядерная физика';$('#subsectionBack').onclick=()=>{g.classList.remove('hidden');$('#subsectionContent').classList.add('hidden');$('#modelGrid').classList.add('hidden');};$('#subsectionBack').classList.remove('hidden');renderModels(nuclearGroups[id].models);$('#modelGrid').classList.remove('hidden');return;}showSubsectionBeforeNuclear(id);};
+
 const requestedModel=new URLSearchParams(location.search).get('model');if(requestedModel&&catalog[requestedModel])setTimeout(()=>openModel(requestedModel),0);
 })();
