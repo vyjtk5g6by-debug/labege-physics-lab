@@ -3002,6 +3002,20 @@ const drawAddedModel=(w,h)=>{
   if(active==='inertia'){arrow(x+S*.25,y-S*.42,x+S*.75,y-S*.42,'F');arrow(x+S*.25,y+S*.05,x+S*.25,y+S*.45,'mg');}
   else{arrow(x+S*.25,y-S*.3,x+S*.25,y+S*.3,'N');arrow(x+S*.25,y-S*.05,x+S*.25,y+S*.48,'mg');}
   card(active==='inertia'?'a = F / m':'Fтяж = mg',22,h-60,160);break;}
+ case 'workPower':{
+  // Lifting experiment with a visible load, rope, pulley and displacement.
+  const floor=cy+S*.62,top=cy-S*.62,loadX=cx+S*.18,loadY=cy+S*.12;
+  line(cx-S*.78,floor,cx+S*.78,floor,'#9aa6ae',5);
+  line(cx-S*.38,top,cx-S*.38,top+S*.18,'#687d8b',5);
+  ctx.fillStyle='#8d9eaa';ctx.beginPath();ctx.arc(cx-S*.38,top+S*.2,S*.13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#536b7b';ctx.lineWidth=3;ctx.stroke();
+  ctx.strokeStyle='#b98755';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-S*.38,top+S*.2);ctx.arc(cx-S*.38,top+S*.2,S*.13,Math.PI,0,true);ctx.lineTo(cx-S*.25,loadY);ctx.lineTo(loadX,loadY);ctx.stroke();
+  box(loadX-S*.19,loadY,S*.38,S*.35,10,'#d8b49a','#8c6856');
+  label('ГРУЗ',loadX-S*.12,loadY+S*.22,11,'#fff',700);
+  arrow(cx-S*.25,top+S*.38,cx-S*.25,top+S*.05,'F = '+v.fw+' Н');
+  arrow(loadX+S*.28,loadY+S*.12,loadX+S*.58,loadY+S*.12,'s = '+v.sw+' м');
+  label('A = Fs = '+(v.fw*v.sw).toFixed(1)+' Дж',cx-S*.58,cy-S*.72,13,ink,700);
+  label('P = A/t = '+(v.fw*v.sw/v.tw).toFixed(1)+' Вт',cx+S*.12,cy-S*.72,13,accent,700);
+  break;}
  case 'simpleMachines':{
   // lever with fulcrum, load and effort.
   line(cx-S*.82,cy+S*.25,cx+S*.82,cy+S*.25,'#9b7890',12);ctx.fillStyle='#9a7890';ctx.beginPath();ctx.moveTo(cx,cy+S*.25);ctx.lineTo(cx-S*.2,cy+S*.65);ctx.lineTo(cx+S*.2,cy+S*.65);ctx.closePath();ctx.fill();box(cx-S*.68,cy-S*.02,S*.22,S*.26,9,'#e8b1a0','#9a6657');box(cx+S*.42,cy-S*.35,S*.2,S*.6,9,'#9fc1d5','#5e7f97');arrow(cx+S*.5,cy-S*.6,cx+S*.5,cy-S*.3,'F');card('Aполезн = '+v.aUseful+' Дж',22,h-60,180);card('Aзатрач = '+v.aTotal+' Дж',w-195,h-60,175);break;}
@@ -3070,13 +3084,17 @@ const drawAddedModel=(w,h)=>{
    ctx.strokeStyle='#c97891';ctx.lineWidth=7;ctx.beginPath();ctx.arc(ex+rx*.72,ey,ry*.78,-1.12,1.12);ctx.stroke();
    line(ex+rx*.92,ey,ex+rx*1.18,ey,'#d6a16c',12);
    // Three incoming rays refract through the lens and meet on the retina.
-   const focusX=ex+rx*.72,focusY=ey;
-   [-.23,0,.23].forEach((q,i)=>{
-    const sy=ey+q*S*.58, hitY=ey+q*S*.19;
-    line(ex-rx*1.45,sy,ex-rx*.63,sy,'#d99a43',2.5);
-    line(ex-rx*.63,sy,ex-rx*.33,hitY,'#d99a43',2.5);
-    line(ex-rx*.33,hitY,focusX,focusY,'#d99a43',2.5);
+   const lensX=ex-rx*.48,retinaX=ex+rx*.72;
+   const imageDistance=1/(1/Math.max(.1,v.fEye)-1/Math.max(v.fEye+.1,v.doEye));
+   const focusX=lensX+Math.max(.12,Math.min(2.4,imageDistance*.58))*S,focusY=ey;
+   [-.23,0,.23].forEach((q)=>{
+    const objectX=ex-rx*1.45,objectY=ey+q*S*.58,atLensY=ey+q*S*.19;
+    line(objectX,objectY,lensX,atLensY,'#d99a43',2.5);
+    line(lensX,atLensY,focusX,focusY,'#d99a43',2.5);
    });
+   ctx.fillStyle='#d99a43';ctx.beginPath();ctx.arc(focusX,focusY,5,0,Math.PI*2);ctx.fill();
+   label('изображение',Math.min(focusX,retinaX)-24,ey+ry*.55,10,ink,700);
+   if(Math.abs(focusX-retinaX)>S*.12){ctx.strokeStyle='#c65c69';ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(focusX,ey-ry*.45);ctx.lineTo(focusX,ey+ry*.45);ctx.stroke();ctx.setLineDash([]);}
    // Anatomical labels with restrained leader lines.
    label('РОГОВИЦА',ex-rx*1.2,ey-ry*.83,10,muted,700);
    label('ХРУСТАЛИК',ex-rx*.66,ey+ry*.9,10,ink,700);
