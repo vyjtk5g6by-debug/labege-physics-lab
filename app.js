@@ -2938,36 +2938,98 @@ electricGroups.electrostatics.models.push('electrization','electroscope');electr
 const nuclearGroups={atom:{title:'Строение атома',description:'Протоны, нейтроны, электроны и изотопы.',models:['atomStructure','isotopes']},radiation:{title:'Радиоактивность',description:'Распад ядер и период полураспада.',models:['radioactivity']},nucleus:{title:'Ядерные силы и реакции',description:'Энергия связи и законы сохранения в ядерных реакциях.',models:['nuclearEnergy','nuclearReactions']},energy:{title:'Ядерная энергетика',description:'Цепная реакция и преобразование энергии.',models:['chainReaction','nuclearPower']}};
 const addedModelIds=new Set(['density','pressureSolid','hydrostatic','pascal','floating','inertia','gravityWeight','workPower','simpleMachines','heatTransfer','humidity','soundMedium','eye','opticalDevices','interference','diffraction','atomStructure','isotopes','radioactivity','nuclearEnergy','nuclearReactions','chainReaction','nuclearPower','inertia','gravityWeight','floating','simpleMachines','electrization','electroscope','resistanceFactors','electricSafety','electricMotor']);
 const drawAddedModel=(w,h)=>{
- const v=values,ink=themeColor('--scene-ink','#54283b'),muted=themeColor('--scene-muted','#885d70'),accent=themeColor('--ui-accent-strong','#a94370'),soft=themeColor('--scene-grid','rgba(160,120,140,.18)');
- ctx.save();ctx.clearRect(0,0,w,h);ctx.fillStyle=themeColor('--scene-bg','#fff7fa');ctx.fillRect(0,0,w,h);
- ctx.strokeStyle=soft;ctx.lineWidth=1;for(let x=0;x<w;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}for(let y=0;y<h;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
- ctx.fillStyle=muted;ctx.font='700 11px Arial';ctx.fillText('ИНТЕРАКТИВНАЯ ФИЗИЧЕСКАЯ МОДЕЛЬ',24,28);
- ctx.fillStyle=ink;ctx.font='700 21px Arial';ctx.fillText(catalog[active].title,24,58);
- const cx=w*.5,cy=h*.52,scale=Math.min(w,h)*.24;
- ctx.strokeStyle=accent;ctx.fillStyle=accent;ctx.lineWidth=3;
- const circle=(x,y,r,fill)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill)ctx.fill();else ctx.stroke();};
- if(active==='atomStructure'||active==='isotopes'||active==='radioactivity'||active==='nuclearEnergy'||active==='nuclearReactions'||active==='chainReaction'||active==='nuclearPower'){
-   circle(cx,cy,scale*.48,false);circle(cx,cy,scale*.28,false);circle(cx,cy,scale*.12,true);
-   const count=Math.max(1,Math.min(16,Math.round(v.protons||v.zIso||v.aN||8)));
-   for(let i=0;i<count;i++){const a=i*2.399;circle(cx+Math.cos(a)*scale*.10,cy+Math.sin(a)*scale*.10,5,true);}
-   const e=Math.max(0,Math.min(20,Math.round(v.electrons??v.n0/1000??6)));
-   for(let i=0;i<Math.min(e,12);i++){const a=i*2*Math.PI/Math.max(1,Math.min(e,12));circle(cx+Math.cos(a)*scale*.48,cy+Math.sin(a)*scale*.48,4,true);}
- }else if(active==='pressureSolid'||active==='density'||active==='hydrostatic'||active==='pascal'||active==='workPower'){
-   ctx.fillStyle='rgba(150,170,190,.22)';ctx.fillRect(cx-scale,cy-scale*.55,scale*2,scale*1.1);ctx.strokeRect(cx-scale,cy-scale*.55,scale*2,scale*1.1);
-   ctx.fillStyle=accent;ctx.fillRect(cx-scale*.35,cy-scale*.35,scale*.7,scale*.7);
-   ctx.beginPath();ctx.moveTo(cx,cy-scale*.85);ctx.lineTo(cx,cy-scale*.48);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(cx-7,cy-scale*.58);ctx.lineTo(cx,cy-scale*.48);ctx.lineTo(cx+7,cy-scale*.58);ctx.stroke();
- }else if(active==='heatTransfer'||active==='humidity'){
-   for(let i=0;i<7;i++){const x=cx-scale+i*scale/3,y=cy+Math.sin(i*1.5+elapsed)*scale*.35;circle(x,y,5,true);}
-   ctx.beginPath();ctx.moveTo(cx-scale,cy+scale*.7);ctx.lineTo(cx+scale,cy-scale*.7);ctx.stroke();
- }else if(active==='eye'||active==='opticalDevices'||active==='interference'||active==='diffraction'){
-   ctx.beginPath();ctx.moveTo(cx-scale*1.5,cy);ctx.lineTo(cx+scale*1.5,cy);ctx.stroke();
-   ctx.beginPath();ctx.ellipse(cx,cy,scale*.22,scale*.72,0,0,Math.PI*2);ctx.stroke();
-   for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(cx-scale*1.5,cy+i*scale*.16);ctx.lineTo(cx-scale*.25,cy+i*scale*.16);ctx.stroke();}
- }else{
-   for(let i=0;i<5;i++){const x=cx-scale+i*scale*.5;ctx.beginPath();ctx.moveTo(x,cy-scale*.45);ctx.lineTo(x+scale*.25,cy+Math.sin(elapsed*2+i)*scale*.4);ctx.stroke();}
+ const v=values,m=catalog[active],ink=themeColor('--scene-ink','#54283b'),muted=themeColor('--scene-muted','#885d70'),accent=themeColor('--ui-accent-strong','#bd5a87'),bg=themeColor('--scene-bg','#fff7fa'),panel=themeColor('--scene-panel','rgba(255,250,253,.94)'),grid=themeColor('--scene-grid','rgba(160,120,140,.18)');
+ const W=w,H=h,cx=w*.5,cy=h*.53,S=Math.min(w,h)*.31;
+ ctx.save();ctx.clearRect(0,0,w,h);
+ const back=ctx.createLinearGradient(0,0,w,h);back.addColorStop(0,bg);back.addColorStop(1,themeColor('--ui-soft','#f7e8ef'));ctx.fillStyle=back;ctx.fillRect(0,0,w,h);
+ // Laboratory floor with perspective depth.
+ ctx.strokeStyle=grid;ctx.lineWidth=1;for(let k=0;k<13;k++){const y=h*.59+k*k*h*.003;ctx.beginPath();ctx.moveTo(w*.04,y);ctx.lineTo(w*.96,y);ctx.stroke();}
+ for(let k=-8;k<=8;k++){ctx.beginPath();ctx.moveTo(cx+k*w*.075,h*.57);ctx.lineTo(cx+k*w*.18,h*.98);ctx.stroke();}
+ const label=(t,x,y,size=12,color=muted,weight=600)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px Arial';ctx.fillText(t,x,y);};
+ const line=(x1,y1,x2,y2,color=accent,width=3)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+ const arrow=(x1,y1,x2,y2,t,color=accent)=>{line(x1,y1,x2,y2,color,2.5);const a=Math.atan2(y2-y1,x2-x1);ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-10*Math.cos(a-.45),y2-10*Math.sin(a-.45));ctx.lineTo(x2-10*Math.cos(a+.45),y2-10*Math.sin(a+.45));ctx.closePath();ctx.fill();if(t)label(t,(x1+x2)/2+7,(y1+y2)/2-7,11,color,700);};
+ const rounded=(x,y,ww,hh,r,fill,stroke=grid)=>{ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill();ctx.stroke();};
+ const sphere=(x,y,r,c1=accent,c2='#57243f')=>{const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.08,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.22,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(65,35,55,.25)';ctx.stroke();};
+ const box=(x,y,ww,hh,depth,c1='#d8a9be',c2='#98627f')=>{const d=depth;ctx.fillStyle=c2;ctx.beginPath();ctx.moveTo(x+ww,y);ctx.lineTo(x+ww+d,y-d*.55);ctx.lineTo(x+ww+d,y+hh-d*.55);ctx.lineTo(x+ww,y+hh);ctx.closePath();ctx.fill();ctx.fillStyle=c1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+d,y-d*.55);ctx.lineTo(x+ww+d,y-d*.55);ctx.lineTo(x+ww,y);ctx.closePath();ctx.fill();const g=ctx.createLinearGradient(x,y,x,y+hh);g.addColorStop(0,'#fff');g.addColorStop(.25,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(x,y,ww,hh);ctx.strokeStyle='rgba(65,35,55,.35)';ctx.strokeRect(x,y,ww,hh);};
+ const cylinder=(x,y,r,hh,color='#9fc4d5')=>{const g=ctx.createLinearGradient(x-r,y,x+r,y);g.addColorStop(0,'#547d95');g.addColorStop(.28,color);g.addColorStop(.7,'#eaf8ff');g.addColorStop(1,'#62879b');ctx.fillStyle=g;ctx.fillRect(x-r,y,r*2,hh);ctx.fillStyle='#e5f6ff';ctx.beginPath();ctx.ellipse(x,y,r,Math.max(5,r*.32),0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#7296a8';ctx.stroke();ctx.fillStyle='#5b8195';ctx.beginPath();ctx.ellipse(x,y+hh,r,Math.max(5,r*.32),0,0,Math.PI);ctx.fill();ctx.stroke();};
+ const card=(t,x,y,ww=190)=>{rounded(x,y,ww,34,9,panel);label(t,x+10,y+22,12,ink,700);};
+ const title=m.title.toUpperCase();label('LABEGE  /  3D PHYSICS LAB',22,24,10,muted,700);label(title,22,49,17,ink,700);
+ const floorY=h*.79;line(w*.12,floorY,w*.88,floorY,'rgba(100,90,110,.22)',2);
+ const pulse=Math.sin(elapsed*2.2),vibrate=Math.sin(elapsed*4);
+ // Each added lesson gets a distinct apparatus, not a generic icon.
+ switch(active){
+ case 'atomStructure':case 'isotopes':{
+  const Z=Math.round(v.protons||v.zIso||6),N=Math.round(v.neutrons??v.nIso??8),E=Math.round(v.electrons??Z),R=S*.68;
+  // 3D nucleus cluster with electron shells.
+  for(let i=0;i<Math.max(1,Z+N);i++){const a=i*2.399,rr=Math.sqrt((i+.5)/(Z+N))*R*.25;sphere(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,Math.max(5,S*.045),i<Z?'#e8799c':'#79a9c7',i<Z?'#8b3157':'#345d7d');}
+  for(let sh=1;sh<=3;sh++){ctx.strokeStyle='rgba(130,105,145,.65)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,R*sh*.34,R*sh*.16,-.25,0,Math.PI*2);ctx.stroke();}
+  for(let e=0;e<Math.min(E,18);e++){const sh=Math.floor(e/6)+1,a=e*2.4+elapsed*.3,rx=R*sh*.34,ry=R*sh*.16;sphere(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,5,'#7bd0d5','#226d7a');}
+  card('ЯДРО  Z = '+Z+' протонов · N = '+N+' нейтронов',22,h-57,Math.min(300,w*.58));card('ЭЛЕКТРОНЫ  e⁻ = '+E,w-210,h-57,188);arrow(cx+R*.48,cy-R*.22,cx+R*.72,cy-R*.42,'электронная оболочка');
+  break;}
+ case 'radioactivity':{
+  const T=Math.max(.01,v.half),N0=v.n0,Nt=N0*Math.pow(.5,v.timeR/T),count=42,remain=Math.max(0,Math.round(count*Nt/N0));
+  rounded(cx-S*.9,cy-S*.52,S*1.8,S*1.1,18,'rgba(235,225,238,.55)');for(let i=0;i<count;i++){const x=cx-S*.76+(i%7)*S*.25,y=cy-S*.32+Math.floor(i/7)*S*.17;sphere(x,y,7,i<remain?'#e6a45d':'#aab2bc',i<remain?'#9d552f':'#687482');}
+  card('N₀ = '+N0+' ядер',22,h-60,150);card('N(t) ≈ '+Math.round(Nt)+' ядер',182,h-60,180);card('T½ = '+T+' с',w-150,h-60,128);
+  arrow(cx-S*.5,cy+S*.68,cx+S*.5,cy+S*.68,'время распада');
+  break;}
+ case 'nuclearEnergy':case 'nuclearReactions':case 'chainReaction':case 'nuclearPower':{
+  if(active==='nuclearEnergy'){sphere(cx,cy,Math.max(35,S*.38),'#e7a1ba','#853a60');for(let i=0;i<14;i++){const a=i*2.4;sphere(cx+Math.cos(a)*S*.18,cy+Math.sin(a)*S*.18,7,i%2?'#79b4d2':'#f2c36f');}card('Δm = '+v.dm+' а.е.м.',22,h-60,160);card('Eсв ≈ '+(v.dm*931.5).toFixed(1)+' МэВ',190,h-60,210);}
+  if(active==='nuclearReactions'){sphere(cx-S*.45,cy,44,'#e7a1ba');sphere(cx+S*.48,cy,54,'#83b7d0');arrow(cx-S*.25,cy,cx+S*.22,cy,'реакция');card('ΣA: '+v.aLeft+' → '+v.aRight,22,h-60,170);card('ΣZ: '+v.zLeft+' → '+v.zRight,w-190,h-60,168);}
+  if(active==='chainReaction'){const levels=Math.min(5,Math.round(v.generations)),k=v.multiplication;for(let n=0;n<levels;n++){const cnt=Math.min(16,Math.round(Math.pow(k,n)));for(let j=0;j<cnt;j++){const x=cx+(j-(cnt-1)/2)*Math.min(25,S*.22),y=cy-S*.52+n*S*.26;sphere(x,y,Math.max(5,10-n),'#e9a35e','#934d2b');if(n<levels-1&&j<8)line(x,y+8,x+(j%2?12:-12),y+S*.26-8,'#c78b68',1.3);}}card('Коэффициент k = '+k.toFixed(1),22,h-60,190);card('Поколений: '+levels,w-180,h-60,158);}
+  if(active==='nuclearPower'){box(cx-S*.82,cy-S*.12,S*.48,S*.72,17,'#b8c9d8','#718a9f');box(cx-S*.12,cy-S*.12,S*.48,S*.72,17,'#c6a5b7','#85627a');box(cx+S*.58,cy-S*.12,S*.35,S*.72,17,'#a7c7d1','#5c8492');arrow(cx-S*.3,cy+S*.25,cx-S*.14,cy+S*.25,'пар');arrow(cx+S*.36,cy+S*.25,cx+S*.56,cy+S*.25,'турбина');card('Pтепл = '+v.thermalN+' МВт',22,h-60,175);card('η = '+v.effN+'%',w-160,h-60,140);}
+  break;}
+ case 'density':case 'floating':{
+  // transparent tank and floating/sinking solid with water surface.
+  const tx=cx-S*.85,ty=cy-S*.48,tw=S*1.7,th=S*1.18;rounded(tx,ty,tw,th,14,'rgba(140,205,224,.12)','#83b6c8');const water=ctx.createLinearGradient(0,ty+th*.43,0,ty+th);water.addColorStop(0,'rgba(89,183,216,.5)');water.addColorStop(1,'rgba(44,111,159,.78)');ctx.fillStyle=water;ctx.fillRect(tx+4,ty+th*.43,tw-8,th*.53);for(let i=0;i<7;i++){const x=tx+25+i*tw/8;line(x,ty+th*.48+Math.sin(elapsed*2+i)*3,x+18,ty+th*.48+Math.sin(elapsed*2+i)*3,'rgba(255,255,255,.55)',1);}
+  const floating=active==='floating',ratio=floating?v.rhoBody/v.rhoLiquid:.7,by=floating?(ratio<1?ty+th*.43:ty+th*.67):ty+th*.24;box(cx-S*.24,by,S*.48,S*.38,13,'#e9b8a0','#9b6d5b');label(floating?'ρт = '+v.rhoBody+' кг/м³':'m / V',cx-S*.25,by-12,12,ink,700);arrow(cx+S*.35,by+S*.2,cx+S*.35,by-S*.22,'FА');arrow(cx-S*.36,by+S*.08,cx-S*.36,by+S*.42,'mg');card(floating?'ρж = '+v.rhoLiquid+' кг/м³':'Плотность ρ = m/V',22,h-60,230);
+  break;}
+ case 'pressureSolid':case 'hydrostatic':case 'pascal':{
+  const tankX=cx-S*.65,tankY=cy-S*.48;rounded(tankX,tankY,S*1.3,S*1.1,12,'rgba(122,191,219,.15)','#7da9bc');ctx.fillStyle='rgba(74,164,204,.5)';ctx.fillRect(tankX+4,tankY+S*.4,S*1.3-8,S*.67);
+  if(active==='pressureSolid'){box(cx-S*.25,cy-S*.02,S*.5,S*.4,16,'#d9b5a0','#986e5d');arrow(cx,cy-S*.35,cx,cy-S*.04,'F');label('S — площадь опоры',cx-S*.6,cy+S*.55,12,ink);}
+  if(active==='hydrostatic'){const depth=S*.4;arrow(cx+S*.35,tankY+S*.22,cx+S*.35,tankY+S*.72,'h');for(let k=0;k<3;k++)arrow(tankX+S*.85,tankY+S*.5+k*S*.17,tankX+S*1.12,tankY+S*.5+k*S*.17,'p');}
+  if(active==='pascal'){cylinder(cx-S*.4,cy-S*.15,28,S*.42,'#9ac7d8');cylinder(cx+S*.4,cy-S*.35,43,S*.62,'#9ac7d8');line(cx-S*.4,cy+S*.28,cx+S*.4,cy+S*.28,accent,7);arrow(cx-S*.4,cy-S*.3,cx-S*.4,cy-S*.6,'F₁');arrow(cx+S*.4,cy-S*.5,cx+S*.4,cy-S*.83,'F₂');}
+  card(active==='pressureSolid'?'p = F/S':'Давление жидкости / передача давления',22,h-60,270);break;}
+ case 'inertia':case 'gravityWeight':{
+  const x=cx-S*.5+Math.sin(elapsed)*S*.12,y=cy+S*.1;line(cx-S,cy+S*.52,cx+S,cy+S*.52,'#8e9ba5',5);box(x,y-S*.26,S*.5,S*.38,16,'#9bb9d0','#536f8a');
+  if(active==='inertia'){arrow(x+S*.25,y-S*.42,x+S*.75,y-S*.42,'F');arrow(x+S*.25,y+S*.05,x+S*.25,y+S*.45,'mg');}
+  else{arrow(x+S*.25,y-S*.3,x+S*.25,y+S*.3,'N');arrow(x+S*.25,y-S*.05,x+S*.25,y+S*.48,'mg');}
+  card(active==='inertia'?'a = F / m':'Fтяж = mg',22,h-60,160);break;}
+ case 'simpleMachines':{
+  // lever with fulcrum, load and effort.
+  line(cx-S*.82,cy+S*.25,cx+S*.82,cy+S*.25,'#9b7890',12);ctx.fillStyle='#9a7890';ctx.beginPath();ctx.moveTo(cx,cy+S*.25);ctx.lineTo(cx-S*.2,cy+S*.65);ctx.lineTo(cx+S*.2,cy+S*.65);ctx.closePath();ctx.fill();box(cx-S*.68,cy-S*.02,S*.22,S*.26,9,'#e8b1a0','#9a6657');box(cx+S*.42,cy-S*.35,S*.2,S*.6,9,'#9fc1d5','#5e7f97');arrow(cx+S*.5,cy-S*.6,cx+S*.5,cy-S*.3,'F');card('Aполезн = '+v.aUseful+' Дж',22,h-60,180);card('Aзатрач = '+v.aTotal+' Дж',w-195,h-60,175);break;}
+ case 'electrization':case 'electroscope':{
+  if(active==='electrization'){sphere(cx-S*.45,cy,42,v.qEl1>=0?'#ed9c9e':'#7daed0');sphere(cx+S*.45,cy,42,v.qEl2>=0?'#ed9c9e':'#7daed0');label((v.qEl1>0?'+':'')+v.qEl1+' μКл',cx-S*.62,cy+S*.45,13,ink,700);label((v.qEl2>0?'+':'')+v.qEl2+' μКл',cx+S*.25,cy+S*.45,13,ink,700);arrow(cx-S*.22,cy-S*.15,cx+S*.22,cy-S*.15,'F');}
+  else{cylinder(cx,cy-S*.3,32,S*.52,'#d5b9a0');line(cx,cy-S*.3,cx,cy+S*.22,'#b18b65',5);const spread=Math.min(.7,v.qScope/20)*S*.48;line(cx,cy+S*.22,cx-spread,cy+S*.62,'#d5b06e',4);line(cx,cy+S*.22,cx+spread,cy+S*.62,'#d5b06e',4);label('заряд '+v.qScope+' нКл',cx-S*.35,cy+S*.8,12,ink,700);}
+  card(active==='electrization'?'Закон Кулона':'Электроскоп · обнаружение заряда',22,h-60,235);break;}
+ case 'resistanceFactors':case 'electricSafety':case 'circuitBuilder':{
+  // 3D electrical workbench with component bodies and copper wires.
+  const y=cy+S*.1,left=cx-S*.85,right=cx+S*.85;line(left,y,right,y,'#b87954',7);line(left,y+12,right,y+12,'#f2c7a4',2);
+  if(active==='circuitBuilder'){const n=Math.min(6,circuitBuilderState.parts.length);for(let i=0;i<n;i++){const p=circuitBuilderState.parts[i],x=left+(i+1)*(right-left)/(n+1);if(p.type==='lamp'){sphere(x,y-10,23,'#ffe5a0','#9d713c');}else if(p.type==='resistor'){box(x-22,y-22,44,44,8,'#d7b58e','#98734f');line(x-10,y-8,x+10,y+8,'#795c43',2);}else if(p.type==='motor'){cylinder(x,y-35,20,45,'#aebac8');}else if(p.type==='ammeter'||p.type==='voltmeter'){sphere(x,y-10,24,'#f2eee8','#7d8792');label(p.type==='ammeter'?'A':'V',x-5,y-5,15,ink,700);}else{box(x-18,y-17,36,34,5,'#a6b7c5','#657c8e');}}}
+  else if(active==='resistanceFactors'){cylinder(cx,cy-S*.15,22,S*.35,'#c8a37e');line(cx-S*.65,cy+S*.18,cx+S*.65,cy+S*.18,'#bd7654',5);label('l = '+v.lenR+' м',cx-S*.5,cy+S*.55,13,ink,700);label('S = '+v.areaR+' мм²',cx+S*.1,cy+S*.55,13,ink,700);}
+  else{box(cx-S*.25,cy-S*.15,S*.5,S*.45,10,'#d2b9a0','#8a715e');line(cx-S*.5,cy+S*.35,cx+S*.5,cy+S*.35,'#b87954',5);label('предохранитель',cx-S*.35,cy+S*.62,12,ink,700);}
+  card(active==='circuitBuilder'?'Собери электрическую цепь':'I = U / R',22,h-60,200);break;}
+ case 'electricMotor':{
+  // Motor cross-section, rotor and magnetic poles.
+  box(cx-S*.8,cy-S*.4,S*.28,S*.8,15,'#d97785','#8b4055');box(cx+S*.52,cy-S*.4,S*.28,S*.8,15,'#6e9fc0','#365e7c');label('N',cx-S*.68,cy,18,'#fff',700);label('S',cx+S*.62,cy,18,'#fff',700);cylinder(cx,cy-S*.25,34,S*.55,'#b9c2cf');ctx.save();ctx.translate(cx,cy);ctx.rotate(elapsed*1.5);ctx.strokeStyle='#d69a4e';ctx.lineWidth=8;ctx.strokeRect(-S*.24,-S*.3,S*.48,S*.6);ctx.restore();arrow(cx,cy-S*.65,cx,cy-S*.4,'F');card('Сила Ампера F = BIl',22,h-60,230);break;}
+ case 'heatTransfer':case 'humidity':{
+  const bx=cx-S*.62,by=cy-S*.35;box(bx,by,S*1.1,S*.7,22,'#d8a6a3','#93636a');if(active==='heatTransfer'){for(let i=0;i<9;i++){const x=bx+25+(i%3)*S*.31,y=by+25+Math.floor(i/3)*S*.18;sphere(x,y,5,'#f6bd70','#b45b39');}arrow(bx-S*.1,by+S*.32,bx+S*.4,by+S*.32,'Q');arrow(bx+S*.65,by-S*.2,bx+S*.65,by-S*.55,'тепло');}else{for(let i=0;i<18;i++){const x=bx+((i*47)%Math.round(S*1.05)),y=by+((i*29)%Math.round(S*.62));sphere(x,y,4,'#9ed9e8','#4c92a8');}label('водяной пар',bx+20,by-14,12,ink,700);}card(active==='heatTransfer'?'Q = λSΔT·t / d':'φ = ρ / ρнас · 100%',22,h-60,240);break;}
+ case 'soundMedium':{
+  const x0=cx-S*.8,x1=cx+S*.8,y=cy;for(let i=0;i<4;i++){const x=x0+i*(x1-x0)/3;ctx.fillStyle=['#c9a17e','#9ec7d7','#b2b7c7','#d4a8bc'][i];ctx.fillRect(x,y-S*.25,(x1-x0)/4,S*.5);for(let k=0;k<6;k++)sphere(x+12+k*16,y+Math.sin(elapsed*5-k*.8)*S*.1,5,'#e7edf2','#778c9b');}for(let i=0;i<3;i++)arrow(x0+i*(x1-x0)/3,y-S*.42,x0+(i+1)*(x1-x0)/3,y-S*.42,'v');card('λ = v / ν',22,h-60,140);break;}
+ case 'eye':case 'opticalDevices':case 'interference':case 'diffraction':{
+  if(active==='eye'||active==='opticalDevices'){const lx=cx,ly=cy;ctx.fillStyle='rgba(125,190,211,.28)';ctx.strokeStyle='#6b9bad';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(lx,ly, S*.5,S*.34,0,0,Math.PI*2);ctx.fill();ctx.stroke();sphere(lx-S*.1,ly,25,'#9bd0df','#4f879c');sphere(lx+S*.32,ly,15,'#f2c6a4','#a16d59');line(lx+S*.48,ly-S*.23,lx+S*.48,ly+S*.23,'#d08b9f',5);for(let i=-2;i<=2;i++)line(lx-S*.95,ly+i*12,lx-S*.15,ly+i*6,'#e0a45f',2);arrow(lx+S*.55,ly,lx+S*.85,ly,'сетчатка');}
+  if(active==='interference'){for(let k=-4;k<=4;k++){ctx.strokeStyle=k%2?'rgba(110,160,205,.3)':'rgba(205,105,150,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx-S*.35,cy,S*.18+Math.abs(k)*S*.07, -1.1,1.1);ctx.stroke();ctx.beginPath();ctx.arc(cx+S*.35,cy,S*.18+Math.abs(k)*S*.07,2.04,4.24);ctx.stroke();}label('интерференционная картина',cx-S*.55,cy+S*.7,12,ink,700);}
+  if(active==='diffraction'){box(cx-S*.65,cy-S*.35,14,S*.7,8,'#b4a0a9','#705c69');box(cx+S*.65,cy-S*.35,14,S*.7,8,'#b4a0a9','#705c69');const slit=Math.max(8,Math.min(45,v.slitD*1000));rounded(cx-5,cy-slit/2,10,slit,3,'#fff','#fff');for(let k=-4;k<=4;k++){ctx.strokeStyle='rgba(115,166,205,.6)';ctx.beginPath();ctx.arc(cx,cy,Math.abs(k)*S*.13+20,-1.2,1.2);ctx.stroke();}label('щель a',cx-25,cy+S*.52,12,ink,700);}
+  card(active==='eye'?'Ход лучей в глазу':active==='opticalDevices'?'Оптическая система':'Волновая оптика',22,h-60,230);break;}
+ default:{
+  // fallback: dimensional apparatus rather than flat line-art.
+  cylinder(cx,cy-S*.25,Math.max(24,S*.16),S*.7,'#b8cad7');sphere(cx,cy-S*.38,Math.max(18,S*.12),'#e6b1c3','#8c4a67');arrow(cx+S*.35,cy-S*.2,cx+S*.7,cy-S*.45,'F');
  }
- ctx.fillStyle=muted;ctx.font='600 13px Arial';ctx.fillText(catalog[active].formula,24,h-24);ctx.restore();
+ }
+ // Formula and computed values are repeated in the scene for clarity; the fixed UI panels remain.
+ rounded(18,62,Math.min(w-36,360),40,10,panel);label(m.formula,30,87,14,ink,700);
+ const res=$('#result')?.textContent||'';if(res){const rw=Math.min(w-36,Math.max(230,Math.min(420,ctx.measureText(res).width+28)));rounded(18,h-105,rw,34,9,panel);label(res.slice(0,68),29,h-83,11,ink,700);}
+ label('СЦЕНА С УЧЁТОМ ПАРАМЕТРОВ ЭКСПЕРИМЕНТА',22,h-17,9,muted,600);
+ ctx.restore();
 };
 const drawBeforeAddedModels=draw;
 draw=function(){if(active==='circuitBuilder'){drawCircuitBuilder(canvas.clientWidth,canvas.clientHeight);drawParameterReadout(canvas.clientWidth,canvas.clientHeight);drawComputedReadout(canvas.clientWidth,canvas.clientHeight);$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';return;}if(active&&addedModelIds.has(active)){drawAddedModel(canvas.clientWidth,canvas.clientHeight);drawParameterReadout(canvas.clientWidth,canvas.clientHeight);drawComputedReadout(canvas.clientWidth,canvas.clientHeight);$('#clock').textContent=elapsed.toFixed(2)+' с';$('#timeScrub').value=(elapsed%30).toFixed(2);$('#timeScrubValue').textContent=(elapsed%30).toFixed(2)+' с';return;}drawBeforeAddedModels();};
