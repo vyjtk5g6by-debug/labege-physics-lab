@@ -2992,7 +2992,7 @@ const drawAddedModel=(w,h)=>{
   break;}
  case 'nuclearEnergy':case 'nuclearReactions':case 'chainReaction':case 'nuclearPower':{
   if(active==='nuclearEnergy'){const n=Math.max(4,Math.min(48,Math.round(v.aN/5))),glow=Math.max(.05,Math.min(1,v.dm/.2));sphere(cx,cy,Math.max(35,S*.38),'#e7a1ba','#853a60');for(let i=0;i<n;i++){const a=i*2.399,rr=Math.sqrt((i+.5)/n)*S*.27;sphere(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,Math.max(3,S*.025),i%2?'#79b4d2':'#f2c36f');}for(let j=0;j<Math.round(glow*8);j++){const a=elapsed*1.8+j*Math.PI/4;line(cx+Math.cos(a)*S*.35,cy+Math.sin(a)*S*.35,cx+Math.cos(a)*S*(.48+glow*.2),cy+Math.sin(a)*S*(.48+glow*.2),'#e7a15e',2);}}
-  if(active==='nuclearReactions'){const leftN=Math.max(1,Math.min(28,Math.round(v.aLeft/10))),rightN=Math.max(1,Math.min(28,Math.round(v.aRight/10))),leftR=S*(.12+leftN*.008),rightR=S*(.12+rightN*.008);sphere(cx-S*.48,cy,leftR,'#e7a1ba');sphere(cx+S*.48,cy,rightR,'#83b7d0');for(let j=0;j<Math.min(16,leftN);j++){const a=j*2.399,rr=Math.sqrt((j+.5)/leftN)*leftR*.72;sphere(cx-S*.48+Math.cos(a)*rr,cy+Math.sin(a)*rr,4,j%2?'#e7a15e':'#78a9c7');}arrow(cx-S*.2,cy,cx+S*.2,cy,'превращение');label('ΣA '+v.aLeft+' → '+v.aRight,cx-S*.75,cy+S*.58,11,ink,700);label('ΣZ '+v.zLeft+' → '+v.zRight,cx+S*.12,cy+S*.58,11,ink,700);}
+  if(active==='nuclearReactions'){const leftN=Math.max(1,Math.min(28,Math.round(v.aLeft/10))),rightN=Math.max(1,Math.min(28,Math.round(v.aRight/10))),leftR=S*(.12+leftN*.008),rightR=S*(.12+rightN*.008);sphere(cx-S*.48,cy,leftR,'#e7a1ba');sphere(cx+S*.48,cy,rightR,'#83b7d0');for(let j=0;j<Math.min(16,leftN);j++){const a=j*2.399,rr=Math.sqrt((j+.5)/leftN)*leftR*.72,proton=j<Math.round(leftN*Math.min(1,v.zLeft/Math.max(1,v.aLeft)));sphere(cx-S*.48+Math.cos(a)*rr,cy+Math.sin(a)*rr,4,proton?'#e7a15e':'#78a9c7');}arrow(cx-S*.2,cy,cx+S*.2,cy,'превращение');label('ΣA '+v.aLeft+' → '+v.aRight,cx-S*.75,cy+S*.58,11,ink,700);label('ΣZ '+v.zLeft+' → '+v.zRight,cx+S*.12,cy+S*.58,11,ink,700);}
   if(active==='chainReaction'){const levels=Math.min(5,Math.round(v.generations)),k=v.multiplication;for(let n=0;n<levels;n++){const cnt=Math.min(16,Math.round(Math.pow(k,n)));for(let j=0;j<cnt;j++){const x=cx+(j-(cnt-1)/2)*Math.min(25,S*.22),y=cy-S*.52+n*S*.26;sphere(x,y,Math.max(5,10-n),'#e9a35e','#934d2b');if(n<levels-1&&j<8)line(x,y+8,x+(j%2?12:-12),y+S*.26-8,'#c78b68',1.3);}}card('Коэффициент k = '+k.toFixed(1),22,h-60,190);card('Поколений: '+levels,w-180,h-60,158);}
   if(active==='nuclearPower'){const power=Math.max(10,v.thermalN),eta=Math.max(10,Math.min(50,v.effN))/100,flow=Math.min(1,power/3000),spin=.4+eta*4;box(cx-S*.82,cy-S*.12,S*.48,S*.72,17,'#b8c9d8','#718a9f');box(cx-S*.12,cy-S*.12,S*.48,S*.72,17,'#c6a5b7','#85627a');box(cx+S*.58,cy-S*.12,S*.35,S*.72,17,'#a7c7d1','#5c8492');for(let j=0;j<Math.round(2+flow*9);j++){const x=cx-S*.29+(elapsed*35+j*19)%(S*.55);sphere(x,cy+S*.18+Math.sin(elapsed*2+j)*S*.06,3,'#e7e0eb','#8b8492');}ctx.save();ctx.translate(cx+S*.38,cy+S*.22);ctx.rotate(elapsed*spin);for(let j=0;j<4;j++){ctx.rotate(Math.PI/2);line(0,0,S*.16,0,'#8b8492',5);}ctx.restore();arrow(cx+S*.42,cy+S*.42,cx+S*.75,cy+S*.42,'Pэл');}
   break;}
@@ -3026,7 +3026,9 @@ case 'pascal':{
   const r1=S*(.12+.18*v.sSmall/50),r2=S*(.18+.28*v.sLarge/200),baseY=cy+S*.43;
   rounded(cx-S*.72,cy-S*.05,S*1.44,S*.62,18,'rgba(105,183,211,.12)','#7da9bc');ctx.fillStyle='rgba(70,158,197,.4)';ctx.fillRect(cx-S*.68,cy+S*.2,S*1.36,S*.34);
   cylinder(cx-S*.4,baseY-r1*2,r1,S*.32,'#9ac7d8');cylinder(cx+S*.4,baseY-r2*2,r2,S*.32,'#9ac7d8');line(cx-S*.4,baseY,cx+S*.4,baseY,'#4b91b1',8);
-  arrow(cx-S*.4,baseY-r1*2-S*.28,cx-S*.4,baseY-r1*2-S*.03,'F₁');arrow(cx+S*.4,baseY-r2*2-S*.28,cx+S*.4,baseY-r2*2-S*.03,'F₂');
+  const f2=v.fSmall*v.sLarge/v.sSmall,forceScale=Math.min(1,Math.max(.12,v.fSmall/500));
+  arrow(cx-S*.4,baseY-r1*2-S*(.08+.32*forceScale),cx-S*.4,baseY-r1*2-S*.03,'F₁');
+  arrow(cx+S*.4,baseY-r2*2-S*(.08+.32*Math.min(1,f2/500)),cx+S*.4,baseY-r2*2-S*.03,'F₂');
   label('малый поршень',cx-S*.72,cy-S*.3,10,muted,700);label('большой поршень',cx+S*.18,cy-S*.3,10,muted,700);break;}
  case 'inertia':{
   const mass=v.mIn,force=v.fIn,acc=force/mass,x=cx-S*.45,y=cy+S*.1,bw=S*(.32+.3*mass/20),travel=force===0?0:Math.min(S*.45,acc*S*.075);
@@ -3038,7 +3040,7 @@ case 'gravityWeight':{
   arrow(cx+S*.3,y-S*.25,cx+S*.3,y-S*.25-Math.min(S*.42,mass/100*S*.42),'N');label('m = '+mass+' кг',cx-S*.6,y-S*.45,12,ink,700);break;}
  case 'workPower':{
   // Lifting experiment with a visible load, rope, pulley and displacement.
-  const floor=cy+S*.62,top=cy-S*.62,loadX=cx+S*.18,travel=Math.min(S*.55,v.sw/20*S*.55),loadY=cy+S*.12-travel;
+  const floor=cy+S*.62,top=cy-S*.62,loadX=cx+S*.18,travel=Math.min(S*.55,v.sw/20*S*.55),motionRate=v.sw/Math.max(.1,v.tw),loadY=cy+S*.12-travel*(.72+.28*Math.sin(elapsed*Math.max(.15,motionRate)));
   line(cx-S*.78,floor,cx+S*.78,floor,'#9aa6ae',5);
   line(cx-S*.38,top,cx-S*.38,top+S*.18,'#687d8b',5);
   ctx.fillStyle='#8d9eaa';ctx.beginPath();ctx.arc(cx-S*.38,top+S*.2,S*.13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#536b7b';ctx.lineWidth=3;ctx.stroke();
@@ -3100,7 +3102,8 @@ case 'electricSafety':{
   }else{
    const bx=cx-S*.65,by=cy-S*.38;
    rounded(bx,by,S*1.3,S*.82,16,'rgba(157,202,218,.16)','#7da9bc');
-   for(let i=0;i<26;i++){const x=bx+18+((i*47)%(Math.max(1,Math.round(S*1.18)))),y=by+18+((i*29)%(Math.max(1,Math.round(S*.68))));sphere(x,y,3.5,'#9ed9e8','#4c92a8');}
+   const humidRatio=Math.max(0,Math.min(1,v.rhoV/v.rhoMax)),particleCount=Math.round(6+humidRatio*38);
+   for(let i=0;i<particleCount;i++){const x=bx+18+((i*47)%(Math.max(1,Math.round(S*1.18)))),y=by+18+((i*29)%(Math.max(1,Math.round(S*.68))));sphere(x,y,2.5+humidRatio*2,'#9ed9e8','#4c92a8');}
    // Hygrometer dial and dew-point indicator.
    ctx.beginPath();ctx.fillStyle='#f7f1ed';ctx.strokeStyle='#718b99';ctx.lineWidth=3;ctx.arc(cx,by-S*.05,S*.18,0,Math.PI*2);ctx.fill();ctx.stroke();
    for(let i=0;i<=10;i++){const a=Math.PI*.75+i*Math.PI*1.5/10;line(cx+Math.cos(a)*S*.13,by-S*.05+Math.sin(a)*S*.13,cx+Math.cos(a)*S*.16,by-S*.05+Math.sin(a)*S*.16,'#718b99',1.5);}
