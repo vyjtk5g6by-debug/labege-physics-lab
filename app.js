@@ -3271,19 +3271,19 @@ function m3arrow(p,pos,dir,len,col){const o=new THREE.ArrowHelper(new THREE.Vect
 function buildMechanics3D(){const d=mechanics3D;d.scene=new THREE.Scene();const bg=themeColor('--scene-bg','#fff7fa');d.scene.background=null;d.camera=new THREE.PerspectiveCamera(36,1,.1,80);d.camera.position.set(0,5.2,10.8);d.camera.lookAt(0,1.45,0);d.scene.add(new THREE.HemisphereLight(0xeaf2ff,0x6d5961,2));const key=new THREE.DirectionalLight(0xfff1df,3);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);d.scene.add(key);const fill=new THREE.DirectionalLight(0xdce7ff,1.1);fill.position.set(5,4,-5);d.scene.add(fill);const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,10),m3mat(themeColor('--scene-soft','#fbe5ee'),.05,.85));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;d.scene.add(floor);const g=new THREE.Group();d.scene.add(g);d.model=g;d.refs={};const steel=m3mat('#aeb9c1',.82,.24),dark=m3mat('#343941',.6,.3),brass=m3mat('#c49a59',.72,.25),pink=m3mat(themeColor('--ui-accent-strong','#ad557d'),.3,.26),glass=m3mat('#c8eaf1',0,.08,true,.22),water=m3mat('#168fc8',0,.12,true,.48);m3box(g,0,.02,0,7,.18,2.6,dark);m3box(g,0,.13,0,6.8,.06,2.4,steel);
 if(active==='pressureSolid'){const solid=new THREE.Group();g.add(solid);d.refs.solid=solid;m3box(solid,0,.3,0,4.8,.18,1.8,steel);d.refs.block=m3box(solid,0,.82,0,1.5,.82,1.15,brass);d.refs.pressureForce=m3arrow(solid,[-1.2,1.7,.5],[0,-1,0],.8,0xd16c83);m3box(solid,0,.4,0,1.3,.025,1,pink);const liquid=new THREE.Group();g.add(liquid);d.refs.liquid=liquid;const tank=new THREE.Mesh(new THREE.BoxGeometry(3,2.8,1.65),glass);tank.position.set(0,1.55,0);liquid.add(tank);const fill=new THREE.Mesh(new THREE.BoxGeometry(2.76,1.8,1.4),water);fill.position.set(0,1.05,0);liquid.add(fill);d.refs.fill=fill;d.refs.probe=m3cyl(liquid,.8,1,.35,.075,.45,brass);d.refs.liquidArrows=[m3arrow(liquid,[.8,1,.8],[1,0,0],.55,0xd99a43),m3arrow(liquid,[.8,1,.8],[-1,0,0],.55,0xd99a43)];}
 else if(active==='pascal'){
- const smallX=-1.45,bigX=1.45,bottom=.48,top=2.62,level=2.12,smallR=.43,bigR=.69;
- const openTube=(x,r)=>{const wall=new THREE.Mesh(new THREE.CylinderGeometry(r,r,top-bottom,56,1,true),glass);wall.position.set(x,(top+bottom)/2,0);g.add(wall);const rim=new THREE.Mesh(new THREE.TorusGeometry(r,.045,12,56),steel);rim.position.set(x,top,0);g.add(rim);};
- openTube(smallX,smallR);openTube(bigX,bigR);
- d.refs.waterSmall=m3cyl(g,smallX,(bottom+level)/2,0,smallR*.91,level-bottom,water);
- d.refs.waterLarge=m3cyl(g,bigX,(bottom+level)/2,0,bigR*.91,level-bottom,water);
- d.refs.pipeGlass=m3cyl(g,0,.72,0,.24,2.9,glass,'x');
- d.refs.pipeWater=m3cyl(g,0,.72,0,.17,2.9,water,'x');
- d.refs.p1=m3cyl(g,smallX,level+.07,0,smallR*.88,.16,brass);
- d.refs.p2=m3cyl(g,bigX,level+.07,0,bigR*.88,.16,brass);
- d.refs.rod1=m3cyl(g,smallX,level+.39,0,.095,.52,dark);
- d.refs.rod2=m3cyl(g,bigX,level+.39,0,.095,.52,dark);
- d.refs.a1=m3arrow(g,[smallX,2.98,.25],[0,-1,0],.62,0xd16c83);
- d.refs.a2=m3arrow(g,[bigX,2.98,.25],[0,1,0],.62,0x4c9d91);
+ const smallX=-1.45,bigX=1.45,bottom=.48,top=2.62,level=2.12;
+ const smallAssembly=new THREE.Group(),bigAssembly=new THREE.Group();g.add(smallAssembly,bigAssembly);
+ const makeCylinder=(parent,r,h,mat,y)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,56,1,true),mat);o.position.y=y;parent.add(o);return o;};
+ const makeRim=(parent,r,y)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.045,12,56),steel);o.rotation.x=Math.PI/2;o.position.set(0,y,0);parent.add(o);return o;};
+ const sWall=makeCylinder(smallAssembly,.43,top-bottom,glass,(top+bottom)/2),bWall=makeCylinder(bigAssembly,.69,top-bottom,glass,(top+bottom)/2);
+ makeRim(smallAssembly,.43,top);makeRim(bigAssembly,.69,top);
+ d.refs.smallAssembly=smallAssembly;d.refs.bigAssembly=bigAssembly;
+ d.refs.waterSmall=m3cyl(smallAssembly,0,(bottom+level)/2,0,.39,level-bottom,water);
+ d.refs.waterLarge=m3cyl(bigAssembly,0,(bottom+level)/2,0,.63,level-bottom,water);
+ d.refs.pipeGlass=m3cyl(g,0,.72,0,.24,2.9,glass,'x');d.refs.pipeWater=m3cyl(g,0,.72,0,.17,2.9,water,'x');
+ d.refs.p1=m3cyl(smallAssembly,0,level+.07,0,.37,.16,brass);d.refs.p2=m3cyl(bigAssembly,0,level+.07,0,.61,.16,brass);
+ d.refs.rod1=m3cyl(smallAssembly,0,level+.39,0,.095,.52,dark);d.refs.rod2=m3cyl(bigAssembly,0,level+.39,0,.095,.52,dark);
+ d.refs.a1=m3arrow(g,[smallX,2.98,.25],[0,-1,0],.62,0xd16c83);d.refs.a2=m3arrow(g,[bigX,2.98,.25],[0,1,0],.62,0x4c9d91);
  d.refs.pascalBase=m3box(g,0,.28,0,3.8,.16,1.1,steel);
 }
 else if(active==='floating'){const tank=new THREE.Mesh(new THREE.BoxGeometry(3.6,3.1,1.9),glass);tank.position.set(0,1.65,0);g.add(tank);const fill=new THREE.Mesh(new THREE.BoxGeometry(3.35,2.2,1.65),water);fill.position.set(0,1.2,0);g.add(fill);d.refs.body=m3box(g,0,2.25,.1,.95,.82,.82,brass);d.refs.up=m3arrow(g,[.72,1.35,.55],[0,1,0],.9,0xd16c83);d.refs.down=m3arrow(g,[-.72,2,.55],[0,-1,0],.9,0xd99a43);}
@@ -3294,22 +3294,25 @@ else if(active==='simpleMachines'){
  m3box(lever,0,1.8,0,4.7,.18,.6,steel);const fulcrum=new THREE.Mesh(new THREE.ConeGeometry(.42,.82,4),dark);fulcrum.position.set(0,1.15,0);fulcrum.rotation.z=Math.PI;lever.add(fulcrum);
  m3box(lever,-1.65,2.2,0,.58,.58,.58,brass);m3box(lever,1.65,2.2,0,.58,.58,.58,pink);
  const pulley=new THREE.Group();g.add(pulley);d.refs.pulley=pulley;
- const support=m3box(pulley,0,4.12,0,3.8,.2,.7,steel);
- const hanger=m3box(pulley,0,3.83,0,.16,.42,.16,dark);
- const fixedWheel=new THREE.Group();pulley.add(fixedWheel);fixedWheel.position.set(.85,3.18,0);
- const fixedRim=new THREE.Mesh(new THREE.TorusGeometry(.62,.12,20,64),brass);fixedWheel.add(fixedRim);
- const fixedHub=m3cyl(fixedWheel,0,0,0,.16,.82,steel,'z');
- for(let i=0;i<8;i++){const spoke=m3box(fixedWheel,0,0,0,.055,.98,.07,steel);spoke.rotation.z=i*Math.PI/4;}
- const movingWheel=new THREE.Group();pulley.add(movingWheel);movingWheel.position.set(-.45,1.78,0);
- const movingRim=new THREE.Mesh(new THREE.TorusGeometry(.62,.12,20,64),brass);movingWheel.add(movingRim);
- m3cyl(movingWheel,0,0,0,.16,.82,steel,'z');
- for(let i=0;i<8;i++){const spoke=m3box(movingWheel,0,0,0,.055,.98,.07,steel);spoke.rotation.z=i*Math.PI/4;}
- const ropeMat=m3mat('#76513d',.1,.55),rope=(points)=>{const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],p[1],p[2])));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,100,.045,10,false),ropeMat);pulley.add(mesh);return mesh;};
- const fixedRope=rope([[-1.55,3.72,0],[-1.55,3.18,0],[-.4,3.18,0],[.25,3.18,0],[.85,3.18,0],[1.45,3.18,0],[1.55,2.45,0],[1.55,1.35,0]]);
- const movableRope=rope([[-1.55,3.72,0],[-1.55,2.45,0],[-1.12,1.78,0],[-.45,1.16,0],[.22,1.78,0],[.35,2.45,0],[.35,3.18,0],[.45,3.72,0],[.85,3.82,0],[1.25,3.72,0],[1.35,3.18,0],[1.55,2.45,0],[1.55,1.35,0]]);
- const loadFixed=m3box(pulley,1.55,.95,0,.78,.78,.68,brass);const loadMovable=m3box(pulley,-.45,.72,0,.95,.72,.82,brass);
- const fixedLabel=m3box(pulley,-1.55,3.9,0,.26,.12,.26,pink);
- d.refs.fixedWheel=fixedWheel;d.refs.movingWheel=movingWheel;d.refs.fixedRope=fixedRope;d.refs.movableRope=movableRope;d.refs.loadFixed=loadFixed;d.refs.loadMovable=loadMovable;d.refs.pulleySupport=support;d.refs.fixedLabel=fixedLabel;
+ const ropeMat=m3mat('#76513d',.1,.55),makeRope=(pts)=>{const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const o=new THREE.Mesh(new THREE.TubeGeometry(curve,96,.045,10,false),ropeMat);pulley.add(o);return o;};
+ const support=m3box(pulley,0,4.15,0,3.8,.2,.8,steel);d.refs.pulleySupport=support;
+ const wheelFixed=new THREE.Group();pulley.add(wheelFixed);wheelFixed.position.set(0,3.45,0);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.58,.13,20,64),brass);wheelFixed.add(rim);
+ m3cyl(wheelFixed,0,0,0,.17,.9,steel,'z');
+ for(let k=0;k<8;k++){const spoke=m3box(wheelFixed,0,0,0,.055,.92,.08,steel);spoke.rotation.z=k*Math.PI/4;}
+ d.refs.fixedWheel=wheelFixed;
+ d.refs.fixedRope=makeRope([[-.58,3.45,0],[-.58,2.9,0],[-.58,2.2,0],[-.58,1.35,0],[-.58,.95,0],[-.58,.8,0],[0,.8,0],[.58,.8,0],[.58,.95,0],[.58,1.35,0],[.58,2.2,0],[.58,2.9,0],[.58,3.45,0]]);
+ const leftLoad=m3box(pulley,-.58,.48,0,.72,.78,.72,brass),rightLoad=m3box(pulley,.58,.48,0,.72,.78,.72,pink);
+ d.refs.loadFixed=leftLoad;d.refs.loadRight=rightLoad;
+ const movable=new THREE.Group();pulley.add(movable);d.refs.movableAssembly=movable;
+ const anchor=m3box(movable,-1.25,3.92,0,.16,.3,.16,dark);
+ const wheelMove=new THREE.Group();movable.add(wheelMove);wheelMove.position.set(0,1.8,0);
+ const rimMove=new THREE.Mesh(new THREE.TorusGeometry(.58,.13,20,64),brass);wheelMove.add(rimMove);m3cyl(wheelMove,0,0,0,.17,.9,steel,'z');
+ for(let k=0;k<8;k++){const spoke=m3box(wheelMove,0,0,0,.055,.92,.08,steel);spoke.rotation.z=k*Math.PI/4;}
+ d.refs.movingWheel=wheelMove;
+ d.refs.movableRope=makeRope([[-1.25,3.75,0],[-1.25,2.8,0],[-.58,1.8,0],[0,1.22,0],[.58,1.8,0],[1.25,2.8,0],[1.25,3.75,0]]);
+ const loadMovable=m3box(movable,0,.88,0,.82,.72,.76,brass),effortLoad=m3box(movable,1.25,1.1,0,.66,.72,.66,pink);
+ d.refs.loadMovable=loadMovable;d.refs.effortLoad=effortLoad;d.refs.movableAnchor=anchor;
  const incline=new THREE.Group();g.add(incline);d.refs.incline=incline;m3box(incline,0,.5,0,4.6,.18,1.6,steel);d.refs.inclineBlock=m3box(incline,0,.94,0,.72,.72,.72,brass);d.refs.slopeArrow=m3arrow(incline,[1.7,1.8,.55],[0,-1,0],.8,0xd16c83);
 }
 else if(active==='heatTransfer'){const hot=m3mat('#d75a42',.15,.25),cold=m3mat('#579bd0',.15,.25);d.refs.heatRods=[];for(let i=0;i<3;i++){const rod=m3cyl(g,-1.9+i*1.9,1.35,0,.16,3.5,steel,'x');d.refs.heatRods.push(rod);m3cyl(g,-3.7+i*1.9,1.35,0,.2,.22,hot,'x');m3cyl(g,0+i*1.9,1.35,0,.2,.22,cold,'x');}d.refs.heatParticles=[];for(let i=0;i<15;i++)d.refs.heatParticles.push(m3sphere(g,-2.8+(i%5)*.7,1.15+Math.floor(i/5)*.2,.28,.045,hot));}
@@ -3331,11 +3334,11 @@ else if(active==='electricMotor'){d.refs.motorBody=m3cyl(g,0,1.5,0,.9,2.5,steel,
 d.mode=active+'|'+(active==='pressureSolid'?pressureMode:active==='simpleMachines'?machineMode+'|'+pulleyType:'');}
 function drawMechanics3D(){if(!window.THREE)return false;const sim=document.querySelector('.sim');if(!sim)return;let el=document.getElementById('mechanics3DCanvas');if(!el){el=document.createElement('canvas');el.id='mechanics3DCanvas';sim.appendChild(el);}el.style.cssText='position:absolute;left:0;top:'+canvas.offsetTop+'px;width:'+canvas.clientWidth+'px;height:'+canvas.clientHeight+'px;z-index:2;pointer-events:none;background:transparent;display:block';if(!mechanics3D.renderer){try{mechanics3D.renderer=new THREE.WebGLRenderer({canvas:el,antialias:true,alpha:true});mechanics3D.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));mechanics3D.renderer.shadowMap.enabled=true;mechanics3D.renderer.shadowMap.type=THREE.PCFSoftShadowMap;mechanics3D.renderer.outputEncoding=THREE.sRGBEncoding;}catch(e){return false;}}const d=mechanics3D,mode=active+'|'+(active==='pressureSolid'?pressureMode:active==='simpleMachines'?machineMode+'|'+pulleyType:'');if(d.mode!==mode)buildMechanics3D();const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;d.renderer.setSize(w,h,false);d.camera.aspect=w/h;d.camera.updateProjectionMatrix();const r=d.refs,v=values;
 if(active==='pressureSolid'){r.solid.visible=pressureMode==='solid';r.liquid.visible=pressureMode==='liquid';r.block.scale.set(Math.max(.65,Math.min(1.35,Math.sqrt(20/v.sp))),Math.max(.75,Math.min(1.5,.75+v.fp/1200)),Math.max(.65,Math.min(1.35,Math.sqrt(20/v.sp))));r.pressureForce.setLength(Math.min(1.7,.25+v.fp/650),.2,.12);r.fill.scale.y=Math.max(.3,Math.min(1.5,v.hh/4));r.fill.position.y=.25+r.fill.scale.y*.55;r.probe.position.y=.5+v.hh*.14;r.liquidArrows.forEach(x=>x.setLength(Math.min(1.3,.2+v.rh*v.hh/14000),.15,.1));}
-if(active==='pascal'){const ratio=Math.max(1,v.sLarge/v.sSmall),push=Math.min(.38,.06+v.fSmall/1500),rise=push/ratio,base=.48,smallH=1.64-push,bigH=1.64+rise,smallTop=base+smallH,bigTop=base+bigH;r.waterSmall.scale.y=smallH/1.64;r.waterSmall.position.y=base+smallH/2;r.waterLarge.scale.y=bigH/1.64;r.waterLarge.position.y=base+bigH/2;r.p1.position.y=smallTop+.07;r.p2.position.y=bigTop+.07;r.rod1.position.y=smallTop+.39;r.rod2.position.y=bigTop+.39;r.a1.position.set(-1.45,smallTop+.78,.25);r.a2.position.set(1.45,bigTop+.78,.25);r.a1.setLength(Math.min(1.45,.3+v.fSmall/350),.18,.1);r.a2.setLength(Math.min(1.45,.3+v.fSmall*ratio/350),.18,.1);}
+if(active==='pascal'){const ratio=Math.max(1,v.sLarge/v.sSmall),push=Math.min(.32,.045+v.fSmall/1900),rise=push/ratio,base=.48,smallH=1.64-push,bigH=1.64+rise;const rs=.43*Math.sqrt(v.sSmall/5),rb=.69*Math.sqrt(v.sLarge/50);r.smallAssembly.scale.set(rs/.43,1,rs/.43);r.bigAssembly.scale.set(rb/.69,1,rb/.69);const smallTop=base+smallH,bigTop=base+bigH;r.waterSmall.scale.y=smallH/1.64;r.waterSmall.position.y=base+smallH/2;r.waterLarge.scale.y=bigH/1.64;r.waterLarge.position.y=base+bigH/2;r.p1.position.y=smallTop+.07;r.p2.position.y=bigTop+.07;r.rod1.position.y=smallTop+.39;r.rod2.position.y=bigTop+.39;r.a1.position.set(-1.45,smallTop+.78,.25);r.a2.position.set(1.45,bigTop+.78,.25);r.a1.setLength(Math.min(1.45,.3+v.fSmall/350),.18,.1);r.a2.setLength(Math.min(1.45,.3+v.fSmall*ratio/350),.18,.1);}
 if(active==='floating'){const ratio=v.rhoBody/v.rhoLiquid;r.body.position.y=ratio<1?2.3-.8*(1-ratio):1.12;r.up.setLength(Math.min(1.5,.3+v.rhoLiquid/1000*.7),.18,.1);r.down.setLength(Math.min(1.5,.3+v.rhoBody/1000*.7),.18,.1);}
 if(active==='inertia'){const t=elapsed%4,acc=v.fIn/Math.max(.5,v.mIn);r.cart.position.x=-2+Math.min(3.5,.1*acc*t*t);r.cart.scale.setScalar(Math.max(.8,Math.min(1.3,Math.cbrt(v.mIn/5))));r.force.setLength(Math.min(1.6,.15+v.fIn/65),.2,.12);}
 if(active==='gravityWeight'){const k=Math.max(.8,Math.min(1.5,Math.cbrt(v.mG/10))),len=Math.min(1.7,.2+v.mG*v.gG/100);r.body.scale.setScalar(k);r.body.position.y=.98+k*.5;r.gravity.position.y=.98+k*.5;r.gravity.setLength(len,.2,.12);r.normal.setLength(len,.2,.12);}
-if(active==='simpleMachines'){r.lever.visible=machineMode==='lever';r.pulley.visible=machineMode==='pulley';r.incline.visible=machineMode==='incline';const m=v.mSM,F=v.fSM;if(machineMode==='lever'){r.lever.scale.x=Math.max(.7,Math.min(1.5,v.lSM/2));r.lever.rotation.z=Math.max(-.16,Math.min(.16,(F-m*10/2)*.0007));}if(machineMode==='pulley'){const moving=pulleyType==='movable',lift=Math.min(.5,F/850);r.fixedWheel.visible=true;r.movingWheel.visible=moving;r.fixedRope.visible=!moving;r.movableRope.visible=moving;r.loadFixed.visible=!moving;r.loadMovable.visible=moving;r.loadFixed.position.y=.95+lift*.45;r.movingWheel.position.y=1.78+lift;r.loadMovable.position.y=.72+lift;r.movingWheel.rotation.z=elapsed*(.35+F/240);r.fixedWheel.rotation.z=elapsed*(.35+F/240);}if(machineMode==='incline'){r.incline.rotation.z=-v.angleSM*Math.PI/180;r.inclineBlock.position.x=-1.2+Math.min(2.4,(elapsed%4)*.6);}}
+if(active==='simpleMachines'){r.lever.visible=machineMode==='lever';r.pulley.visible=machineMode==='pulley';r.incline.visible=machineMode==='incline';const m=v.mSM,F=v.fSM;if(machineMode==='lever'){r.lever.scale.x=Math.max(.7,Math.min(1.5,v.lSM/2));r.lever.rotation.z=Math.max(-.16,Math.min(.16,(F-m*10/2)*.0007));}if(machineMode==='pulley'){const moving=pulleyType==='movable',lift=Math.min(.48,Math.max(0,F/1000));r.fixedWheel.visible=!moving;r.fixedRope.visible=!moving;r.loadFixed.visible=!moving;r.loadRight.visible=!moving;r.movableAssembly.visible=moving;r.movingWheel.visible=moving;r.movableRope.visible=moving;r.loadMovable.visible=moving;r.effortLoad.visible=moving;r.movingWheel.position.y=1.8+lift;r.loadMovable.position.y=.88+lift;r.effortLoad.position.y=1.1+lift*.5;r.movingWheel.rotation.z=elapsed*(.5+F/260);r.fixedWheel.rotation.z=elapsed*(.5+F/260);}if(machineMode==='incline'){r.incline.rotation.z=-v.angleSM*Math.PI/180;r.inclineBlock.position.x=-1.2+Math.min(2.4,(elapsed%4)*.6);}}
 if(active==='heatTransfer'){const heat=Math.min(1,values.dtH/100),speed=.25+values.timeH/20,area=Math.max(.5,Math.min(1.8,values.areaH));r.heatRods.forEach(o=>o.scale.set(1,area,area));r.heatParticles.forEach((o,i)=>{o.position.x=-2.8+((i%5)*.7)+Math.sin(elapsed*speed+i)*.08;o.material.color.setHSL(.02+heat*.1,.7,.48);});}
 if(active==='humidity'){const rel=Math.min(1,values.rhoV/Math.max(1,values.rhoMax));r.vapor.forEach((o,i)=>{o.scale.setScalar(.7+rel*1.3);o.position.y=.5+((i*.31+elapsed*.12*(.4+rel))%2.55);});}
 if(active==='soundMedium'){const speed=values.vSound||343,freq=values.fSound||440,lambda=speed/freq;r.soundRings.forEach((o,i)=>{const k=((elapsed*(.3+freq/900)+i*.16)%1);o.scale.setScalar(.35+k*Math.min(2.2,lambda/1.5));o.material.opacity=.7*(1-k);});}
