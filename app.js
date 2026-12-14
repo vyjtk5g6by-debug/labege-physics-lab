@@ -2963,12 +2963,12 @@ const drawAddedModel=(w,h)=>{
  // Every catalog parameter contributes to a bounded visual response. Individual
  // apparatus branches below also use their physical quantities directly.
  const paramDefs=m&&Array.isArray(m.params)?m.params:[];
- const paramSignature=paramDefs.reduce((sum,p,i)=>{
-  const value=Number(v[p.key]),min=Number(p.min),max=Number(p.max);
-  if(!Number.isFinite(value)||!Number.isFinite(min)||!Number.isFinite(max)||max<=min)return sum;
-  return sum+((value-min)/(max-min)-.5)*(i%2?-.045:.045);
+ const paramSignature=paramDefs.reduce((sum,p)=>{
+  const value=Number(v[p.key]),initial=Number(p.val),min=Number(p.min),max=Number(p.max);
+  if(!Number.isFinite(value)||!Number.isFinite(initial)||!Number.isFinite(min)||!Number.isFinite(max)||max<=min)return sum;
+  return sum+Math.min(1,Math.abs(value-initial)/(max-min))*.12/Math.max(1,paramDefs.length);
  },0);
- const S=baseS*Math.max(.88,Math.min(1.12,1+paramSignature));
+ const S=baseS*(1+paramSignature);
  ctx.save();ctx.clearRect(0,0,w,h);
  // Use the same quiet, theme-aware scene surface as the established LABEGE labs.
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
