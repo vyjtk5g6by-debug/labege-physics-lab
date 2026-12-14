@@ -3335,18 +3335,13 @@ else if(active==='heatTransfer'){
  d.refs.heatConduct.visible=heatMode==='conductivity';d.refs.heatConvection.visible=heatMode==='convection';d.refs.heatRadiation.visible=heatMode==='radiation';
 }
 else if(active==='humidity'){
- const chamber=new THREE.Mesh(new THREE.BoxGeometry(3.35,3.15,2.35),glass);chamber.position.set(-.8,1.72,0);g.add(chamber);
- m3box(g,-.8,.16,0,3.45,.16,2.45,steel);
- d.refs.vapor=[];for(let i=0;i<54;i++)d.refs.vapor.push(m3sphere(g,-2.18+((i*17)%39)/10,.42+((i*13)%26)/10,((i*7)%19)/10-.88,.045,m3mat('#8dcce7',0,.18,true,.78)));
- d.refs.condensed=[];for(let i=0;i<24;i++){const p=m3sphere(g,-2.18+((i*11)%39)/10,3.02,((i*5)%17)/10-.8,.055,m3mat('#65b9d8',0,.08,true,.82));p.visible=false;d.refs.condensed.push(p);}
- const dial=new THREE.Group();dial.position.set(2.12,1.75,1.0);g.add(dial);d.refs.hygroDial=dial;
- m3cyl(dial,0,0,0,.78,.18,dark,'z');m3cyl(dial,0,0,.105,.69,.035,m3mat('#f7f4ee',.02,.48),'z');
- const rim=new THREE.Mesh(new THREE.TorusGeometry(.73,.065,16,64),brass);rim.position.z=.13;dial.add(rim);
- d.refs.hygroTicks=[];for(let i=0;i<=10;i++){const a=-Math.PI*.78+i*Math.PI*1.56/10;const tick=m3box(dial,Math.sin(a)*.56,Math.cos(a)*.56,.15,.035,.13,.025,steel);tick.rotation.z=-a;d.refs.hygroTicks.push(tick);}
- d.refs.hygroNeedle=m3box(dial,0,.22,.19,.045,.83,.035,pink);d.refs.hygroNeedle.position.y=.13;
- m3sphere(dial,0,0,.22,.11,brass);m3box(dial,0,-.42,.16,.48,.11,.025,steel);
+ const raw=values.rhoV/Math.max(.1,values.rhoMax),rel=Math.max(0,Math.min(1,raw)),sat=raw>=1;
+ r.vapor.forEach((o,i)=>{const u=o.userData,t=elapsed*u.drift+u.phase;o.visible=i<Math.round(14+rel*50);o.scale.setScalar(.72+rel*.55);o.position.set(u.x+Math.sin(t*.73)*.12,.78+((i*.17+elapsed*(.18+rel*.22))%2.05),u.z+Math.cos(t*.61)*.12);});
+ r.condensed.forEach((o,i)=>{o.visible=sat&&i<Math.min(30,Math.round(5+(raw-1)*32));o.scale.setScalar(.72+Math.min(.8,Math.max(0,raw-1)*.3));o.position.y=2.91+Math.sin(elapsed*.7+i)*.018;});
+ r.hygroNeedle.rotation.z=.78*Math.PI-rel*1.56*Math.PI;
+ r.coldPlate.material.emissive=new THREE.Color('#5aa6c8');r.coldPlate.material.emissiveIntensity=sat?.24:.04;
 }
-else if(active==='soundMedium'){d.refs.speaker=m3box(g,-2,1.4,0,.65,1.2,.75,dark);d.refs.cone=m3cyl(g,-1.62,1.4,0,.38,.12,steel,'x');d.refs.soundRings=[];for(let i=0;i<6;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.5+i*.34,.025,8,64),m3mat('#9a6ac4',.05,.25,true,.65));ring.position.set(-.8,1.4,0);ring.rotation.y=Math.PI/2;g.add(ring);d.refs.soundRings.push(ring);}}
+if(active==='soundMedium'){d.refs.speaker=m3box(g,-2,1.4,0,.65,1.2,.75,dark);d.refs.cone=m3cyl(g,-1.62,1.4,0,.38,.12,steel,'x');d.refs.soundRings=[];for(let i=0;i<6;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.5+i*.34,.025,8,64),m3mat('#9a6ac4',.05,.25,true,.65));ring.position.set(-.8,1.4,0);ring.rotation.y=Math.PI/2;g.add(ring);d.refs.soundRings.push(ring);}}
 else if(active==='eye'){d.refs.eye=m3sphere(g,0,1.7,0,1.25,m3mat('#d7a9a0',.08,.28));d.refs.iris=m3sphere(g,-1.02,1.7,0,.34,m3mat('#6c9a9e',.12,.2));d.refs.lens=m3sphere(g,-.72,1.7,0,.24,m3mat('#bde8f3',0,.06,true,.7));d.refs.retina=m3sphere(g,.92,1.7,0,.13,m3mat('#cf6d79',.1,.3));d.refs.eyeRay=m3arrow(g,[-3,2.2,.2],[1,-.12,0],2,0xd99a43);}
 else if(active==='opticalDevices'){d.refs.opticTube=m3cyl(g,0,1.65,0,.42,3.8,dark,'x');d.refs.opticLens1=m3cyl(g,-1.85,1.65,0,.52,.12,glass,'x');d.refs.opticLens2=m3cyl(g,1.85,1.65,0,.52,.12,glass,'x');d.refs.opticObject=m3box(g,-2.8,1.65,0,.12,.9,.12,pink);d.refs.opticRay=m3arrow(g,[-2.7,2.15,.25],[1,0,0],4.6,0xd99a43);}
 else if(active==='interference'||active==='diffraction'){d.refs.laser=m3cyl(g,-2.6,1.4,0,.22,.85,pink,'x');d.refs.aperture=m3box(g,-.3,1.4,0,.12,2.2,1.2,dark);d.refs.screen=m3box(g,2.45,1.4,0,.12,2.8,1.6,steel);d.refs.beams=[];for(let i=0;i<9;i++)d.refs.beams.push(m3box(g,1.05,1.4+(i-4)*.18,.04,.04,.035,1.15,pink));}
