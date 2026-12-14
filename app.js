@@ -3070,8 +3070,8 @@ case 'electroscope':{
   cylinder(cx,cy-S*.55,28,S*.25,'#d5b9a0');line(cx,cy-S*.3,cx,cy+S*.15,'#b18b65',5);
   line(cx,cy+S*.12,cx-spread,cy+S*.63,'#d5b06e',5);line(cx,cy+S*.12,cx+spread,cy+S*.63,'#d5b06e',5);label(q===0?'НЕ ЗАРЯЖЕН':'ЗАРЯЖЕН',cx-S*.3,cy-S*.68,12,accent,700);break;}
  case 'resistanceFactors':{
-  const len=v.lenR,area=v.areaR,rho=v.rhoR,wireLen=S*(.45+1.05*len/100),thick=Math.max(2,Math.min(14,area*1.35)),x0=cx-wireLen/2,x1=cx+wireLen/2,y=cy;
-  line(x0,y,x1,y,'#8e6349',thick+5);line(x0,y,x1,y,'#e6b58a',thick);
+  const len=v.lenR,area=v.areaR,rho=v.rhoR,wireLen=S*(.45+1.05*len/100),thick=Math.max(2,Math.min(14,area*1.35)),x0=cx-wireLen/2,x1=cx+wireLen/2,y=cy,wireTone=rho>1?'#a34e31':rho>.5?'#bd7654':'#e6b58a';
+  line(x0,y,x1,y,'#8e6349',thick+5);line(x0,y,x1,y,wireTone,thick);
   for(let j=0;j<8;j++){const x=x0+j*(x1-x0)/7;line(x,y-S*.08,x,y+S*.08,'#8e6349',1);}
   label('ρ = '+rho.toFixed(2)+' Ом·мм²/м',cx-S*.6,cy-S*.45,11,muted,700);label('l = '+len+' м',cx-S*.6,cy+S*.42,12,ink,700);label('S = '+area+' мм²',cx+S*.12,cy+S*.42,12,ink,700);break;}
 case 'electricSafety':{
@@ -3085,7 +3085,7 @@ case 'electricSafety':{
   box(cx-S*.82,cy-S*.42,S*.28,S*.84,15,'#d97785','#8b4055');box(cx+S*.54,cy-S*.42,S*.28,S*.84,15,'#6e9fc0','#365e7c');label('N',cx-S*.68,cy,18,'#fff',700);label('S',cx+S*.66,cy,18,'#fff',700);
   for(let j=-2;j<=2;j++)arrow(cx-S*.43,cy+j*S*.15,cx+S*.43,cy+j*S*.15,'B','#8db6c9');
   cylinder(cx,cy-S*.25,34,S*.55,'#b9c2cf');ctx.save();ctx.translate(cx,cy);ctx.rotate(elapsed*omega);ctx.strokeStyle='#d69a4e';ctx.lineWidth=8;ctx.strokeRect(-S*.24,-S*.3,S*.48,S*.6);ctx.restore();
-  arrow(cx-S*.24,cy-S*.42,cx+S*.24,cy-S*.42,'I');arrow(cx,cy-S*.72,cx+Math.min(S*.55,force*S*.9),cy-S*.72,'FА');break;}
+  arrow(cx-S*.24,cy-S*.42,cx+S*.24,cy-S*.42,'I');arrow(cx,cy-S*.72,cx+Math.max(S*.06,Math.min(S*.55,force/5*S*.55)),cy-S*.72,'FА');break;}
  case 'heatTransfer':case 'humidity':{
   if(active==='heatTransfer'){
    const top=cy-S*.5,base=cy+S*.42;
@@ -3191,9 +3191,6 @@ case 'electricSafety':{
    if(device==='microscope'){const stageX=cx-S*(.42+.18*d/40);box(cx-S*.72,y-S*.58,S*.16,S*.94,12,'#9eacb8','#586b7d');line(cx-S*.64,y-S*.5,cx-S*.18,y-S*.74,themeColor('--scene-muted','#885d70'),13);lens(cx-S*.1,S*.13,'объектив');lens(cx+S*.57,S*.1,'окуляр');line(cx-S*.5,y+S*.35,cx+S*.45,y+S*.35,'#9b8794',8);box(stageX,y+S*.18,S*.3,S*.08,5,'#9b8794','#65515e');for(let k=-1;k<=1;k++){line(stageX,y+S*.25+k*8,cx-S*.1,y-S*.1+k*5,'#d69b50',2);line(cx-S*.1,y-S*.1+k*5,cx+S*.23,y-S*.2-k*10,'#d69b50',2);line(cx+S*.23,y-S*.2-k*10,cx+S*.55,y-S*.32-k*7,'#d69b50',2);}label('микроскоп',cx-S*.35,y+S*.68,12,ink,700);}
    if(device==='telescope'){const spread=18*Math.min(1,40/d);line(cx-S*.78,y,cx+S*.7,y,'#9baab5',22);lens(cx-S*.62,S*.16,'объектив');lens(cx+S*.62,S*.1,'окуляр');for(let k=-2;k<=2;k++){line(cx-S*.96,y+k*spread,cx-S*.62,y+k*spread,'#d6a45f',2);line(cx-S*.62,y+k*spread,cx+S*.62,y+k*spread*.22,'#d6a45f',2);}label('телескоп',cx-S*.22,y+S*.52,12,ink,700);}
    if(device==='camera'){const sensorX=cx+S*(.34+.12*Math.max(-1,Math.min(1,di/30)));box(cx-S*.55,y-S*.32,S*1.1,S*.62,16,'#8796a4','#485b6d');lens(lensX,S*.22,'объектив');ctx.fillStyle='#f3d18b';ctx.beginPath();ctx.roundRect(sensorX,y-S*.43,S*.08,S*.08,4);ctx.fill();label('матрица',sensorX-S*.08,y+S*.42,11,ink,700);arrow(cx-S*.82,y,cx-S*.6,y,'свет');for(let k=-2;k<=2;k++){line(cx-S*.86,y+k*12,lensX,y+k*6,'#d69b50',1.8);line(lensX,y+k*6,sensorX,y-k*5,'#d69b50',1.8);}}
-   if(device==='magnifier'){for(let q=-1;q<=1;q++){line(cx-S*.72,y+q*S*.22,cx-S*.12,y+q*S*.08,'#d99a43',2);line(cx-S*.12,y+q*S*.08,cx+S*.7,y-q*S*.18,'#d99a43',2);}}
-   if(device==='microscope'){for(let q=-1;q<=1;q++){line(cx-S*.62,y+S*.4+q*5,cx-S*.06,y-S*.18+q*3,'#d99a43',2);line(cx-S*.06,y-S*.18+q*3,cx+S*.54,y-S*.36+q*2,'#d99a43',2);}}
-   if(device==='telescope'){for(let q=-1;q<=1;q++){line(cx-S*.92,y+q*S*.25,cx-S*.68,y+q*S*.13,'#d99a43',2);line(cx-S*.68,y+q*S*.13,cx+S*.55,y+q*S*.07,'#d99a43',2);}}
    label(device==='camera'?'изображение на матрице':device==='telescope'?'параллельные лучи от далёкого объекта':device==='microscope'?'увеличенное промежуточное изображение':'виртуальное увеличенное изображение',cx-S*.72,y+S*.83,10,muted,700);
   }
   if(active==='interference'){const phase=2*Math.PI*v.pathI/Math.max(1,v.lambdaI),visibility=(1+Math.cos(phase))/2,spacing=S*(.09+.22*v.lambdaI/700);for(let k=-5;k<=5;k++){const yy=cy+k*spacing;ctx.strokeStyle=k%2?'rgba(110,160,205,.35)':'rgba(205,105,150,.68)';ctx.lineWidth=1.5+visibility*2;line(cx-S*.72,yy,cx+S*.72,yy,ctx.strokeStyle,ctx.lineWidth);}sphere(cx-S*.35,cy,9,'#f7e7b1','#a77c42');sphere(cx+S*.35,cy,9,'#f7e7b1','#a77c42');label('контраст полос: '+Math.round(visibility*100)+'%',cx-S*.4,cy+S*.68,11,ink,700);}
