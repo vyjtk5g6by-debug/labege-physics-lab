@@ -3272,7 +3272,7 @@ function buildMechanics3D(){const d=mechanics3D;d.scene=new THREE.Scene();const 
 if(active==='pressureSolid'){const solid=new THREE.Group();g.add(solid);d.refs.solid=solid;m3box(solid,0,.3,0,4.8,.18,1.8,steel);d.refs.block=m3box(solid,0,.82,0,1.5,.82,1.15,brass);d.refs.pressureForce=m3arrow(solid,[-1.2,1.7,.5],[0,-1,0],.8,0xd16c83);m3box(solid,0,.4,0,1.3,.025,1,pink);const liquid=new THREE.Group();g.add(liquid);d.refs.liquid=liquid;const tank=new THREE.Mesh(new THREE.BoxGeometry(3,2.8,1.65),glass);tank.position.set(0,1.55,0);liquid.add(tank);const fill=new THREE.Mesh(new THREE.BoxGeometry(2.76,1.8,1.4),water);fill.position.set(0,1.05,0);liquid.add(fill);d.refs.fill=fill;d.refs.probe=m3cyl(liquid,.8,1,.35,.075,.45,brass);d.refs.liquidArrows=[m3arrow(liquid,[.8,1,.8],[1,0,0],.55,0xd99a43),m3arrow(liquid,[.8,1,.8],[-1,0,0],.55,0xd99a43)];}
 else if(active==='pascal'){
  const smallX=-1.45,bigX=1.45,bottom=.48,top=2.62,level=2.12;
- const smallAssembly=new THREE.Group(),bigAssembly=new THREE.Group();g.add(smallAssembly,bigAssembly);
+ const smallAssembly=new THREE.Group(),bigAssembly=new THREE.Group();smallAssembly.position.x=smallX;bigAssembly.position.x=bigX;g.add(smallAssembly,bigAssembly);
  const makeCylinder=(parent,r,h,mat,y)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,56,1,true),mat);o.position.y=y;parent.add(o);return o;};
  const makeRim=(parent,r,y)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,.045,12,56),steel);o.rotation.x=Math.PI/2;o.position.set(0,y,0);parent.add(o);return o;};
  const sWall=makeCylinder(smallAssembly,.43,top-bottom,glass,(top+bottom)/2),bWall=makeCylinder(bigAssembly,.69,top-bottom,glass,(top+bottom)/2);
