@@ -711,3 +711,5 @@ footer span{color:var(--ui-muted)!important}
 .circuit-part-row b{display:inline-grid;place-items:center;width:23px;height:23px;margin-right:5px;border-radius:6px;background:var(--ui-soft);color:var(--ui-accent-strong)}
 .circuit-part-row button{border:0;background:transparent;color:var(--ui-muted);font-size:18px;cursor:pointer}
 .circuit-hint{font-size:11px;line-height:1.5;color:var(--ui-muted);margin:0}
+
+.mode-switch-row{display:flex;gap:7px;flex-wrap:wrap}.mode-switch-row button{flex:1;min-width:0;border:1px solid var(--ui-border,var(--scene-grid));border-radius:9px;padding:9px 10px;background:var(--scene-panel);color:var(--scene-ink);font:600 12px Arial,sans-serif;cursor:pointer}.mode-switch-row button.active{background:var(--ui-accent-strong);border-color:var(--ui-accent-strong);color:#fff;box-shadow:0 2px 8px rgba(160,70,110,.18)}.sim{position:relative;isolation:isolate}
