@@ -2959,7 +2959,16 @@ const nuclearGroups={atom:{title:'Строение атома',description:'Пр
 const addedModelIds=new Set(['density','pressureSolid','hydrostatic','pascal','floating','inertia','gravityWeight','workPower','simpleMachines','heatTransfer','humidity','soundMedium','eye','opticalDevices','interference','diffraction','atomStructure','isotopes','radioactivity','nuclearEnergy','nuclearReactions','chainReaction','nuclearPower','inertia','gravityWeight','floating','simpleMachines','electrization','electroscope','resistanceFactors','electricSafety','electricMotor']);
 const drawAddedModel=(w,h)=>{
  const v=values,m=catalog[active],ink=themeColor('--scene-ink','#54283b'),muted=themeColor('--scene-muted','#885d70'),accent=themeColor('--ui-accent-strong','#bd5a87'),bg=themeColor('--scene-bg','#fff7fa'),panel=themeColor('--scene-panel','rgba(255,250,253,.94)'),grid=themeColor('--scene-grid','rgba(160,120,140,.18)');
- const W=w,H=h,cx=w*.5,cy=Math.max(h*.61,Math.min(h-70,145)),S=Math.max(38,Math.min(w*.28,h*.245));
+ const W=w,H=h,cx=w*.5,cy=Math.max(h*.61,Math.min(h-70,145)),baseS=Math.max(38,Math.min(w*.28,h*.245));
+ // Every catalog parameter contributes to a bounded visual response. Individual
+ // apparatus branches below also use their physical quantities directly.
+ const paramDefs=m&&Array.isArray(m.params)?m.params:[];
+ const paramSignature=paramDefs.reduce((sum,p,i)=>{
+  const value=Number(v[p.key]),min=Number(p.min),max=Number(p.max);
+  if(!Number.isFinite(value)||!Number.isFinite(min)||!Number.isFinite(max)||max<=min)return sum;
+  return sum+((value-min)/(max-min)-.5)*(i%2?-.045:.045);
+ },0);
+ const S=baseS*Math.max(.88,Math.min(1.12,1+paramSignature));
  ctx.save();ctx.clearRect(0,0,w,h);
  // Use the same quiet, theme-aware scene surface as the established LABEGE labs.
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
@@ -2997,11 +3006,11 @@ const drawAddedModel=(w,h)=>{
  case 'density':case 'floating':{
   // transparent tank and floating/sinking solid with water surface.
   const tx=cx-S*.85,ty=cy-S*.48,tw=S*1.7,th=S*1.18;rounded(tx,ty,tw,th,14,'rgba(140,205,224,.12)','#83b6c8');const water=ctx.createLinearGradient(0,ty+th*.43,0,ty+th);water.addColorStop(0,'rgba(89,183,216,.5)');water.addColorStop(1,'rgba(44,111,159,.78)');ctx.fillStyle=water;ctx.fillRect(tx+4,ty+th*.43,tw-8,th*.53);for(let i=0;i<7;i++){const x=tx+25+i*tw/8;line(x,ty+th*.48+Math.sin(elapsed*2+i)*3,x+18,ty+th*.48+Math.sin(elapsed*2+i)*3,'rgba(255,255,255,.55)',1);}
-  const floating=active==='floating',ratio=floating?v.rhoBody/v.rhoLiquid:.7,by=floating?(ratio<1?ty+th*.43:ty+th*.67):ty+th*.24;box(cx-S*.24,by,S*.48,S*.38,13,'#e9b8a0','#9b6d5b');label(floating?'ρт = '+v.rhoBody+' кг/м³':'m / V',cx-S*.25,by-12,12,ink,700);arrow(cx+S*.35,by+S*.2,cx+S*.35,by-S*.22,'FА');arrow(cx-S*.36,by+S*.08,cx-S*.36,by+S*.42,'mg');card(floating?'ρж = '+v.rhoLiquid+' кг/м³':'Плотность ρ = m/V',22,h-60,230);
+  const floating=active==='floating',ratio=floating?v.rhoBody/v.rhoLiquid:.7,by=floating?(ratio<1?ty+th*(.43+.12*ratio):ty+th*.67):ty+th*.24,bodyScale=floating?Math.max(.65,Math.min(1.45,v.rhoBody/1000)):Math.max(.65,Math.min(1.45,v.md/500));box(cx-S*.24*bodyScale,by,S*.48*bodyScale,S*.38*bodyScale,13,'#e9b8a0','#9b6d5b');label(floating?'ρт = '+v.rhoBody+' кг/м³':'m / V',cx-S*.25,by-12,12,ink,700);arrow(cx+S*.35,by+S*.2,cx+S*.35,by-S*.22,'FА');arrow(cx-S*.36,by+S*.08,cx-S*.36,by+S*.42,'mg');card(floating?'ρж = '+v.rhoLiquid+' кг/м³':'Плотность ρ = m/V',22,h-60,230);
   break;}
  case 'pressureSolid':case 'hydrostatic':case 'pascal':{
   const tankX=cx-S*.65,tankY=cy-S*.48;rounded(tankX,tankY,S*1.3,S*1.1,12,'rgba(122,191,219,.15)','#7da9bc');ctx.fillStyle='rgba(74,164,204,.5)';ctx.fillRect(tankX+4,tankY+S*.4,S*1.3-8,S*.67);
-  if(active==='pressureSolid'){box(cx-S*.25,cy-S*.02,S*.5,S*.4,16,'#d9b5a0','#986e5d');arrow(cx,cy-S*.35,cx,cy-S*.04,'F');label('S — площадь опоры',cx-S*.6,cy+S*.55,12,ink);}
+  if(active==='pressureSolid'){const foot=Math.max(.55,Math.min(1.7,Math.sqrt(v.sp/100)));box(cx-S*.25*foot,cy-S*.02,S*.5*foot,S*.4,16,'#d9b5a0','#986e5d');arrow(cx,cy-S*(.35+v.fp/180),cx,cy-S*.04,'F');label('S — площадь опоры',cx-S*.6,cy+S*.55,12,ink);}
   if(active==='hydrostatic'){const depth=S*.4;arrow(cx+S*.35,tankY+S*.22,cx+S*.35,tankY+S*.72,'h');for(let k=0;k<3;k++)arrow(tankX+S*.85,tankY+S*.5+k*S*.17,tankX+S*1.12,tankY+S*.5+k*S*.17,'p');}
   if(active==='pascal'){cylinder(cx-S*.4,cy-S*.15,28,S*.42,'#9ac7d8');cylinder(cx+S*.4,cy-S*.35,43,S*.62,'#9ac7d8');line(cx-S*.4,cy+S*.28,cx+S*.4,cy+S*.28,accent,7);arrow(cx-S*.4,cy-S*.3,cx-S*.4,cy-S*.6,'F₁');arrow(cx+S*.4,cy-S*.5,cx+S*.4,cy-S*.83,'F₂');}
   card(active==='pressureSolid'?'p = F/S':'Давление жидкости / передача давления',22,h-60,270);break;}
@@ -3012,7 +3021,7 @@ const drawAddedModel=(w,h)=>{
   card(active==='inertia'?'a = F / m':'Fтяж = mg',22,h-60,160);break;}
  case 'workPower':{
   // Lifting experiment with a visible load, rope, pulley and displacement.
-  const floor=cy+S*.62,top=cy-S*.62,loadX=cx+S*.18,loadY=cy+S*.12;
+  const floor=cy+S*.62,top=cy-S*.62,loadX=cx+S*.18,loadY=cy+S*.12-Math.min(S*.28,v.sw*S*.035);
   line(cx-S*.78,floor,cx+S*.78,floor,'#9aa6ae',5);
   line(cx-S*.38,top,cx-S*.38,top+S*.18,'#687d8b',5);
   ctx.fillStyle='#8d9eaa';ctx.beginPath();ctx.arc(cx-S*.38,top+S*.2,S*.13,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#536b7b';ctx.lineWidth=3;ctx.stroke();
@@ -3068,7 +3077,7 @@ const drawAddedModel=(w,h)=>{
   break;}
  case 'soundMedium':{
   const x0=w*.14,x1=w*.86,mid=cy,medium=values.mediumSound||'air';
-  const speed=Number(v.vSound)||343,freq=Number(v.fSound)||440,lambda=speed/freq;
+  const speed=Number(v.vSound)||({air:343,water:1480,steel:5960}[medium]||343),freq=Math.max(20,Number(v.fSound)||440),lambda=speed/freq;
   const count=Math.max(7,Math.min(22,Math.round((x1-x0)/Math.max(18,lambda*30))));
   const phase=elapsed*freq*.018;
   // A visible source diaphragm drives compressions through the chosen material.
