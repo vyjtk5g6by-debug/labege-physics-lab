@@ -2985,16 +2985,16 @@ const drawAddedModel=(w,h)=>{
   card('ЯДРО  Z = '+Z+' протонов · N = '+N+' нейтронов',22,h-57,Math.min(300,w*.58));card('ЭЛЕКТРОНЫ  e⁻ = '+E,w-210,h-57,188);arrow(cx+R*.48,cy-R*.22,cx+R*.72,cy-R*.42,'электронная оболочка');
   break;}
  case 'radioactivity':{
-  const T=Math.max(.01,v.half),N0=v.n0,Nt=N0*Math.pow(.5,v.timeR/T),count=42,remain=Math.max(0,Math.round(count*Nt/N0));
+  const T=Math.max(.01,v.half),N0=v.n0,Nt=N0*Math.pow(.5,v.timeR/T),count=Math.max(8,Math.min(72,Math.round(N0/140))),remain=Math.max(0,Math.round(count*Nt/N0));
   rounded(cx-S*.9,cy-S*.52,S*1.8,S*1.1,18,'rgba(235,225,238,.55)');for(let i=0;i<count;i++){const x=cx-S*.76+(i%7)*S*.25,y=cy-S*.32+Math.floor(i/7)*S*.17;sphere(x,y,7,i<remain?'#e6a45d':'#aab2bc',i<remain?'#9d552f':'#687482');}
   card('N₀ = '+N0+' ядер',22,h-60,150);card('N(t) ≈ '+Math.round(Nt)+' ядер',182,h-60,180);card('T½ = '+T+' с',w-150,h-60,128);
   arrow(cx-S*.5,cy+S*.68,cx+S*.5,cy+S*.68,'время распада');
   break;}
  case 'nuclearEnergy':case 'nuclearReactions':case 'chainReaction':case 'nuclearPower':{
-  if(active==='nuclearEnergy'){sphere(cx,cy,Math.max(35,S*.38),'#e7a1ba','#853a60');for(let i=0;i<14;i++){const a=i*2.4;sphere(cx+Math.cos(a)*S*.18,cy+Math.sin(a)*S*.18,7,i%2?'#79b4d2':'#f2c36f');}card('Δm = '+v.dm+' а.е.м.',22,h-60,160);card('Eсв ≈ '+(v.dm*931.5).toFixed(1)+' МэВ',190,h-60,210);}
-  if(active==='nuclearReactions'){sphere(cx-S*.45,cy,44,'#e7a1ba');sphere(cx+S*.48,cy,54,'#83b7d0');arrow(cx-S*.25,cy,cx+S*.22,cy,'реакция');card('ΣA: '+v.aLeft+' → '+v.aRight,22,h-60,170);card('ΣZ: '+v.zLeft+' → '+v.zRight,w-190,h-60,168);}
+  if(active==='nuclearEnergy'){const n=Math.max(4,Math.min(48,Math.round(v.aN/5))),glow=Math.max(.05,Math.min(1,v.dm/.2));sphere(cx,cy,Math.max(35,S*.38),'#e7a1ba','#853a60');for(let i=0;i<n;i++){const a=i*2.399,rr=Math.sqrt((i+.5)/n)*S*.27;sphere(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,Math.max(3,S*.025),i%2?'#79b4d2':'#f2c36f');}for(let j=0;j<Math.round(glow*8);j++){const a=elapsed*1.8+j*Math.PI/4;line(cx+Math.cos(a)*S*.35,cy+Math.sin(a)*S*.35,cx+Math.cos(a)*S*(.48+glow*.2),cy+Math.sin(a)*S*(.48+glow*.2),'#e7a15e',2);}}
+  if(active==='nuclearReactions'){const leftN=Math.max(1,Math.min(28,Math.round(v.aLeft/10))),rightN=Math.max(1,Math.min(28,Math.round(v.aRight/10))),leftR=S*(.12+leftN*.008),rightR=S*(.12+rightN*.008);sphere(cx-S*.48,cy,leftR,'#e7a1ba');sphere(cx+S*.48,cy,rightR,'#83b7d0');for(let j=0;j<Math.min(16,leftN);j++){const a=j*2.399,rr=Math.sqrt((j+.5)/leftN)*leftR*.72;sphere(cx-S*.48+Math.cos(a)*rr,cy+Math.sin(a)*rr,4,j%2?'#e7a15e':'#78a9c7');}arrow(cx-S*.2,cy,cx+S*.2,cy,'превращение');label('ΣA '+v.aLeft+' → '+v.aRight,cx-S*.75,cy+S*.58,11,ink,700);label('ΣZ '+v.zLeft+' → '+v.zRight,cx+S*.12,cy+S*.58,11,ink,700);}
   if(active==='chainReaction'){const levels=Math.min(5,Math.round(v.generations)),k=v.multiplication;for(let n=0;n<levels;n++){const cnt=Math.min(16,Math.round(Math.pow(k,n)));for(let j=0;j<cnt;j++){const x=cx+(j-(cnt-1)/2)*Math.min(25,S*.22),y=cy-S*.52+n*S*.26;sphere(x,y,Math.max(5,10-n),'#e9a35e','#934d2b');if(n<levels-1&&j<8)line(x,y+8,x+(j%2?12:-12),y+S*.26-8,'#c78b68',1.3);}}card('Коэффициент k = '+k.toFixed(1),22,h-60,190);card('Поколений: '+levels,w-180,h-60,158);}
-  if(active==='nuclearPower'){box(cx-S*.82,cy-S*.12,S*.48,S*.72,17,'#b8c9d8','#718a9f');box(cx-S*.12,cy-S*.12,S*.48,S*.72,17,'#c6a5b7','#85627a');box(cx+S*.58,cy-S*.12,S*.35,S*.72,17,'#a7c7d1','#5c8492');arrow(cx-S*.3,cy+S*.25,cx-S*.14,cy+S*.25,'пар');arrow(cx+S*.36,cy+S*.25,cx+S*.56,cy+S*.25,'турбина');card('Pтепл = '+v.thermalN+' МВт',22,h-60,175);card('η = '+v.effN+'%',w-160,h-60,140);}
+  if(active==='nuclearPower'){const power=Math.max(10,v.thermalN),eta=Math.max(10,Math.min(50,v.effN))/100,flow=Math.min(1,power/3000),spin=.4+eta*4;box(cx-S*.82,cy-S*.12,S*.48,S*.72,17,'#b8c9d8','#718a9f');box(cx-S*.12,cy-S*.12,S*.48,S*.72,17,'#c6a5b7','#85627a');box(cx+S*.58,cy-S*.12,S*.35,S*.72,17,'#a7c7d1','#5c8492');for(let j=0;j<Math.round(2+flow*9);j++){const x=cx-S*.29+(elapsed*35+j*19)%(S*.55);sphere(x,cy+S*.18+Math.sin(elapsed*2+j)*S*.06,3,'#e7e0eb','#8b8492');}ctx.save();ctx.translate(cx+S*.38,cy+S*.22);ctx.rotate(elapsed*spin);for(let j=0;j<4;j++){ctx.rotate(Math.PI/2);line(0,0,S*.16,0,'#8b8492',5);}ctx.restore();arrow(cx+S*.42,cy+S*.42,cx+S*.75,cy+S*.42,'Pэл');}
   break;}
  case 'density':{
   const tx=cx-S*.62,ty=cy-S*.48,tw=S*1.24,th=S*.92,vol=Math.max(.1,Math.min(10,v.vd)),mass=Math.max(.1,v.md);
@@ -3161,7 +3161,8 @@ case 'electricSafety':{
    // Three incoming rays refract through the lens and meet on the retina.
    const lensX=ex-rx*.48,retinaX=ex+rx*.72;
    const imageDistance=1/(1/Math.max(.1,v.fEye)-1/Math.max(v.fEye+.1,v.doEye));
-   const focusX=lensX+Math.max(.12,Math.min(2.4,imageDistance*.58))*S,focusY=ey;
+   const retinalDistance=retinaX-lensX;
+   const focusX=lensX+Math.max(.08,Math.min(1.9,imageDistance/2.4))*retinalDistance,focusY=ey;
    [-.23,0,.23].forEach((q)=>{
     const objectX=ex-rx*1.45,objectY=ey+q*S*.58,atLensY=ey+q*S*.19;
     line(objectX,objectY,lensX,atLensY,'#d99a43',2.5);
@@ -3178,19 +3179,22 @@ case 'electricSafety':{
    label('ЗРИТЕЛЬНЫЙ НЕРВ',ex+rx*.92,ey-ry*.5,9,muted,700);
    ctx.restore();
   }else if(active==='opticalDevices'){
-   const device=v.opticalDevice||'magnifier',y=cy;
+   const device=v.opticalDevice||'magnifier',y=cy,f=Math.max(.5,v.fLens),d=Math.max(.6,v.dObj),di=1/(1/f-1/d),lensX=cx+S*.05;
    const lens=(x,r,labelText)=>{ctx.fillStyle='rgba(134,198,220,.22)';ctx.strokeStyle='#6b9bad';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,r,r*1.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();label(labelText,x-r,y+r*1.85,11,ink,700);};
-   if(device==='magnifier'){const objX=cx-S*.7;lens(cx, S*.22,'лупа');for(let k=-2;k<=2;k++)line(objX,y+k*13,cx-S*.22,y+k*7,'#d69b50',2);label('предмет',objX-28,y+S*.55,11,muted,700);label('виртуальное увеличенное изображение',cx-S*.55,y-S*.65,11,ink,700);}
-   if(device==='microscope'){box(cx-S*.52,y-S*.48,S*.2,S*.7,12,'#9eacb8','#586b7d');line(cx-S*.42,y-S*.5,cx-S*.05,y-S*.78,themeColor('--scene-muted','#885d70'),12);lens(cx+S*.08,S*.13,'объектив');lens(cx+S*.58,S*.1,'окуляр');line(cx-S*.5,y+S*.35,cx+S*.45,y+S*.35,'#9b8794',8);label('микроскоп',cx-S*.35,y+S*.68,12,ink,700);}
-   if(device==='telescope'){line(cx-S*.75,y,cx+S*.68,y,'#9baab5',22);lens(cx-S*.68,S*.16,'объектив');lens(cx+S*.62,S*.1,'окуляр');for(let k=-2;k<=2;k++)line(cx-S*.35,y+k*8,cx+S*.4,y+k*3,'#d6a45f',1.8);label('телескоп',cx-S*.22,y+S*.52,12,ink,700);}
-   if(device==='camera'){box(cx-S*.55,y-S*.32,S*1.1,S*.62,16,'#8796a4','#485b6d');lens(cx,S*.22,'объектив');ctx.fillStyle='#f3d18b';ctx.beginPath();ctx.roundRect(cx-S*.4,y-S*.43,S*.23,S*.08,4);ctx.fill();label('матрица',cx+S*.42,y+S*.42,11,ink,700);arrow(cx-S*.82,y,cx-S*.6,y,'свет');}
+   const focalOffset=Math.max(S*.08,Math.min(S*.48,f/20*S));
+   line(lensX-focalOffset,y-S*.58,lensX-focalOffset,y+S*.58,'rgba(195,150,90,.55)',1.5);line(lensX+focalOffset,y-S*.58,lensX+focalOffset,y+S*.58,'rgba(195,150,90,.55)',1.5);
+   label('F',lensX-focalOffset-4,y-S*.62,10,muted,700);label('F′',lensX+focalOffset-5,y-S*.62,10,muted,700);
+   if(device==='magnifier'){const objX=cx-S*(.2+.5*Math.min(1,d/40));lens(lensX,S*.22,'лупа');for(let k=-2;k<=2;k++){const yy=y+k*13;line(objX,yy,lensX,yy*.55+y*.45,'#d69b50',2);line(lensX,yy*.55+y*.45,lensX+S*.72,y+k*23,'#d69b50',2);ctx.save();ctx.setLineDash([5,4]);line(lensX,yy*.55+y*.45,lensX-S*.45,y+k*23,'rgba(214,155,80,.65)',1.5);ctx.restore();}label('предмет',objX-28,y+S*.55,11,muted,700);label(d<f?'предмет внутри фокуса':'предмет за фокусом',cx-S*.55,y-S*.65,11,ink,700);}
+   if(device==='microscope'){box(cx-S*.72,y-S*.58,S*.16,S*.94,12,'#9eacb8','#586b7d');line(cx-S*.64,y-S*.5,cx-S*.18,y-S*.74,themeColor('--scene-muted','#885d70'),13);lens(cx-S*.1,S*.13,'объектив');lens(cx+S*.57,S*.1,'окуляр');line(cx-S*.5,y+S*.35,cx+S*.45,y+S*.35,'#9b8794',8);box(cx-S*.35,y+S*.18,S*.3,S*.08,5,'#9b8794','#65515e');for(let k=-1;k<=1;k++){line(cx-S*.45,y+S*.25+k*8,cx-S*.1,y-S*.1+k*5,'#d69b50',2);line(cx-S*.1,y-S*.1+k*5,cx+S*.23,y-S*.2-k*10,'#d69b50',2);line(cx+S*.23,y-S*.2-k*10,cx+S*.55,y-S*.32-k*7,'#d69b50',2);}label('микроскоп',cx-S*.35,y+S*.68,12,ink,700);}
+   if(device==='telescope'){line(cx-S*.78,y,cx+S*.7,y,'#9baab5',22);lens(cx-S*.62,S*.16,'объектив');lens(cx+S*.62,S*.1,'окуляр');for(let k=-2;k<=2;k++){line(cx-S*.96,y+k*18,cx-S*.62,y+k*18,'#d6a45f',2);line(cx-S*.62,y+k*18,cx+S*.62,y+k*4,'#d6a45f',2);}label('телескоп',cx-S*.22,y+S*.52,12,ink,700);}
+   if(device==='camera'){box(cx-S*.55,y-S*.32,S*1.1,S*.62,16,'#8796a4','#485b6d');lens(lensX,S*.22,'объектив');ctx.fillStyle='#f3d18b';ctx.beginPath();ctx.roundRect(cx+S*.42,y-S*.43,S*.12,S*.08,4);ctx.fill();label('матрица',cx+S*.35,y+S*.42,11,ink,700);arrow(cx-S*.82,y,cx-S*.6,y,'свет');for(let k=-2;k<=2;k++){line(cx-S*.86,y+k*12,lensX,y+k*6,'#d69b50',1.8);line(lensX,y+k*6,cx+S*.48,y-k*5,'#d69b50',1.8);}}
    if(device==='magnifier'){for(let q=-1;q<=1;q++){line(cx-S*.72,y+q*S*.22,cx-S*.12,y+q*S*.08,'#d99a43',2);line(cx-S*.12,y+q*S*.08,cx+S*.7,y-q*S*.18,'#d99a43',2);}}
    if(device==='microscope'){for(let q=-1;q<=1;q++){line(cx-S*.62,y+S*.4+q*5,cx-S*.06,y-S*.18+q*3,'#d99a43',2);line(cx-S*.06,y-S*.18+q*3,cx+S*.54,y-S*.36+q*2,'#d99a43',2);}}
    if(device==='telescope'){for(let q=-1;q<=1;q++){line(cx-S*.92,y+q*S*.25,cx-S*.68,y+q*S*.13,'#d99a43',2);line(cx-S*.68,y+q*S*.13,cx+S*.55,y+q*S*.07,'#d99a43',2);}}
    label(device==='camera'?'изображение на матрице':device==='telescope'?'параллельные лучи от далёкого объекта':device==='microscope'?'увеличенное промежуточное изображение':'виртуальное увеличенное изображение',cx-S*.72,y+S*.83,10,muted,700);
   }
-  if(active==='interference'){for(let k=-4;k<=4;k++){ctx.strokeStyle=k%2?'rgba(110,160,205,.3)':'rgba(205,105,150,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx-S*.35,cy,S*.18+Math.abs(k)*S*.07, -1.1,1.1);ctx.stroke();ctx.beginPath();ctx.arc(cx+S*.35,cy,S*.18+Math.abs(k)*S*.07,2.04,4.24);ctx.stroke();}label('интерференционная картина',cx-S*.55,cy+S*.7,12,ink,700);}
-  if(active==='diffraction'){box(cx-S*.65,cy-S*.35,14,S*.7,8,'#b4a0a9','#705c69');box(cx+S*.65,cy-S*.35,14,S*.7,8,'#b4a0a9','#705c69');const slit=Math.max(8,Math.min(45,v.slitD*1000));rounded(cx-5,cy-slit/2,10,slit,3,'#fff','#fff');for(let k=-4;k<=4;k++){ctx.strokeStyle='rgba(115,166,205,.6)';ctx.beginPath();ctx.arc(cx,cy,Math.abs(k)*S*.13+20,-1.2,1.2);ctx.stroke();}label('щель a',cx-25,cy+S*.52,12,ink,700);}
+  if(active==='interference'){const phase=2*Math.PI*v.pathI/Math.max(1,v.lambdaI),visibility=(1+Math.cos(phase))/2,spacing=S*(.09+.22*v.lambdaI/700);for(let k=-5;k<=5;k++){const yy=cy+k*spacing;ctx.strokeStyle=k%2?'rgba(110,160,205,.35)':'rgba(205,105,150,.68)';ctx.lineWidth=1.5+visibility*2;line(cx-S*.72,yy,cx+S*.72,yy,ctx.strokeStyle,ctx.lineWidth);}sphere(cx-S*.35,cy,9,'#f7e7b1','#a77c42');sphere(cx+S*.35,cy,9,'#f7e7b1','#a77c42');label('контраст полос: '+Math.round(visibility*100)+'%',cx-S*.4,cy+S*.68,11,ink,700);}
+  if(active==='diffraction'){box(cx-S*.65,cy-S*.4,14,S*.8,8,'#b4a0a9','#705c69');box(cx+S*.65,cy-S*.4,14,S*.8,8,'#b4a0a9','#705c69');const slit=Math.max(4,Math.min(48,v.slitD*1000)),ratio=Math.max(.08,Math.min(1,v.lambdaD/(v.slitD*1000)));rounded(cx-5,cy-slit/2,10,slit,3,'#fff','#fff');const spread=S*(.12+.7*ratio);for(let k=-4;k<=4;k++){const yy=cy+k*spread*.24;line(cx+8,cy,cx+S*.68,yy,'rgba(115,166,205,.72)',2);}ctx.fillStyle='rgba(105,164,205,.18)';ctx.beginPath();ctx.moveTo(cx+S*.68,cy-spread);ctx.lineTo(cx+S*.88,cy-spread*.75);ctx.lineTo(cx+S*.88,cy+spread*.75);ctx.lineTo(cx+S*.68,cy+spread);ctx.closePath();ctx.fill();label('щель a',cx-25,cy+S*.52,12,ink,700);}
   card(active==='eye'?'Ход лучей в глазу':active==='opticalDevices'?'Оптическая система':'Волновая оптика',22,h-60,230);break;}
  default:{
   // fallback: dimensional apparatus rather than flat line-art.
