@@ -3042,7 +3042,30 @@ const drawAddedModel=(w,h)=>{
   // Motor cross-section, rotor and magnetic poles.
   box(cx-S*.8,cy-S*.4,S*.28,S*.8,15,'#d97785','#8b4055');box(cx+S*.52,cy-S*.4,S*.28,S*.8,15,'#6e9fc0','#365e7c');label('N',cx-S*.68,cy,18,'#fff',700);label('S',cx+S*.62,cy,18,'#fff',700);cylinder(cx,cy-S*.25,34,S*.55,'#b9c2cf');ctx.save();ctx.translate(cx,cy);ctx.rotate(elapsed*1.5);ctx.strokeStyle='#d69a4e';ctx.lineWidth=8;ctx.strokeRect(-S*.24,-S*.3,S*.48,S*.6);ctx.restore();arrow(cx,cy-S*.65,cx,cy-S*.4,'F');card('Сила Ампера F = BIl',22,h-60,230);break;}
  case 'heatTransfer':case 'humidity':{
-  const bx=cx-S*.62,by=cy-S*.35;box(bx,by,S*1.1,S*.7,22,'#d8a6a3','#93636a');if(active==='heatTransfer'){for(let i=0;i<9;i++){const x=bx+25+(i%3)*S*.31,y=by+25+Math.floor(i/3)*S*.18;sphere(x,y,5,'#f6bd70','#b45b39');}arrow(bx-S*.1,by+S*.32,bx+S*.4,by+S*.32,'Q');arrow(bx+S*.65,by-S*.2,bx+S*.65,by-S*.55,'тепло');}else{for(let i=0;i<18;i++){const x=bx+((i*47)%Math.round(S*1.05)),y=by+((i*29)%Math.round(S*.62));sphere(x,y,4,'#9ed9e8','#4c92a8');}label('водяной пар',bx+20,by-14,12,ink,700);}card(active==='heatTransfer'?'Q = λSΔT·t / d':'φ = ρ / ρнас · 100%',22,h-60,240);break;}
+  if(active==='heatTransfer'){
+   const top=cy-S*.5,base=cy+S*.42;
+   // Three simultaneous, clearly differentiated heat-transfer experiments.
+   for(let k=0;k<3;k++){
+    const x=cx-S*.88+k*S*.66;
+    box(x,top+S*.12,S*.48,S*.62,10,k===0?'#b7c8d0':k===1?'#9ec9d1':'#d7b18d',k===0?'#667f8d':k===1?'#5d9aa6':'#9a6947');
+    if(k===0){for(let j=0;j<5;j++)line(x+S*.08+j*S*.07,top+S*.46,x+S*.08+j*S*.07,top+S*.2,'#e3a45e',3);label('ТЕПЛОПРОВОДНОСТЬ',x-5,base+22,9,ink,700);label('передача по телу',x+5,base+38,9,muted);}
+    if(k===1){for(let j=0;j<3;j++){const q=elapsed*1.2+j*2.1;ctx.beginPath();ctx.strokeStyle='#d99a43';ctx.lineWidth=2.5;ctx.arc(x+S*.24,top+S*.43,S*.12,-1.1+q,1.1+q);ctx.stroke();}label('КОНВЕКЦИЯ',x+S*.02,base+22,9,ink,700);label('потоки жидкости/газа',x-2,base+38,8,muted);}
+    if(k===2){sphere(x+S*.24,top+S*.38,S*.12,'#f4b56e','#b65b36');for(let j=-2;j<=2;j++)line(x+S*.24,top+S*.16,x+S*.24+j*9,top-S*.05,'#e6a45d',2);label('ИЗЛУЧЕНИЕ',x+S*.03,base+22,9,ink,700);label('электромагнитные волны',x-5,base+38,8,muted);}
+   }
+   label('Сравни три способа передачи энергии',cx-S*.75,cy-S*.68,12,accent,700);
+  }else{
+   const bx=cx-S*.65,by=cy-S*.38;
+   rounded(bx,by,S*1.3,S*.82,16,'rgba(157,202,218,.16)','#7da9bc');
+   for(let i=0;i<26;i++){const x=bx+18+((i*47)%(Math.max(1,Math.round(S*1.18)))),y=by+18+((i*29)%(Math.max(1,Math.round(S*.68))));sphere(x,y,3.5,'#9ed9e8','#4c92a8');}
+   // Hygrometer dial and dew-point indicator.
+   ctx.beginPath();ctx.fillStyle='#f7f1ed';ctx.strokeStyle='#718b99';ctx.lineWidth=3;ctx.arc(cx,by-S*.05,S*.18,0,Math.PI*2);ctx.fill();ctx.stroke();
+   for(let i=0;i<=10;i++){const a=Math.PI*.75+i*Math.PI*1.5/10;line(cx+Math.cos(a)*S*.13,by-S*.05+Math.sin(a)*S*.13,cx+Math.cos(a)*S*.16,by-S*.05+Math.sin(a)*S*.16,'#718b99',1.5);}
+   const humidity=Math.min(100,v.rhoV/v.rhoMax*100),ang=Math.PI*.75+humidity/100*Math.PI*1.5;
+   line(cx,by-S*.05,cx+Math.cos(ang)*S*.12,by-S*.05+Math.sin(ang)*S*.12,accent,3);
+   label('ГИГРОМЕТР',cx-S*.23,by+S*.22,10,ink,700);
+   label('водяной пар в воздухе',bx+S*.15,by+S*.65,11,muted,700);
+  }
+  break;}
  case 'soundMedium':{
   const x0=w*.14,x1=w*.86,mid=cy,medium=values.mediumSound||'air';
   const speed=Number(v.vSound)||343,freq=Number(v.fSound)||440,lambda=speed/freq;
@@ -3155,7 +3178,7 @@ updateResults=function(){updateBeforeAddedModels();if(!active)return;if(active==
  case 'humidity':r='φ = '+Math.min(100,v.rhoV/v.rhoMax*100).toFixed(1)+'%';break;
  case 'soundMedium':r='λ = '+(v.vSound/v.fSound).toFixed(3)+' м';break;
  case 'eye':{const f=v.fEye,d=v.doEye,F=1/(1/f-1/d);r='Изображение: '+F.toFixed(2)+' см от линзы · '+(F>0?'действительное':'мнимое');break;}
- case 'opticalDevices':r='Увеличение лупы Γ ≈ '+(25/v.fLens).toFixed(2)+' · '+(v.dObj>v.fLens?'предмет за фокусом':'предмет внутри фокуса');break;
+ case 'opticalDevices':{const d=v.opticalDevice||'magnifier';r=d==='magnifier'?'Лупа · Γ ≈ '+(25/v.fLens).toFixed(2)+' · '+(v.dObj>v.fLens?'предмет за фокусом':'предмет внутри фокуса'):d==='microscope'?'Микроскоп · объектив формирует увеличенное промежуточное изображение':d==='telescope'?'Телескоп · параллельные лучи от далёкого объекта собираются объективом':'Фотоаппарат · объектив формирует действительное изображение на матрице';break;}
  case 'interference':{const q=v.pathI/v.lambdaI,k=Math.round(q);r='Δ/λ = '+q.toFixed(2)+' · '+(Math.abs(q-k)<.08?'близко к максимуму':'между максимумами');break;}
  case 'diffraction':r='λ/a = '+(v.lambdaD/(v.slitD*1000)).toFixed(3)+' · '+(v.slitD*1000<=v.lambdaD*3?'дифракция заметна':'дифракция слабее');break;
  case 'atomStructure':r='A = Z + N = '+(v.protons+v.neutrons)+' · заряд ядра = +'+v.protons+'e · заряд атома = '+(v.protons-v.electrons);break;
