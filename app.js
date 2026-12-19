@@ -2982,7 +2982,7 @@ const drawCircuitBuilder=(w,h)=>{
  const mid=292,topY=164,bottomY=438,leftX=160,rightX=870;
  let branches=topology==='mixed'?parts.slice(1):parts;
  if(topology==='series'||(topology==='mixed'&&branches.length===0)){
-  const y=188,usableLeft=255,usableRight=820,step=(usableRight-usableLeft)/(parts.length+1);
+  const y=topY,usableLeft=255,usableRight=820,step=(usableRight-usableLeft)/(parts.length+1);
   wire([[leftX,topY],[leftX,mid-43]]);source(leftX,mid);wire([[leftX,mid+43],[leftX,bottomY],[rightX,bottomY],[rightX,topY]]);
   let prev=leftX;for(let i=0;i<parts.length;i++){const x=usableLeft+step*(i+1),p=parts[i],half=(p.type==='motor'||p.type==='resistor'?34:31)*(parts.length>6?.78:1);wire([[prev,y],[x-half,y]]);component(p,x,y,parts.length>6?.78:1,parts.length>6,false);prev=x+half;}wire([[prev,y],[rightX,y]]);
   const route=[[leftX,topY],[rightX,topY],[rightX,bottomY],[leftX,bottomY],[leftX,topY]],lengths=[];let total=0;for(let i=1;i<route.length;i++){const d=Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);lengths.push(d);total+=d;}for(let k=0;k<8;k++){let d=((elapsed*.18+k/8)%1)*total;for(let i=0;i<lengths.length;i++){if(d<=lengths[i]){const q=d/lengths[i];dot(route[i][0]+(route[i+1][0]-route[i][0])*q,route[i][1]+(route[i+1][1]-route[i][1])*q);break;}d-=lengths[i];}}
