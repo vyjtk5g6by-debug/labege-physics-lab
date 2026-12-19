@@ -2939,7 +2939,7 @@ const drawCircuitBuilder=(w,h)=>{
  ctx.save();ctx.clearRect(0,0,w,h);
  const sx=w/1000,sy=h/560,S=Math.min(sx,sy),X=v=>v*sx,Y=v=>v*sy;
  const ink=themeColor('--scene-ink','#54283b'),muted=themeColor('--scene-muted','#885d70'),accent=themeColor('--ui-accent-strong','#a94370'),gold='#d6a34b';
- const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),r*S);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
+ const rr=(x,y,ww,hh,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(X(x),Y(y),X(ww),Y(hh),r*S);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw*S;ctx.stroke();}};
  const label=(v,x,y,z=13,c=ink,b=false)=>text(v,X(x),Y(y),Math.max(8,z*S),c,b);
  const bg=ctx.createLinearGradient(0,Y(0),0,Y(560));bg.addColorStop(0,themeColor('--scene-bg','#fff7fa'));bg.addColorStop(1,themeColor('--scene-soft','#fbe5ee'));ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle=themeColor('--scene-grid','#f0d7e1');ctx.lineWidth=1*S;
@@ -2954,68 +2954,51 @@ const drawCircuitBuilder=(w,h)=>{
  const wire=(pts,width=7)=>{ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1]));for(let i=1;i<pts.length;i++)ctx.lineTo(X(pts[i][0]),Y(pts[i][1]));ctx.strokeStyle='#303b38';ctx.lineWidth=width*S;ctx.stroke();ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1])-1.2*S);for(let i=1;i<pts.length;i++)ctx.lineTo(X(pts[i][0]),Y(pts[i][1])-1.2*S);ctx.strokeStyle='#bd805b';ctx.lineWidth=1.5*S;ctx.stroke();ctx.restore();};
  const terminal=(x,y)=>{ctx.save();ctx.shadowColor='rgba(25,28,24,.25)';ctx.shadowBlur=5*S;ctx.fillStyle='#b9c0bd';ctx.beginPath();ctx.arc(X(x),Y(y),6*S,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#66716d';ctx.lineWidth=1.2*S;ctx.stroke();ctx.fillStyle='#eef1ed';ctx.beginPath();ctx.arc(X(x-1.8),Y(y-1.8),2*S,0,Math.PI*2);ctx.fill();ctx.restore();};
  const source=(x,mid)=>{rr(x-39,mid-43,78,86,9,'#303a35','#1f2924',2);rr(x-30,mid-33,60,66,6,'#e1e5df','#89948d',1);rr(x-23,mid-25,46,23,4,'#f8faf5','#aeb8b0',1);label('DC',x-11,mid-9,11,'#46524b',true);label(String(values.Uc)+' В',x-19,mid+16,13,ink,true);label('+',x-5,mid-29,13,'#b75b4b',true);label('−',x-5,mid+38,13,'#536e91',true);terminal(x,mid-43);terminal(x,mid+43);};
- const component=(p,x,y,scale=1,compact=false)=>{
-  const name=circuitPartInfo[p.type]?.name||'Элемент',sym=circuitPartInfo[p.type]?.symbol||'R';
-  ctx.save();ctx.translate(X(x),Y(y));ctx.scale(S*scale,S*scale);
+ const component=(p,x,y,scale=1,compact=false,vertical=false)=>{
+  const name=circuitPartInfo[p.type]?.name||'Элемент';
+  ctx.save();ctx.translate(X(x),Y(y));ctx.scale(S*scale,S*scale);if(vertical)ctx.rotate(Math.PI/2);
   const metal=ctx.createLinearGradient(-24,-15,24,15);metal.addColorStop(0,'#727d78');metal.addColorStop(.28,'#edf0e9');metal.addColorStop(.58,'#9da8a1');metal.addColorStop(1,'#59645e');
   if(p.type==='lamp'){
    ctx.fillStyle=metal;ctx.fillRect(-18,13,36,8);ctx.strokeStyle='#68736d';ctx.lineWidth=1.5;ctx.strokeRect(-18,13,36,8);
-   const g=ctx.createRadialGradient(-7,-8,2,0,0,24);g.addColorStop(0,'#fff9d6');g.addColorStop(.55,'#f5d88b');g.addColorStop(1,'#c38b48');
-   ctx.fillStyle=g;ctx.strokeStyle='#8c7655';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-2,20,0,Math.PI*2);ctx.fill();ctx.stroke();
+   const g=ctx.createRadialGradient(-7,-8,2,0,0,24);g.addColorStop(0,'#fff9d6');g.addColorStop(.55,'#f5d88b');g.addColorStop(1,'#c38b48');ctx.fillStyle=g;ctx.strokeStyle='#8c7655';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-2,20,0,Math.PI*2);ctx.fill();ctx.stroke();
    ctx.strokeStyle='#a45d37';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(-4,1);ctx.lineTo(0,-7);ctx.lineTo(5,1);ctx.lineTo(10,-7);ctx.stroke();
-   ctx.strokeStyle='#8c9690';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-28,-2);ctx.lineTo(-20,-2);ctx.moveTo(20,-2);ctx.lineTo(28,-2);ctx.stroke();
   }else if(p.type==='resistor'){
    ctx.strokeStyle='#727d78';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-31,0);ctx.lineTo(-24,0);ctx.moveTo(24,0);ctx.lineTo(31,0);ctx.stroke();
-   const g=ctx.createLinearGradient(0,-13,0,13);g.addColorStop(0,'#f5e1b5');g.addColorStop(.5,'#c99c59');g.addColorStop(1,'#9d713c');
-   ctx.fillStyle=g;ctx.strokeStyle='#8f6738';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(-24,-13,48,26,6);ctx.fill();ctx.stroke();
+   const g=ctx.createLinearGradient(0,-13,0,13);g.addColorStop(0,'#f5e1b5');g.addColorStop(.5,'#c99c59');g.addColorStop(1,'#9d713c');ctx.fillStyle=g;ctx.strokeStyle='#8f6738';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(-24,-13,48,26,6);ctx.fill();ctx.stroke();
    for(const [bx,col] of [[-13,'#a84f3d'],[-3,'#d7ad43'],[8,'#6c4a34']]){ctx.fillStyle=col;ctx.fillRect(bx,-11,4,22);}
    ctx.fillStyle='#5d4734';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('R',0,0);
   }else if(p.type==='motor'){
-   ctx.strokeStyle='#66716c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-31,0);ctx.lineTo(-23,0);ctx.moveTo(23,0);ctx.lineTo(31,0);ctx.stroke();
-   ctx.fillStyle=metal;ctx.strokeStyle='#58645e';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-23,-15,46,30,8);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#35433d';ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0eee3';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',0,1);
-   ctx.fillStyle='#7c8981';ctx.fillRect(-17,-18,34,3);
+   ctx.strokeStyle='#66716c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-31,0);ctx.lineTo(-23,0);ctx.moveTo(23,0);ctx.lineTo(31,0);ctx.stroke();ctx.fillStyle=metal;ctx.strokeStyle='#58645e';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-23,-15,46,30,8);ctx.fill();ctx.stroke();ctx.fillStyle='#35433d';ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0eee3';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('M',0,1);
   }else if(p.type==='ammeter'||p.type==='voltmeter'){
-   ctx.fillStyle='#303a35';ctx.strokeStyle='#1f2924';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-25,-25,50,50,9);ctx.fill();ctx.stroke();
-   const g=ctx.createRadialGradient(-8,-10,2,0,0,23);g.addColorStop(0,'#fff');g.addColorStop(1,'#dce2dc');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.fill();
-   ctx.strokeStyle='#65736b';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,2,12,Math.PI,Math.PI*2);ctx.stroke();
-   for(let k=0;k<=4;k++){const a=Math.PI+Math.PI*k/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*13,2+Math.sin(a)*13);ctx.lineTo(Math.cos(a)*16,2+Math.sin(a)*16);ctx.stroke();}
-   ctx.strokeStyle='#b65a4b';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(0,2);ctx.lineTo(9,-9);ctx.stroke();
-   ctx.fillStyle='#344139';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.type==='ammeter'?'A':'V',0,10);
+   ctx.fillStyle='#303a35';ctx.strokeStyle='#1f2924';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-25,-25,50,50,9);ctx.fill();ctx.stroke();const g=ctx.createRadialGradient(-8,-10,2,0,0,23);g.addColorStop(0,'#fff');g.addColorStop(1,'#dce2dc');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#65736b';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,2,12,Math.PI,Math.PI*2);ctx.stroke();for(let k=0;k<=4;k++){const a=Math.PI+Math.PI*k/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*13,2+Math.sin(a)*13);ctx.lineTo(Math.cos(a)*16,2+Math.sin(a)*16);ctx.stroke();}ctx.strokeStyle='#b65a4b';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(0,2);ctx.lineTo(9,-9);ctx.stroke();ctx.fillStyle='#344139';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.type==='ammeter'?'A':'V',0,10);
   }else if(p.type==='switch'){
-   ctx.fillStyle='#9ca8a1';ctx.strokeStyle='#5c6962';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-25,-12,50,24,5);ctx.fill();ctx.stroke();
-   ctx.fillStyle='#d9e0d9';for(const px of [-17,17]){ctx.beginPath();ctx.arc(px,0,4,0,Math.PI*2);ctx.fill();ctx.stroke();}
-   ctx.strokeStyle='#9d713b';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(p.open?13:-2,p.open?-16:0);ctx.stroke();
-   ctx.fillStyle='#4b574f';ctx.beginPath();ctx.arc(p.open?13:-2,p.open?-16:0,3,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#9ca8a1';ctx.strokeStyle='#5c6962';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-25,-12,50,24,5);ctx.fill();ctx.stroke();ctx.fillStyle='#d9e0d9';for(const px of [-17,17]){ctx.beginPath();ctx.arc(px,0,4,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.strokeStyle='#9d713b';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(p.open?13:-2,p.open?-16:0);ctx.stroke();ctx.fillStyle='#4b574f';ctx.beginPath();ctx.arc(p.open?13:-2,p.open?-16:0,3,0,Math.PI*2);ctx.fill();
   }
   ctx.restore();
-  if(!compact){label(name,x,y+39,10,muted,true);}
-  terminal(x-30*scale,y);terminal(x+30*scale,y);
+  if(!compact)label(name,x+(vertical?34:0),y+(vertical?4:39),10,muted,true);
+  if(vertical){terminal(x,y-30*scale);terminal(x,y+30*scale);}else{terminal(x-30*scale,y);terminal(x+30*scale,y);}
  };
  const dot=(x,y)=>{ctx.save();ctx.shadowColor='rgba(214,163,75,.7)';ctx.shadowBlur=8*S;ctx.fillStyle='#f1ad42';ctx.beginPath();ctx.arc(X(x),Y(y),3.2*S,0,Math.PI*2);ctx.fill();ctx.restore();};
  const mid=292,topY=164,bottomY=438,leftX=160,rightX=870;
- const branches=topology==='mixed'?parts.slice(1):parts;
+ let branches=topology==='mixed'?parts.slice(1):parts;
  if(topology==='series'||(topology==='mixed'&&branches.length===0)){
   const y=188,usableLeft=255,usableRight=820,step=(usableRight-usableLeft)/(parts.length+1);
   wire([[leftX,topY],[leftX,mid-43]]);source(leftX,mid);wire([[leftX,mid+43],[leftX,bottomY],[rightX,bottomY],[rightX,topY]]);
-  let prev=leftX;for(let i=0;i<parts.length;i++){const x=usableLeft+step*(i+1),p=parts[i],half=p.type==='motor'?34:p.type==='resistor'?34:31;wire([[prev,y],[x-half,y]]);component(p,x,y,parts.length>6?.78:1,parts.length>6);prev=x+half;}wire([[prev,y],[rightX,y],[rightX,bottomY]]);
-  // Moving charge carriers follow the complete closed loop.
-  const route=[[leftX,topY],[rightX,topY],[rightX,bottomY],[leftX,bottomY],[leftX,topY]],lengths=[];let total=0;for(let i=1;i<route.length;i++){const d=Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);lengths.push(d);total+=d;}
-  for(let k=0;k<8;k++){let d=((elapsed*.18+k/8)%1)*total;for(let i=0;i<lengths.length;i++){if(d<=lengths[i]){const q=d/lengths[i];dot(route[i][0]+(route[i+1][0]-route[i][0])*q,route[i][1]+(route[i+1][1]-route[i][1])*q);break;}d-=lengths[i];}}
+  let prev=leftX;for(let i=0;i<parts.length;i++){const x=usableLeft+step*(i+1),p=parts[i],half=(p.type==='motor'||p.type==='resistor'?34:31)*(parts.length>6?.78:1);wire([[prev,y],[x-half,y]]);component(p,x,y,parts.length>6?.78:1,parts.length>6,false);prev=x+half;}wire([[prev,y],[rightX,y]]);
+  const route=[[leftX,topY],[rightX,topY],[rightX,bottomY],[leftX,bottomY],[leftX,topY]],lengths=[];let total=0;for(let i=1;i<route.length;i++){const d=Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);lengths.push(d);total+=d;}for(let k=0;k<8;k++){let d=((elapsed*.18+k/8)%1)*total;for(let i=0;i<lengths.length;i++){if(d<=lengths[i]){const q=d/lengths[i];dot(route[i][0]+(route[i+1][0]-route[i][0])*q,route[i][1]+(route[i+1][1]-route[i][1])*q);break;}d-=lengths[i];}}
  }else{
-  const xL=topology==='mixed'?450:250,xR=rightX,center=(xL+xR)/2;
-  wire([[leftX,topY],[leftX,mid-43]]);source(leftX,mid);wire([[leftX,mid+43],[leftX,bottomY],[xL,bottomY]]);
+  const xL=topology==='mixed'?450:220,xR=rightX,center=(xL+xR)/2;
+  wire([[leftX,topY],[leftX,mid-43]]);source(leftX,mid);wire([[leftX,mid+43],[leftX,bottomY]]);
   if(topology==='mixed'){
-   const p=parts[0],x=320,half=p.type==='motor'?34:p.type==='resistor'?34:31;
-   wire([[leftX,topY],[x-half,topY]]);component(p,x,topY,1,false);wire([[x+half,topY],[xL,topY]]);
+   const p=parts[0],x=320,half=(p.type==='motor'||p.type==='resistor'?34:31);wire([[leftX,topY],[x-half,topY]]);component(p,x,topY,1,false,false);wire([[x+half,topY],[xL,topY]]);
   }else wire([[leftX,topY],[xL,topY]]);
-  wire([[xL,topY],[xR,topY]]);wire([[xR,topY],[xR,bottomY]]);wire([[xR,bottomY],[xL,bottomY]]);
-  if(branches.length){const step=(bottomY-topY)/(branches.length+1),scale=branches.length>6?.72:branches.length>4?.86:1;
-   branches.forEach((p,i)=>{const y=topY+step*(i+1),half=(p.type==='motor'?34:p.type==='resistor'?34:31)*scale;wire([[xL,y],[center-half,y]]);component(p,center,y,scale,true);wire([[center+half,y],[xR,y]]);});
+  wire([[xL,topY],[xR,topY]]);wire([[xR,topY],[xR,bottomY]]);wire([[xR,bottomY],[xL,bottomY]]);wire([[xL,bottomY],[leftX,bottomY]]);
+  if(branches.length){
+   const step=(xR-xL)/(branches.length+1),scale=branches.length>6?.72:branches.length>4?.86:1;
+   branches.forEach((p,i)=>{const x=xL+step*(i+1),half=(p.type==='motor'||p.type==='resistor'?34:31)*scale;wire([[x,topY],[x,mid-half]]);component(p,x,mid,scale,true,true);wire([[x,mid+half],[x,bottomY]]);if(branches.length<=5)label(circuitPartInfo[p.type].name,x,mid+48,9,muted,true);});
+   for(let i=0;i<branches.length;i++){const x=xL+step*(i+1);for(let k=0;k<3;k++){const q=((elapsed*.18+k/3+i*.17)%1);dot(x,topY+(bottomY-topY)*q);}}
   }else label('Добавь элементы в цепь',center-70,mid,12,muted,true);
-  for(let i=0;i<branches.length;i++){const y=topY+stepSafe(i,branches.length,topY,bottomY);for(let k=0;k<3;k++){const q=((elapsed*.18+k/3+i*.19)%1);dot(xL+(xR-xL)*q,y);}}
  }
- // Metal connection points and instrument labels match the Ohm-law benches.
  label('ИСТОЧНИК ПИТАНИЯ',104,mid+62,10,muted,true);
  rr(58,478,884,42,8,themeColor('--scene-soft','#fbe5ee'),themeColor('--scene-grid','#f0d7e1'),1);
  const calc=circuitEquivalent(),voltage=values.Uc||0;
@@ -3025,7 +3008,6 @@ const drawCircuitBuilder=(w,h)=>{
  label('P = '+(voltage*calc.I).toFixed(2)+' Вт',700,504,13,'#a4772c',true);
  ctx.restore();
 };
-function stepSafe(i,count,top,bottom){return top+(bottom-top)*(i+1)/(count+1);}
 
 addLab('atomStructure','Строение атома','СТРОЕНИЕ АТОМА','Меняй число протонов, нейтронов и электронов.',[{key:'protons',label:'Протоны Z',min:1,max:118,step:1,val:6,unit:''},{key:'neutrons',label:'Нейтроны N',min:0,max:30,step:1,val:6,unit:''},{key:'electrons',label:'Электроны',min:0,max:118,step:1,val:6,unit:''}],'A = Z + N','Число протонов задаёт химический элемент; нейтральный атом имеет столько же электронов, сколько протонов.','nuclear');
 addLab('isotopes','Изотопы','СТРОЕНИЕ ЯДРА','Сравни изотопы одного элемента.',[{key:'zIso',label:'Число протонов Z',min:1,max:118,step:1,val:6,unit:''},{key:'nIso',label:'Число нейтронов N',min:0,max:30,step:1,val:8,unit:''}],'A = Z + N','Изотопы имеют одинаковый заряд ядра, но разное число нейтронов.','nuclear');
