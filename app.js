@@ -2959,11 +2959,12 @@ const drawCircuitBuilder=(w,h)=>{
  };
  const parts=circuitBuilderState.parts,series=parts.filter(p=>p.mode==='series'),parallel=parts.filter(p=>p.mode==='parallel'),mid=286,top=166,bottom=420,left=145,right=855;
  // A plain closed base circuit: battery, wires and one physical key.
- wire([[left,top],[205,top]]);wire([[259,top],[right,top],[right,bottom],[left,bottom],[left,mid+45]]);wire([[left,mid-45],[left,top]]);source(left,mid);key(232,top);
- // Series elements are inserted into the upper conductor.
- const seriesStart=330,seriesEnd=820,seriesStep=series.length?Math.min(115,(seriesEnd-seriesStart)/series.length):0;
- let prev=260;series.forEach((p,i)=>{const x=seriesStart+i*seriesStep+seriesStep/2,half=p.type==='ammeter'||p.type==='voltmeter'?34:34;wire([[prev,top],[x-half,top]]);device(p,x,top,false);wire([[x+half,top],[seriesEnd,top]]);prev=seriesEnd;});
+ wire([[left,top],[205,top]]);wire([[right,top],[right,bottom],[left,bottom],[left,mid+45]]);wire([[left,mid-45],[left,top]]);source(left,mid);key(232,top);
+ // Series devices interrupt the upper conductor; each one has its own terminals.
+ const seriesStart=330,seriesEnd=820,seriesGap=series.length?Math.min(112,(seriesEnd-seriesStart)/series.length):0;
+ const seriesXs=series.map((p,i)=>seriesStart+seriesGap*(i+.5));
  if(!series.length)wire([[260,top],[right,top]]);
+ else {let cursor=260;series.forEach((p,i)=>{const x=seriesXs[i],half=34;wire([[cursor,top],[x-half,top]]);device(p,x,top,false);cursor=x+half;});wire([[cursor,top],[right,top]]);}
  // Parallel elements each receive their own branch and their own connection mode.
  if(parallel.length){const step=(right-330)/(parallel.length+1);parallel.forEach((p,i)=>{const x=330+step*(i+1),half=p.type==='ammeter'||p.type==='voltmeter'?34:34;wire([[x,top],[x,mid-half]]);device(p,x,mid,true);wire([[x,mid+half],[x,bottom]]);t(circuitPartInfo[p.type].name,x-36,mid+48,10,muted,true);});}
  // Animated charge markers travel around the active loop only while the key is closed.
