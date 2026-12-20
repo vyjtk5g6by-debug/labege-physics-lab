@@ -23,3 +23,12 @@ assert.equal(beyondCritical.betaDeg, null);
 const grazing = refraction(1.5, 1, 90);
 assert.equal(grazing.totalInternalReflection, true);
 console.log('Optics refraction regression tests: 4 cases passed.');
+function freeFallHeight(h0, t, g = 10) {
+  return Math.max(0, h0 - 0.5 * g * t * t);
+}
+assert.equal(freeFallHeight(20, 0), 20);
+assert.equal(freeFallHeight(20, 1), 15);
+assert.equal(freeFallHeight(20, 2), 0);
+assert.equal(freeFallHeight(20, 3), 0);
+console.log('Free-fall height-time regression tests: 4 cases passed.');
+
