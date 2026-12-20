@@ -33,12 +33,12 @@ assert.equal(freeFallHeight(20, 3), 0);
 console.log('Free-fall height-time regression tests: 4 cases passed.');
 
 
-function phaseHeatKJ(massKg, latentHeatJPerKg, fraction = 1) {
-  return massKg * latentHeatJPerKg * fraction / 1000;
+function phaseHeatKJ(massKg, latentHeatKJPerKg, fraction = 1) {
+  return massKg * latentHeatKJPerKg * fraction;
 }
-assert.equal(phaseHeatKJ(1, 334000), 334);
-assert.equal(phaseHeatKJ(2, 334000, 0.5), 334);
-assert.equal(phaseHeatKJ(1, 2256000, 0.25), 564);
+assert.equal(phaseHeatKJ(1, 334), 334);
+assert.equal(phaseHeatKJ(2, 334, 0.5), 334);
+assert.equal(phaseHeatKJ(1, 2256, 0.25), 564);
 console.log('Phase-transition energy unit tests: 3 cases passed.');
 
 function molecularSpeedScale(temperatureK, molarMassKgPerMol) {
