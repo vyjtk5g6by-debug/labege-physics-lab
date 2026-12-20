@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 // Snell's law: n1 * sin(alpha) = n2 * sin(beta).
 function refraction(n1, n2, alphaDeg) {
   const sinBeta = n1 * Math.sin(alphaDeg * Math.PI / 180) / n2;
-  if (sinBeta > 1) return { totalInternalReflection: true, betaDeg: null };
+  if (sinBeta > 1 + 1e-12) return { totalInternalReflection: true, betaDeg: null };
   return { totalInternalReflection: false, betaDeg: Math.asin(Math.max(-1, Math.min(1, sinBeta))) * 180 / Math.PI };
 }
 
