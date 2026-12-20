@@ -1647,7 +1647,9 @@ function drawOptics(w,h){
   text('ВОЗДУХ',w*.06,h*.76,12,'#52636b',true);
   text('ВОДА · n₂ = 1,50',w*.68,h*.18,12,'#167da5',true);
   text('α',w*.29,h*.68,15,'#a36b13',true);
-  text('β',w*.58,h*.38,15,'#167da5',true);
+  const sinBeta=values.n1*Math.sin(values.alpha*Math.PI/180)/1.5;
+  if(sinBeta>1)text('ПОЛНОЕ ВНУТРЕННЕЕ ОТРАЖЕНИЕ',w*.58,h*.38,11,'#a36b13',true);
+  else text('β',w*.58,h*.38,15,'#167da5',true);
  }else if(active==='lens'||active==='diverging'){
   text('ПРЕДМЕТ',w*.08,h*.19,12,'#c94f43',true);
   text('ЛИНЗА',w*.47,h*.13,12,'#315e76',true);
