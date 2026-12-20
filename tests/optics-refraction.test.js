@@ -32,3 +32,28 @@ assert.equal(freeFallHeight(20, 2), 0);
 assert.equal(freeFallHeight(20, 3), 0);
 console.log('Free-fall height-time regression tests: 4 cases passed.');
 
+
+function phaseHeatKJ(massKg, latentHeatJPerKg, fraction = 1) {
+  return massKg * latentHeatJPerKg * fraction / 1000;
+}
+assert.equal(phaseHeatKJ(1, 334000), 334);
+assert.equal(phaseHeatKJ(2, 334000, 0.5), 334);
+assert.equal(phaseHeatKJ(1, 2256000, 0.25), 564);
+console.log('Phase-transition energy unit tests: 3 cases passed.');
+
+function molecularSpeedScale(temperatureK, molarMassKgPerMol) {
+  return Math.sqrt((temperatureK / molarMassKgPerMol) / (300 / 0.029));
+}
+assert.ok(Math.abs(molecularSpeedScale(300, 0.029) - 1) < 1e-12);
+assert.ok(molecularSpeedScale(300, 0.004) > molecularSpeedScale(300, 0.029));
+assert.ok(molecularSpeedScale(300, 0.044) < molecularSpeedScale(300, 0.029));
+assert.ok(molecularSpeedScale(600, 0.029) > molecularSpeedScale(300, 0.029));
+console.log('Molecular-speed comparison tests: 4 cases passed.');
+
+function gasThermalSpeedScale(temperatureK) {
+  return Math.sqrt(temperatureK / 300);
+}
+assert.ok(Math.abs(gasThermalSpeedScale(300) - 1) < 1e-12);
+assert.ok(gasThermalSpeedScale(600) > gasThermalSpeedScale(300));
+assert.ok(gasThermalSpeedScale(150) < gasThermalSpeedScale(300));
+console.log('Gas-piston temperature-speed tests: 3 cases passed.');
