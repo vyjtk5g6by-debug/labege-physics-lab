@@ -725,3 +725,14 @@ footer span{color:var(--ui-muted)!important}
 .heat-mode-options button{flex:1;min-width:0;border:1px solid var(--ui-border,var(--line));border-radius:9px;padding:10px 9px;background:var(--scene-bg,var(--card));color:var(--scene-ink,var(--ink));font:600 12px Arial,sans-serif;cursor:pointer}
 .heat-mode-options button.active{background:var(--ui-accent-strong,var(--blue));border-color:var(--ui-accent-strong,var(--blue));color:white}
 @media(max-width:600px){.heat-mode-dock{align-items:stretch;flex-direction:column;gap:8px}.heat-mode-options{width:100%;flex-wrap:wrap}.heat-mode-options button{flex:1 1 30%;font-size:11px;padding:9px 5px}}
+
+/* ===== LABEGE update 1: header, home cards, larger model field ===== */
+@media (min-width:821px){
+ header{display:flex!important;align-items:center;gap:18px}
+ header nav{flex:1;justify-content:center;min-width:0}
+ header .settings-button{flex:none;margin-left:auto}
+ header .top-index{flex:none}
+}
+.area-title{font-size:clamp(12px,1.08vw,15px)!important;line-height:1.15;max-width:100%;overflow-wrap:normal;hyphens:none}
+.area .area-illustration{position:absolute!important;right:12px!important;top:26px!important;width:62px!important;height:46px!important;opacity:.5}
+.area .area-title{position:relative;z-index:1;margin-top:12px}
