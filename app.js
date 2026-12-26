@@ -2922,7 +2922,7 @@ addLab('workPower','Механическая работа и мощность','
 addLab('heatTransfer','Теплопередача','ТЕПЛООБМЕН','Изучи три способа передачи тепла в отдельных режимах.',[{key:'dtH',label:'Разность температур ΔT',min:1,max:100,step:1,val:40,unit:'°C'},{key:'areaH',label:'Площадь поверхности S',min:.1,max:5,step:.1,val:1,unit:'м²'},{key:'timeH',label:'Время процесса t',min:1,max:60,step:1,val:20,unit:'с'}],'Q ∝ ΔT · S · t','Поток тепла направлен от более нагретой области к менее нагретой. Выбери способ передачи тепла в переключателе под сценой.','thermo');
 addLab('humidity','Влажность воздуха','ТЕПЛООБМЕН','Сравни фактическое и максимально возможное содержание водяного пара.',[{key:'rhoV',label:'Фактическая плотность пара',min:1,max:30,step:.1,val:10,unit:'г/м³'},{key:'rhoMax',label:'Плотность насыщенного пара',min:2,max:40,step:.1,val:20,unit:'г/м³'}],'φ = ρ / ρнас · 100%','Относительная влажность показывает, насколько воздух близок к насыщению.','thermo');
 addLab('soundMedium','Звук в разных средах','КОЛЕБАНИЯ И ВОЛНЫ','Выбери скорость звука в среде и частоту.',[{key:'fSound',label:'Частота f',min:100,max:2000,step:10,val:440,unit:'Гц'},{key:'vSound',label:'Скорость v',min:300,max:6000,step:10,val:343,unit:'м/с'}],'λ = v/f','Частота источника не меняется при переходе звука в другую среду, а длина волны меняется.','mechanics');
-addLab('eye','Глаз и зрение','ГЕОМЕТРИЧЕСКАЯ ОПТИКА','Измени расстояние до предмета и фокусное расстояние хрусталика.',[{key:'doEye',label:'Расстояние до предмета',min:15,max:200,step:1,val:60,unit:'см'},{key:'fEye',label:'Фокусное расстояние',min:1,max:10,step:.1,val:2,unit:'см'}],'1/F = 1/d + 1/f','Модель тонкой линзы: изображение на сетчатке должно быть действительным и перевёрнутым.','optics');
+addLab('eye','Глаз и зрение','ГЕОМЕТРИЧЕСКАЯ ОПТИКА','Измени расстояние до предмета и фокусное расстояние хрусталика.',[{key:'doEye',label:'Расстояние до предмета',min:15,max:200,step:1,val:60,unit:'см'},{key:'fEye',label:'Фокусное расстояние',min:1,max:10,step:.1,val:2.3,unit:'см'}],'1/F = 1/d + 1/f','Модель тонкой линзы: изображение на сетчатке должно быть действительным и перевёрнутым.','optics');
 addLab('opticalDevices','Оптические приборы','ГЕОМЕТРИЧЕСКАЯ ОПТИКА','Сравни увеличение лупы и простого микроскопа.',[{key:'fLens',label:'Фокусное расстояние',min:1,max:20,step:.5,val:5,unit:'см'},{key:'dObj',label:'Расстояние до предмета',min:1,max:40,step:.5,val:4,unit:'см'}],'Γ ≈ 25 см / f','Для лупы используется приближённое увеличение при наблюдении расслабленным глазом.','optics');
 addLab('interference','Интерференция света','ВОЛНОВАЯ ОПТИКА','Измени длину волны и разность хода.',[{key:'lambdaI',label:'Длина волны λ',min:400,max:700,step:5,val:550,unit:'нм'},{key:'pathI',label:'Разность хода Δ',min:0,max:3000,step:10,val:1100,unit:'нм'}],'Δ = kλ — максимум · Δ = (k+½)λ — минимум','Устойчивая интерференционная картина возникает при наложении когерентных волн.','optics');
 addLab('diffraction','Дифракция света','ВОЛНОВАЯ ОПТИКА','Сравни длину волны с шириной щели.',[{key:'lambdaD',label:'Длина волны λ',min:400,max:700,step:5,val:550,unit:'нм'},{key:'slitD',label:'Ширина щели a',min:.1,max:5,step:.1,val:1,unit:'мкм'}],'sin θ ≈ λ/a','Дифракция заметна, когда размер препятствия или отверстия сравним с длиной волны.','optics');
@@ -3033,7 +3033,7 @@ drawParameterReadout=function(w,h){
  ctx.restore();
 };
 
-const NEW_SCENE_IDS=new Set(['atomStructure','isotopes','radioactivity','nuclearEnergy','nuclearReactions','chainReaction','nuclearPower']);
+const NEW_SCENE_IDS=new Set(['atomStructure','isotopes','radioactivity','nuclearEnergy','nuclearReactions','chainReaction','nuclearPower','eye','opticalDevices','interference','diffraction']);
 Object.assign(labHints,{
  atomStructure:'Число протонов определяет элемент. Добавь электроны или убери их: нейтральный атом превращается в ион.',
  isotopes:'Меняй только число нейтронов: элемент остаётся тем же, а массовое число A и масса ядра меняются.',
@@ -3186,7 +3186,7 @@ function s3Ready(){
  }catch(e){S3.ok=false;console.warn('3D unavailable',e);}
  return S3.ok;
 }
-function s3Clear(){const rt=S3.root;while(rt.children.length){const o=rt.children.pop();o.traverse(m=>{if(m.geometry&&m.geometry!==S3.g.sph)m.geometry.dispose();if(m.material&&m.userData.own)m.material.dispose();});}}
+function s3Clear(){const rt=S3.root;while(rt.children.length){const o=rt.children.pop();o.traverse(m=>{if(m.geometry&&m.geometry!==S3.g.sph&&m.geometry!==S3.g.beam)m.geometry.dispose();if(m.material&&m.userData.own)m.material.dispose();});}}
 function s3Sprite(tex,size,op=.5){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:op}));s.scale.setScalar(size);s.userData.own=true;return s;}
 function s3Ball(parent,mat,r,x=0,y=0,z=0){const m=new THREE.Mesh(S3.g.sph,mat);m.scale.setScalar(r);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;}
 function s3Cluster(parent,A,Z,Rt,cap=70){A=Math.max(1,Math.round(A));const n=Math.min(A,cap),z=Math.min(n,Math.round(Z*n/A)),rn=n>1?Rt/(Math.cbrt(n)*1.18+.6):Rt,R=rn*Math.cbrt(n)*1.18,parts=[];
@@ -3198,6 +3198,7 @@ function s3Arrow(len,color,rad=.09){const g=new THREE.Group(),mt=new THREE.MeshS
 function s3Build(){
  const v=values,rt=S3.root,M=S3.m;s3Clear();rt.position.set(0,0,0);S3.upd=()=>{};S3.labels=[];
  const cfg=S3.cfg={d:13,floorY:-2.4,floorR:5,band:0,shift:0,auto:false,rotY:.18,lookY:-.3};
+ if(typeof s3BuildOptics==='function'&&s3BuildOptics(active,cfg,v))return;
  const id=active;
  if(id==='atomStructure'||id==='isotopes'){
   const iso=id==='isotopes',Z=Math.max(1,Math.round(iso?v.zIso:v.protons)),N=Math.max(0,Math.round(iso?v.nIso:v.neutrons)),E=iso?Z:Math.max(0,Math.round(v.electrons)),A=Z+N;
@@ -3280,7 +3281,7 @@ function s3Frame(w,h,top,bandPx){
  const sh=wideAtom?.13:cfg.shift;
  cam.setViewOffset(w,H,-sh*w,-top*.5,w,H);
  cam.updateProjectionMatrix();
- const d=Math.max(cfg.d,(cfg.fitW||9)/(2*Math.tan(17*Math.PI/180)*asp)),t=elapsed;
+ const d=Math.max(cfg.d,(cfg.fitW||9)/(2*Math.tan(17*Math.PI/180)*asp),(cfg.fitH||0)/(2*Math.tan(17*Math.PI/180))),t=elapsed;
  cam.position.set(0,2.2*(cfg.d/13),d);cam.lookAt(0,cfg.lookY,0);
  if(S3.auto&&cfg.auto)S3.rotY+=.0035;
  S3.root.rotation.y=S3.rotY;S3.root.rotation.x=S3.rotX;
@@ -3295,11 +3296,11 @@ function s3Frame(w,h,top,bandPx){
 }
 
 function drawNuclearAuto(w,h){
- if(!s3Ready())return drawNuclearScene(w,h);
+ if(!s3Ready())return (['eye','opticalDevices','interference','diffraction'].includes(active)?drawAddedModel(w,h):drawNuclearScene(w,h));
  const v=values,ink=themeColor('--scene-ink','#54283b'),muted=themeColor('--scene-muted','#885d70'),accent=themeColor('--ui-accent-strong','#bd5a87'),bg=themeColor('--scene-bg','#fff7fa'),panel=themeColor('--scene-panel','rgba(255,250,253,.94)'),grid=themeColor('--scene-grid','rgba(160,120,140,.28)');
  const PRO=['#f59ab6','#a83a62'],NEU=['#a9c8dd','#4d7894'],ELE=['#9aeaee','#1f8a99'],GOOD='#3f9b6a',BAD='#c4455d';
  const L=readoutLayout(w),top=L.bottom+6,wide=w>=544;
- const key=active+'|'+catalog[active].params.map(p=>values[p.key]).join(',');
+ const key=active+'|'+catalog[active].params.map(p=>values[p.key]).join(',')+'|'+(values.opticalDevice||'');
  if(S3.key!==key){const first=!S3.key||S3.key.split('|')[0]!==active;S3.key=key;s3Build();if(first){S3.rotY=S3.cfg.rotY;S3.rotX=.16;S3.auto=!!S3.cfg.auto;}}
  const act=active,cfg=S3.cfg;
  let band=cfg.band;if((act==='atomStructure'||act==='isotopes')&&!wide)band=30;
@@ -3353,10 +3354,147 @@ function drawNuclearAuto(w,h){
   txt('Pэл '+fmt(Pe,0)+' МВт',20,sy+13,12,'#fff',800);if(bw*(1-pe)>110)txt('потери '+fmt(loss,0)+' МВт',12+bw-8,sy+13,12,'#fff',800,'right');
   txt('Pтепл = '+P+' МВт  ·  КПД η = '+Math.round(eta*100)+'%',12,sy+38,13,ink,800);
  }
+ if(typeof s3OverlayOptics==='function')s3OverlayOptics(act,{txt,chip,fmt,ink,muted,GOOD,BAD,w,h,top,wide,v});
  ctx.restore();
  s3Frame(w,h,top,band);
 }
 
+/* ===== LABEGE 3D optics: eye, optical devices, interference, diffraction ===== */
+function wl2c(nm){let r=0,g=0,b=0;if(nm<440){r=-(nm-440)/60;b=1}else if(nm<490){g=(nm-440)/50;b=1}else if(nm<510){g=1;b=-(nm-510)/20}else if(nm<580){r=(nm-510)/70;g=1}else if(nm<645){r=1;g=-(nm-645)/65}else{r=1}
+ const f=nm<420?.35+.65*(nm-380)/40:(nm>680?.35+.65*(780-nm)/100:1);return new THREE.Color(Math.pow(r*f,.75),Math.pow(g*f,.75),Math.pow(b*f,.75));}
+function s3Beam(parent,a,b,r,color,op=.9){const d=new THREE.Vector3().subVectors(b,a),len=d.length();if(len<1e-4)return null;S3.g.beam=S3.g.beam||new THREE.CylinderGeometry(1,1,1,8);const m=new THREE.Mesh(S3.g.beam,new THREE.MeshBasicMaterial({color,transparent:true,opacity:op}));m.userData.own=true;m.scale.set(r,len,r);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);return m;}
+function s3VArrow(parent,x,y0,y1,color,op=1,z=0){const g=new THREE.Group(),dir=Math.sign(y1-y0)||1,L=Math.max(.06,Math.abs(y1-y0)),sl=Math.max(.01,L-.22),mt=new THREE.MeshPhysicalMaterial({color,roughness:.3,clearcoat:1,transparent:op<1,opacity:op});
+ const sh=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,sl,12),mt);sh.position.y=dir*sl/2;sh.userData.own=true;const hd=new THREE.Mesh(new THREE.ConeGeometry(.15,.28,16),mt);hd.position.y=dir*(L-.14);if(dir<0)hd.rotation.z=Math.PI;
+ sh.castShadow=hd.castShadow=op>=1;g.add(sh,hd);g.position.set(x,y0,z);parent.add(g);return g;}
+function s3Lens(parent,x,R,th=.3){const g=new THREE.Group(),m=new THREE.Mesh(S3.g.sph,new THREE.MeshPhysicalMaterial({color:0xcfeaf5,roughness:.05,clearcoat:1,transparent:true,opacity:.4}));m.userData.own=true;m.scale.set(th,R,R*.9);g.add(m);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(R,.06,12,48),S3.m.copper);ring.rotation.y=Math.PI/2;ring.castShadow=true;g.add(ring);g.position.set(x,0,0);parent.add(g);return g;}
+function s3Rays(parent,lx,fu,ox,oy,xEnd,col,op=.95,r=.034){ // ray1 parallel->focus, ray2 through centre
+ const P=(x,y)=>new THREE.Vector3(x,y,0);
+ s3Beam(parent,P(ox,oy),P(lx,oy),r,col,op);const s1=-oy/fu;s3Beam(parent,P(lx,oy),P(xEnd,oy+s1*(xEnd-lx)),r,col,op);
+ s3Beam(parent,P(ox,oy),P(lx,0),r,col,op);const s2=-oy/(lx-ox);s3Beam(parent,P(lx,0),P(xEnd,s2*(xEnd-lx)),r,col,op);}
+function s3Image(f,d,h){const inv=1/f-1/d,di=Math.abs(inv)<1e-6?(inv<0?-999:999):1/inv;return{di,m:-di/d,ih:-di/d*h};}
+
+function s3BuildOptics0(id,cfg,v){
+ const rt=new THREE.Group(),M=S3.m,P=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+ S3.root.add(rt);
+ if(id==='eye'){
+  const d=Math.max(1,v.doEye),f=Math.max(.5,v.fEye),di=1/(1/f-1/Math.max(f+.01,d)),k=1.1875,xl=.15,xr=xl+2.4*k,Lr=2.4;
+  Object.assign(cfg,{d:11,floorY:-2.4,floorR:5.5,band:42,rotY:0,lookY:0,fitW:11,shift:0,cx:-1.3,fitH:5.5});
+  const dist=4.2+2.6*Math.log(d/15)/Math.log(200/15),ox=-dist,tipY=.6,eye=new THREE.Group();eye.position.set(1.4-.0,0,0);rt.add(eye);
+  const gl=new THREE.MeshPhysicalMaterial({color:0xeef6fb,roughness:.1,clearcoat:1,transparent:true,opacity:.38,side:THREE.DoubleSide});
+  const ball=new THREE.Mesh(S3.g.sph,gl);ball.scale.setScalar(1.6);ball.castShadow=true;eye.add(ball);
+  const vit=new THREE.Mesh(S3.g.sph,new THREE.MeshPhysicalMaterial({color:0xbfe3f2,roughness:.2,transparent:true,opacity:.15}));vit.userData.own=true;vit.scale.setScalar(1.55);eye.add(vit);
+  const cor=new THREE.Mesh(new THREE.SphereGeometry(1.0,32,20,0,Math.PI*2,0,.9),new THREE.MeshPhysicalMaterial({color:0xdff3fb,roughness:.05,clearcoat:1,transparent:true,opacity:.42,side:THREE.DoubleSide}));cor.userData.own=true;cor.rotation.z=Math.PI/2;cor.position.x=-1.2+.25-.0;eye.add(cor);
+  const iris=new THREE.Mesh(new THREE.RingGeometry(.22,.85,40),new THREE.MeshStandardMaterial({color:0x7a5a9a,roughness:.4,side:THREE.DoubleSide}));iris.userData.own=true;iris.rotation.y=Math.PI/2;iris.position.x=xl-1.4-.05;eye.add(iris);
+  const lens=new THREE.Mesh(S3.g.sph,new THREE.MeshPhysicalMaterial({color:0xd4ecf7,roughness:.05,clearcoat:1,transparent:true,opacity:.6}));lens.userData.own=true;lens.scale.set(.22,.62,.55);lens.position.x=xl-1.4+.12;lens.castShadow=true;eye.add(lens);
+  const ret=new THREE.Mesh(new THREE.SphereGeometry(1.58,40,24,0,Math.PI*2,0,.95),new THREE.MeshStandardMaterial({color:0xd96a8a,roughness:.5,side:THREE.DoubleSide}));ret.userData.own=true;ret.rotation.z=-Math.PI/2;eye.add(ret);
+  const nerve=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,1.0,20),new THREE.MeshStandardMaterial({color:0xe0a96a,roughness:.5}));nerve.userData.own=true;nerve.rotation.z=Math.PI/2;nerve.position.x=2.05;nerve.castShadow=true;eye.add(nerve);
+  // предмет, лучи, изображение (мировые координаты: линза в x=xl)
+  s3VArrow(rt,ox,-tipY*.9,tipY,0xe8467d,1);
+  const imX=xl+Math.max(.5,Math.min(Lr+1.6,di))*k,imTipY=-tipY*(imX-xl)/(dist+xl),yRet=-tipY*(xr-xl)/(dist+xl);
+  const col=0xf59a1b;s3Beam(rt,P(ox,tipY),P(xl,tipY),.04,col);s3Beam(rt,P(xl,tipY),P(imX,imTipY),.04,col);s3Beam(rt,P(ox,tipY),P(xl,0),.04,col);s3Beam(rt,P(xl,0),P(imX,imTipY),.04,col);
+  const ball2=s3Ball(rt,M.G,.08,imX,imTipY,0);ball2.add(s3Sprite(S3.tex.gold,9,.8));
+  const diff=di-Lr,sharp=Math.abs(diff)<.12;
+  if(!sharp){const blur=new THREE.Mesh(new THREE.CircleGeometry(Math.min(.8,.12+Math.abs(diff)*.3),28),new THREE.MeshBasicMaterial({color:0xe0a03a,transparent:true,opacity:.45,side:THREE.DoubleSide}));blur.userData.own=true;blur.rotation.y=Math.PI/2;blur.position.set(xr-.03,yRet,0);rt.add(blur);}
+  cfg.eye={di,sharp,diff,Lr};
+  S3.labels.push({x:xl-1.35-.5,y:.95,t:'роговица'},{x:xl-1.2,y:-1.0,t:'хрусталик'},{x:xr-.1,y:-1.0,t:'сетчатка'},{x:ox,y:-1.15,t:'предмет'});
+  S3.upd=t=>{ball2.scale.setScalar(.08*(1+.2*Math.sin(t*4)));};
+  return true;
+ }
+ if(id==='opticalDevices'){
+  const dev=v.opticalDevice||'magnifier',f=Math.max(.5,v.fLens),d=Math.max(.6,v.dObj),u=.24,fu=f*u;
+  Object.assign(cfg,{d:12,floorY:-2.2,floorR:7.5,band:46,rotY:.08,lookY:0,fitW:19,shift:0,cx:0});cfg.dev={dev,f,d};
+  const oh=.55,col1=0xf0a83a;
+  if(dev==='magnifier'){
+   const ox=-d*u,im=s3Image(f,d,oh),ix=im.di*u;s3Lens(rt,0,1.15);
+   const hd=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,1.5,14),M.copper);hd.position.y=-1.9;hd.castShadow=true;rt.add(hd);
+   s3VArrow(rt,ox,0,oh,0xe8467d);s3Rays(rt,0,fu,ox,oh,7,col1);cfg.cx=(7-d*u)/2;cfg.fitW=7+d*u+3;cfg.fitH=cfg.dev.far?5:Math.max(5.5,(Math.abs(im.ih)+1.4)*2);if(im.di<0&&!cfg.dev.far){cfg.cx=(7+Math.min(-d*u,im.di*u))/2;cfg.fitW=7-Math.min(-d*u,im.di*u)+3;}
+   cfg.dev.virtual=im.di<0;cfg.dev.far=Math.abs(ix)>9||Math.abs(im.di)>=999;
+   if(!cfg.dev.far){if(im.di<0){s3VArrow(rt,ix,0,im.ih,0xe8467d,.4);s3Beam(rt,P(0,oh),P(ix,im.ih),.012,col1,.45);s3Beam(rt,P(0,0),P(ix,im.ih),.012,col1,.45);}else s3VArrow(rt,ix,0,im.ih,0x2fc4d6,.95);}
+   S3.labels.push({x:ox,y:-.5,t:'предмет'},{x:0,y:-1.35,t:'лупа'});if(!cfg.dev.far)S3.labels.push({x:ix,y:Math.min(0,im.ih)-.5,t:im.di<0?'мнимое':'действительное'});
+  }else if(dev==='microscope'){
+   const x1=-2.6,ox=x1-d*u,im=s3Image(f,d,oh),fe=4,fue=fe*u;s3Lens(rt,x1,.75,.22);
+   s3VArrow(rt,ox,0,oh,0xe8467d);cfg.dev.ok=d>f+.01&&(x1+im.di*u)<5;
+   let x2=3.2;if(cfg.dev.ok){const ix=x1+im.di*u;x2=Math.max(ix+.6,x1+2.2);s3Rays(rt,x1,fu,ox,oh,ix+.01,col1);
+    s3VArrow(rt,ix,0,im.ih,0x2fc4d6,.9);const tipX=ix,tipY=im.ih;
+    const lx=x2;s3Beam(rt,P(tipX,tipY),P(lx,tipY),.02,col1);const sl=-tipY/fue;s3Beam(rt,P(lx,tipY),P(lx+4,tipY+sl*4),.02,col1);s3Beam(rt,P(tipX,tipY),P(lx,0),.02,col1);s3Beam(rt,P(lx,0),P(lx+4,-tipY/(lx-tipX)*4),.02,col1);}
+   s3Lens(rt,x2,.95,.26);
+   const tube=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,Math.max(.5,x2-x1),36,1,true),M.glass);tube.userData.own=false;tube.rotation.z=Math.PI/2;tube.position.x=(x1+x2)/2;rt.add(tube);
+   cfg.cx=(ox+x2+4)/2;cfg.fitW=x2+4-ox+3;S3.labels.push({x:ox,y:-.5,t:'предмет'},{x:x1,y:-1.25,t:'объектив'},{x:x2,y:-1.45,t:'окуляр'});
+  }else if(dev==='telescope'){
+   const fo=Math.max(1,f)*.3,fe=fo/5,xo=-4.2,xf=xo+fo,xe=xf+fe,s=.12,yf=-fo*s,hs=[-.6,0,.6];
+   s3Lens(rt,xo,1.15,.28);s3Lens(rt,xe,.5,.2);
+   const tube=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,xe-xo,36,1,true),M.glass);tube.userData.own=false;tube.rotation.z=Math.PI/2;tube.position.x=(xo+xe)/2;rt.add(tube);
+   hs.forEach(h=>{s3Beam(rt,P(xo-4.2,h+s*4.2),P(xo,h),.02,col1);const sl=(yf-h)/fo;s3Beam(rt,P(xo,h),P(xf,yf),.02,col1);const ye=yf+sl*fe;s3Beam(rt,P(xf,yf),P(xe,ye),.02,col1);const csl=-yf/fe;s3Beam(rt,P(xe,ye),P(xe+4.5,ye+csl*4.5),.02,col1);});
+   const st=s3Ball(rt,M.G,.12,xo-4.9,.9,0);st.add(s3Sprite(S3.tex.gold,5,.8));
+   cfg.cx=(xo-5.5+xe+4.5)/2;cfg.fitW=xe+4.5-xo+5.5+3;cfg.dev.G=fo/fe;S3.labels.push({x:xo,y:-1.6,t:'объектив'},{x:xe,y:-1.1,t:'окуляр'},{x:xo-4.4,y:.1,t:'далёкий объект'});
+  }else{
+   const ox=-d*u,im=s3Image(f,d,oh),ix=im.di*u;cfg.dev.ok=d>f+.01&&ix<9;
+   s3Lens(rt,0,.95,.26);s3VArrow(rt,ox,0,oh,0xe8467d);
+   const bx=cfg.dev.ok?Math.max(1.2,ix):3,body=new THREE.Mesh(new THREE.BoxGeometry(bx+1,2.2,2.2),new THREE.MeshPhysicalMaterial({color:0x4b3f55,roughness:.4,clearcoat:.6,transparent:true,opacity:.28}));body.userData.own=true;body.position.x=bx/2-.0+.1;rt.add(body);
+   const sen=new THREE.Mesh(new THREE.BoxGeometry(.06,1.8,1.8),new THREE.MeshStandardMaterial({color:0x9fc4e0,emissive:0x305a78,emissiveIntensity:.4,roughness:.3}));sen.userData.own=true;sen.position.x=bx;rt.add(sen);
+   if(cfg.dev.ok){s3Rays(rt,0,fu,ox,oh,ix,col1);s3VArrow(rt,ix,0,im.ih,0x2fc4d6,1);}
+   cfg.cx=(ox+bx)/2;cfg.fitW=bx-ox+4;S3.labels.push({x:ox,y:-.5,t:'предмет'},{x:0,y:-1.5,t:'объектив'},{x:bx,y:-1.4,t:'матрица'});
+  }
+  S3.upd=t=>{};return true;
+ }
+ if(id==='interference'){
+  const lam=v.lambdaI,del=v.pathI,r=del/lam,phi=2*Math.PI*r,I=Math.pow(Math.cos(phi/2),2),c=wl2c(lam);
+  Object.assign(cfg,{d:12,floorY:-3.9,floorR:6.6,band:62,rotY:.12,lookY:-.3,fitW:15.5,shift:0,cx:.4});cfg.itf={r,I};
+  const N=72,X0=-5,X1=4.2,lamD=2.0+(lam-400)/300*1.2,kk=2*Math.PI/lamD,amp=.5,beads=(y0,col)=>{const a=[];for(let i=0;i<N;i++){const m=s3Ball(rt,col,.095,X0+(X1-X0)*i/(N-1),y0,0);a.push(m);}return a;};
+  const mA=new THREE.MeshPhysicalMaterial({color:0xe8467d,roughness:.3,clearcoat:1}),mB=new THREE.MeshPhysicalMaterial({color:0x2fc4d6,roughness:.3,clearcoat:1}),mS=new THREE.MeshPhysicalMaterial({color:c,roughness:.25,clearcoat:1,emissive:c,emissiveIntensity:.35});[mA,mB,mS].forEach(m=>m.userData.own=true);
+  const A=beads(1.9,mA),B=beads(.15,mB),S=beads(-1.9,mS);
+  [[1.9,'волна 1'],[.15,'волна 2'],[-1.9,'сумма']].forEach(([y,t])=>S3.labels.push({x:X0-.3,y:y+.55,t}));
+  const scr=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.1,48),new THREE.MeshStandardMaterial({color:0xf8e9f0,roughness:.5}));scr.userData.own=true;scr.rotation.z=Math.PI/2;scr.position.set(6.0,-1.9,0);scr.castShadow=true;rt.add(scr);
+  const spot=new THREE.Mesh(new THREE.CircleGeometry(1.15,40),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.12+.88*I}));spot.userData.own=true;spot.rotation.y=Math.PI/2;spot.position.set(5.9,-1.9,0);rt.add(spot);
+  const gl=s3Sprite(S3.tex.gold,.8+2.4*I,.2+.6*I);gl.material.color.copy(c);gl.position.set(5.6,-1.9,0);rt.add(gl);S3.labels.push({x:6.0,y:-3.35,t:'экран'});
+  S3.upd=t=>{const w=3.2;for(let i=0;i<N;i++){const x=X0+(X1-X0)*i/(N-1),a=amp*Math.sin(kk*x-w*t),b=amp*Math.sin(kk*x-w*t-phi);A[i].position.y=1.9+a;B[i].position.y=.15+b;S[i].position.y=-1.9+a+b;}};
+  return true;
+ }
+ if(id==='diffraction'){
+  const lam=v.lambdaD/1000,a=v.slitD,ratio=lam/a,c=wl2c(v.lambdaD);cfg.dif={ratio,th:ratio<1?Math.asin(ratio)*180/Math.PI:null};
+  Object.assign(cfg,{d:12,floorY:-3.1,floorR:6.4,band:46,rotY:.5,lookY:-.1,fitW:13.5,fitH:6.2,shift:0,cx:-1.9});
+  const g=Math.max(.25,Math.min(3.4,.25+a*.6)),px=-1,sx=2.2,L=sx-px;
+  const plateM=new THREE.MeshPhysicalMaterial({color:0x4b3f55,roughness:.4,clearcoat:.6});
+  const ht=2.4-g/2;[1,-1].forEach(sg=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.3,ht,3),plateM);b.position.set(px,sg*(g/2+ht/2),0);b.castShadow=true;rt.add(b);});
+  const sp=.55+(v.lambdaD-400)/300*.55,pl=[];for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.025,3.3,1.9),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.3}));m.userData.own=true;rt.add(m);pl.push(m);}
+  // экран с картиной
+  const cv=document.createElement('canvas');cv.width=8;cv.height=256;const g2=cv.getContext('2d'),col=c;
+  for(let py=0;py<256;py++){const y=2.3-(py/255)*4.6,th=Math.atan2(y,L),beta=Math.PI*a*Math.sin(th)/lam,sinc=Math.abs(beta)<1e-6?1:Math.sin(beta)/beta,I=sinc*sinc,e=Math.pow(I,.42);g2.fillStyle='rgb('+Math.round(255*Math.min(1,col.r*e+.06*(1-e)))+','+Math.round(255*Math.min(1,col.g*e+.04*(1-e)))+','+Math.round(255*Math.min(1,col.b*e+.07*(1-e)))+')';g2.fillRect(0,py,8,1);}
+  const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+  const scr=new THREE.Mesh(new THREE.BoxGeometry(.08,4.6,2.6),[new THREE.MeshStandardMaterial({color:0x2a2030}),new THREE.MeshBasicMaterial({map:tex}),new THREE.MeshStandardMaterial({color:0x2a2030}),new THREE.MeshStandardMaterial({color:0x2a2030}),new THREE.MeshStandardMaterial({color:0x2a2030}),new THREE.MeshStandardMaterial({color:0x2a2030})]);
+  scr.position.set(sx,0,0);scr.castShadow=true;rt.add(scr);scr.userData.own=true;
+  // конус главного максимума
+  const th1=ratio<1?Math.asin(ratio):1.25,wl=Math.min(2.3,L*Math.tan(th1)),sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(L,wl);sh.lineTo(L,-wl);sh.closePath();
+  const wedge=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.2,side:THREE.DoubleSide}));wedge.userData.own=true;wedge.position.set(px,0,0);rt.add(wedge);
+  S3.labels.push({x:px,y:2.55,t:'щель'},{x:sx,y:-2.65,t:'экран'},{x:px-4,y:-2.5,t:'плоская волна'});
+  S3.upd=t=>{pl.forEach((m,i)=>{const x=-6+(((t*1.1+i*sp)%(7*sp)))*1;m.position.set(Math.min(x,px-.3),0,0);m.visible=x<px-.3;m.material.opacity=.26*(1-Math.max(0,(x+6)/(7*sp+.01)-.7)/.3);});};
+  return true;
+ }
+ return false;
+}
+
+function s3OverlayOptics(act,H){
+ const {txt,chip,fmt,ink,muted,GOOD,BAD,w,h,top,wide,v}=H,cfg=S3.cfg;
+ if(act==='eye'&&cfg.eye){const e=cfg.eye,lab=e.sharp?'изображение на сетчатке: видно резко':(e.diff<0?'изображение перед сетчаткой: размыто (как при близорукости)':'изображение за сетчаткой: размыто (как при дальнозоркости)');
+  txt('до изображения '+fmt(e.di,2)+' см  ·  до сетчатки '+fmt(e.Lr,1)+' см',12,h-30,13,ink,800);chip(w-12,h-12,wide?lab:(e.sharp?'резко':(e.diff<0?'перед сетчаткой':'за сетчаткой')),e.sharp?GOOD:BAD);}
+ if(act==='opticalDevices'&&cfg.dev){const q=cfg.dev,names={magnifier:'Лупа',microscope:'Микроскоп',telescope:'Телескоп',camera:'Фотоаппарат'};
+  let line='',tip='';
+  if(q.dev==='magnifier'){line='Лупа  ·  Γ ≈ 25 см / F = '+fmt(25/q.f,2);tip=q.far?'предмет у фокуса: изображение очень далеко':(q.virtual?'предмет внутри фокуса: мнимое увеличенное':'предмет за фокусом: действительное');}
+  else if(q.dev==='microscope'){line='Микроскоп  ·  F объектива = '+fmt(q.f,1)+' см';tip=q.ok?'объектив даёт увеличенное промежуточное изображение':'предмет нужно поставить дальше фокуса объектива';}
+  else if(q.dev==='telescope'){line='Телескоп  ·  Γ = Fоб / Fок = '+fmt(q.G,1);tip='параллельные лучи от далёкого объекта';}
+  else{line='Фотоаппарат  ·  F = '+fmt(q.f,1)+' см';tip=q.ok?'на матрице действительное перевёрнутое изображение':'предмет ближе фокуса: резкого снимка нет';}
+  txt(line,12,h-30,13,ink,800);if(wide)chip(w-12,h-30,tip,q.ok===false||q.far?BAD:GOOD);else txt(tip,12,h-12,12,muted,700);}
+ if(act==='interference'&&cfg.itf){const r=cfg.itf.r,I=cfg.itf.I,k=Math.round(r),nearMax=Math.abs(r-k)<.12,nearMin=Math.abs(r-Math.floor(r)-.5)<.12;
+  const lab=nearMax?'Δ = '+k+'λ: максимум (волны усиливают друг друга)':nearMin?'Δ = ('+Math.floor(r)+'+½)λ: минимум (волны гасят друг друга)':'промежуточная освещённость';
+  txt('Δ/λ = '+fmt(r,2)+'  ·  яркость на экране ≈ '+Math.round(I*100)+'% от максимума',12,h-44,13,ink,800);chip(w-12,h-14,wide?lab:(nearMax?'максимум':nearMin?'минимум':'между'),nearMax?GOOD:nearMin?BAD:muted);}
+ if(act==='diffraction'&&cfg.dif){const d=cfg.dif,lab=d.th!==null?'sin θ₁ = λ/a = '+fmt(d.ratio,2)+'  →  θ₁ ≈ '+fmt(d.th,1)+'°':'λ ≥ a: свет расходится во все стороны';
+  txt(lab,12,h-28,13,ink,800);txt(d.ratio>.5?'щель сравнима с длиной волны: дифракция сильная':'щель много шире волны: дифракция слабая',12,h-10,12,muted,700);}
+}
+
+function s3BuildOptics(id,cfg,v){const ok=s3BuildOptics0(id,cfg,v);if(ok){const cx=cfg.cx||0;S3.root.children[S3.root.children.length-1].position.x=-cx;S3.labels.forEach(l=>{l.x-=cx;});}return ok;}
+
+Object.assign(labHints,{eye:'Хрусталик собирает лучи так, чтобы изображение попало на сетчатку. Меняй фокусное расстояние и смотри, когда изображение перестаёт быть резким.',opticalDevices:'Выбери прибор и меняй фокусное расстояние и положение предмета: лупа даёт мнимое увеличенное изображение, фотоаппарат ‑ действительное перевёрнутое.',interference:'Разность хода, равная целому числу длин волн, даёт максимум света, а полуцелому ‑ минимум.',diffraction:'Чем уже щель по сравнению с длиной волны, тем сильнее свет расходится за ней.'});
 const drawAddedModel=(w,h)=>{
  const v=values,m=catalog[active],ink=themeColor('--scene-ink','#54283b'),muted=themeColor('--scene-muted','#885d70'),accent=themeColor('--ui-accent-strong','#bd5a87'),bg=themeColor('--scene-bg','#fff7fa'),panel=themeColor('--scene-panel','rgba(255,250,253,.94)'),grid=themeColor('--scene-grid','rgba(160,120,140,.18)');
  const W=w,H=h,cx=w*.5,cy=Math.max(h*.61,Math.min(h-70,145)),baseS=Math.max(38,Math.min(w*.28,h*.245));
@@ -3661,7 +3799,7 @@ showSubsection=function(id){
 };
 
 $('#params').addEventListener('click',function(e){const hm=e.target.closest('[data-heat-mode]');if(hm&&active==='heatTransfer'){heatMode=hm.dataset.heatMode;$('#params').querySelectorAll('[data-heat-mode]').forEach(b=>b.classList.toggle('active',b===hm));const labels={conductivity:'Теплопроводность: энергия передаётся внутри твёрдого тела от горячего конца к холодному.',convection:'Конвекция: нагретые слои жидкости поднимаются, а более холодные опускаются.',radiation:'Излучение: энергия переносится электромагнитными волнами и не требует контакта или среды.'};$('#labDesc').textContent=labels[heatMode];$('#formula').textContent=heatMode==='conductivity'?'Q = λSΔTt / l':heatMode==='convection'?'Q = αSΔTt':'Q = εσST⁴t';drawAndUpdate();}const p=e.target.closest('[data-pressure-mode]');if(p&&active==='pressureSolid'){pressureMode=p.dataset.pressureMode;$('#params').querySelectorAll('[data-pressure-mode]').forEach(b=>b.classList.toggle('active',b===p));$('#params').querySelectorAll('.param').forEach(el=>{const k=el.querySelector('[data-key]')?.dataset.key;el.hidden=k?(pressureMode==='solid'?!['fp','sp'].includes(k):!['rh','hh'].includes(k)):false;});$('#formula').textContent=pressureMode==='solid'?'p = F/S':'p = ρgh';$('#labDesc').textContent=pressureMode==='solid'?'Твёрдое тело давит на опору: меняй силу и площадь контакта.':'Жидкость в прозрачном сосуде: меняй плотность и глубину точки наблюдения.';drawAndUpdate();}const m=e.target.closest('[data-machine-mode]');if(m&&active==='simpleMachines'){machineMode=m.dataset.machineMode;$('#params').querySelectorAll('[data-machine-mode]').forEach(b=>b.classList.toggle('active',b===m));$('#params').querySelectorAll('.param').forEach(el=>{const k=el.querySelector('[data-key]')?.dataset.key;el.hidden=k?(machineMode==='lever'?!['mSM','lSM','fSM'].includes(k):machineMode==='pulley'?!['mSM','fSM'].includes(k):!['mSM','angleSM'].includes(k)):false;});const names={lever:['Рычаг: равновесие моментов сил','F₁l₁ = F₂l₂'],pulley:['Блоки: изменение направления силы и выигрыш в силе','F = mg / n'],incline:['Наклонная плоскость: выигрыш в силе','F = mg sin α']};$('#labDesc').textContent=names[machineMode][0];$('#formula').textContent=names[machineMode][1];if(machineMode==='pulley')$('#params').insertAdjacentHTML('beforeend','<div class="param mode-switch"><label><span>Тип блока</span></label><div class="mode-switch-row"><button type="button" data-pulley-type="fixed" class="active">Неподвижный</button><button type="button" data-pulley-type="movable">Подвижный</button></div></div>');drawAndUpdate();}});
-const mechanics3DIds=['pressureSolid','pascal','floating','inertia','gravityWeight','simpleMachines','heatTransfer','humidity','soundMedium','eye','opticalDevices','interference','diffraction','atomStructure','isotopes','radioactivity','nuclearEnergy','nuclearReactions','chainReaction','nuclearPower','electrization','electroscope','resistanceFactors','electricSafety','electricMotor'];let mechanics3D={renderer:null,scene:null,camera:null,model:null,refs:{},mode:''};mechanics3DIds.splice(0,mechanics3DIds.length,...mechanics3DIds.filter(x=>!['atomStructure','isotopes','radioactivity','nuclearEnergy','nuclearReactions','chainReaction','nuclearPower'].includes(x)));
+const mechanics3DIds=['pressureSolid','pascal','floating','inertia','gravityWeight','simpleMachines','heatTransfer','humidity','soundMedium','eye','opticalDevices','interference','diffraction','atomStructure','isotopes','radioactivity','nuclearEnergy','nuclearReactions','chainReaction','nuclearPower','electrization','electroscope','resistanceFactors','electricSafety','electricMotor'];let mechanics3D={renderer:null,scene:null,camera:null,model:null,refs:{},mode:''};mechanics3DIds.splice(0,mechanics3DIds.length,...mechanics3DIds.filter(x=>!['atomStructure','isotopes','radioactivity','nuclearEnergy','nuclearReactions','chainReaction','nuclearPower','eye','opticalDevices','interference','diffraction'].includes(x)));
 function m3mat(c,m,r,t,o){return new THREE.MeshStandardMaterial({color:c,metalness:m||0,roughness:r===undefined?.4:r,transparent:!!t,opacity:o===undefined?1:o,side:t?THREE.DoubleSide:THREE.FrontSide});}
 function m3sphere(p,x,y,z,r,mat){const o=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;}
 function m3box(p,x,y,z,w,h,d,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;}
